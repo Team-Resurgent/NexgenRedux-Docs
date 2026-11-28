@@ -4736,7 +4736,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </code></pre></details></div>
 <div data-find="channels a console home of channels: cards on a polished floor channels"><h3 id="demo-channels">Channels</h3><p>A console home of channels: cards on a polished floor</p>
 <div class="shots"><img loading="lazy" src="screenshots/channels.png" alt="Channels"></div>
-<details><summary><code>channels/main.as</code> <span class="tag">390 lines</span></summary><pre><code><span class="c">// A console home of channels, in the style of its time: an orange sky fading to red with rings of dots in it, a</span>
+<details><summary><code>channels/main.as</code> <span class="tag">425 lines</span></summary><pre><code><span class="c">// A console home of channels, in the style of its time: an orange sky fading to red with rings of dots in it, a</span>
 <span class="c">// polished silver floor that the cards stand on and are reflected in, ripples that spread across the floor from an</span>
 <span class="c">// emblem in the corner, and channels named at the top left, one above the other. Each channel is a row of cards that</span>
 <span class="c">// recede into the distance; the front one is chosen, and opens its demo.</span>
@@ -4791,6 +4791,12 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="t">Texture</span>@ launchArt;
     <span class="k">float</span> time = <span class="n">0</span>;
     <span class="k">array</span>&lt;<span class="t">Bubble</span>@&gt; bubbles;
+    <span class="c">// The bubbles&#x27; shapes, drawn once each into a small picture: a disc, a fine ring and a thick one. Each bubble is</span>
+    <span class="c">// then a few squares of them, rather than circles of many sides each frame, which the original Xbox can&#x27;t afford.</span>
+    <span class="t">Texture</span>@ discShape;
+    <span class="t">Texture</span>@ ringShape;
+    <span class="t">Texture</span>@ thickShape;
+    <span class="k">bool</span> shapesMade = <span class="k">false</span>;
     <span class="k">array</span>&lt;<span class="k">float</span>&gt; rings;       <span class="c">// when each ripple began</span>
     <span class="k">float</span> nextRing = <span class="n">0</span>;
     <span class="k">float</span> <span class="t">RingLife</span> = <span class="n">4.5f</span>;
@@ -4913,22 +4919,42 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             <span class="t">Color</span> tint = <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.93f</span>, <span class="n">0.85f</span>);
             <span class="k">if</span> (b.kind == <span class="n">0</span>)
             {
-                c.circle(at.x, at.y, b.size, fade(tint, <span class="n">0.35f</span> * a));
-                c.ring(at.x, at.y, b.size, <span class="n">1.5f</span>, fade(tint, <span class="n">0.7f</span> * a));
-                c.ring(at.x, at.y, b.size + <span class="n">4</span>, <span class="n">1</span>, fade(tint, <span class="n">0.3f</span> * a));
-                c.circle(at.x, at.y, max(<span class="n">2.0f</span>, b.size * <span class="n">0.1f</span>), fade(<span class="t">Color</span>(<span class="n">0.4f</span>, <span class="n">0.1f</span>, <span class="n">0.05f</span>), <span class="n">0.8f</span> * a));
+                shape(c, discShape, at, b.size, fade(tint, <span class="n">0.35f</span> * a));
+                shape(c, ringShape, at, b.size, fade(tint, <span class="n">0.7f</span> * a));
+                shape(c, ringShape, at, b.size + <span class="n">4</span>, fade(tint, <span class="n">0.3f</span> * a));
+                shape(c, discShape, at, max(<span class="n">2.0f</span>, b.size * <span class="n">0.1f</span>), fade(<span class="t">Color</span>(<span class="n">0.4f</span>, <span class="n">0.1f</span>, <span class="n">0.05f</span>), <span class="n">0.8f</span> * a));
             }
             <span class="k">else</span> <span class="k">if</span> (b.kind == <span class="n">1</span>)
-                c.ring(at.x, at.y, b.size, max(<span class="n">1.5f</span>, b.size * <span class="n">0.22f</span>), fade(tint, <span class="n">0.6f</span> * a));
+                shape(c, thickShape, at, b.size, fade(tint, <span class="n">0.6f</span> * a));
             <span class="k">else</span> <span class="k">if</span> (b.kind == <span class="n">2</span>)
             {
-                c.ring(at.x, at.y, b.size, <span class="n">1.5f</span>, fade(tint, <span class="n">0.55f</span> * a));
-                c.ring(at.x, at.y, b.size * <span class="n">0.6f</span>, <span class="n">1.5f</span>, fade(tint, <span class="n">0.45f</span> * a));
-                c.circle(at.x, at.y, b.size * <span class="n">0.3f</span>, fade(tint, <span class="n">0.35f</span> * a));
+                shape(c, ringShape, at, b.size, fade(tint, <span class="n">0.55f</span> * a));
+                shape(c, ringShape, at, b.size * <span class="n">0.6f</span>, fade(tint, <span class="n">0.45f</span> * a));
+                shape(c, discShape, at, b.size * <span class="n">0.3f</span>, fade(tint, <span class="n">0.35f</span> * a));
             }
             <span class="k">else</span>
-                c.circle(at.x, at.y, b.size * <span class="n">0.6f</span>, fade(tint, <span class="n">0.5f</span> * a));
+                shape(c, discShape, at, b.size * <span class="n">0.6f</span>, fade(tint, <span class="n">0.5f</span> * a));
         }
+    }
+
+    <span class="c">// One of the shapes, as large as a radius, tinted.</span>
+    <span class="k">void</span> shape(<span class="t">Canvas</span>@ c, <span class="t">Texture</span>@ t, <span class="k">const</span> <span class="t">Vec2</span> &amp;<span class="k">in</span> at, <span class="k">float</span> radius, <span class="k">const</span> <span class="t">Color</span> &amp;<span class="k">in</span> tint)
+    {
+        <span class="k">float</span> half = radius * <span class="n">64</span> / <span class="n">56</span>;   <span class="c">// the shapes are drawn 56 across a picture 128 wide, with room for their edges</span>
+        c.image(t, at.x - half, at.y - half, half * <span class="n">2</span>, half * <span class="n">2</span>, tint);
+    }
+
+    <span class="c">// Draws the three shapes into their pictures, once, before anything else is drawn.</span>
+    <span class="k">void</span> makeShapes(<span class="t">Canvas</span>@ c)
+    {
+        shapesMade = <span class="k">true</span>;
+        @discShape = <span class="t">Assets</span>::picture(<span class="n">128</span>, <span class="n">128</span>);
+        @ringShape = <span class="t">Assets</span>::picture(<span class="n">128</span>, <span class="n">128</span>);
+        @thickShape = <span class="t">Assets</span>::picture(<span class="n">128</span>, <span class="n">128</span>);
+        <span class="k">if</span> (discShape <span class="k">is</span> <span class="k">null</span> || ringShape <span class="k">is</span> <span class="k">null</span> || thickShape <span class="k">is</span> <span class="k">null</span>) <span class="k">return</span>;
+        <span class="k">if</span> (c.beginPicture(discShape)) { c.circle(<span class="n">64</span>, <span class="n">64</span>, <span class="n">56</span>, <span class="t">White</span>); c.endPicture(); }
+        <span class="k">if</span> (c.beginPicture(ringShape)) { c.ring(<span class="n">64</span>, <span class="n">64</span>, <span class="n">56</span>, <span class="n">4</span>, <span class="t">White</span>); c.endPicture(); }
+        <span class="k">if</span> (c.beginPicture(thickShape)) { c.ring(<span class="n">64</span>, <span class="n">64</span>, <span class="n">56</span>, <span class="n">13</span>, <span class="t">White</span>); c.endPicture(); }
     }
 
     <span class="c">// The floor: the stage from the Xperience skin (see asset/CREDITS.txt), tinted grey as the skin tints it, raised</span>
@@ -4945,14 +4971,22 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     {
         <span class="k">float</span> x = <span class="n">1150</span>, y = <span class="n">666</span>;
         <span class="c">// Rings one at a time, at moments of their own, each spreading and fading.</span>
+        <span class="c">// Fine, but never thinner than a pixel and a half of the real screen, or a small one loses them.</span>
+        <span class="k">float</span> fine = max(<span class="n">1.3f</span>, <span class="n">1.5f</span> * <span class="n">1280.0f</span> / max(<span class="n">1.0f</span>, <span class="k">float</span>(<span class="t">Window</span>::width)));
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; rings.length(); i++)
         {
             <span class="k">float</span> age = time - rings[i];
             <span class="k">float</span> a = <span class="n">1</span> - age / <span class="t">RingLife</span>;
             <span class="k">float</span> r = <span class="n">26</span> + age * <span class="n">70</span>;
-            c.ellipseLine(x, y, r, r * <span class="n">0.25f</span>, <span class="n">1.3f</span>, fade(<span class="t">White</span>, <span class="n">0.6f</span> * a * a));
+            c.ellipseLine(x, y, r, r * <span class="n">0.25f</span>, fine, fade(<span class="t">White</span>, <span class="n">0.6f</span> * a * a));
         }
-        c.ellipse(x, y + <span class="n">12</span>, <span class="n">40</span>, <span class="n">10</span>, fade(<span class="t">Black</span>, <span class="n">0.3f</span>));
+        <span class="c">// It floats a little above the floor, rising and settling; its shadow, over the ripples, is smaller and fainter</span>
+        <span class="c">// the higher it is.</span>
+        <span class="k">float</span> rise = (<span class="n">1</span> - cos(time * <span class="n">1.4f</span>)) * <span class="n">4</span>;
+        <span class="k">float</span> under = <span class="n">1</span> - rise * <span class="n">0.03f</span>;
+        c.ellipse(x, y + <span class="n">12</span>, <span class="n">44</span> * under, <span class="n">12</span> * under, fade(<span class="t">Color</span>(<span class="n">0.25f</span>, <span class="n">0.25f</span>, <span class="n">0.28f</span>), <span class="n">0.45f</span> * under));
+        c.ellipse(x, y + <span class="n">12</span>, <span class="n">36</span> * under, <span class="n">9</span> * under, fade(<span class="t">Color</span>(<span class="n">0.2f</span>, <span class="n">0.2f</span>, <span class="n">0.22f</span>), <span class="n">0.7f</span> * under));
+        y -= rise;
         <span class="c">// The rim: silver, lighter above, darker below.</span>
         <span class="c">// The rim: silver, fading softly away at its outside edge.</span>
         c.glow(x, y - <span class="n">16</span>, <span class="n">50</span>, fade(<span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.96f</span>, <span class="n">0.98f</span>), <span class="n">0.75f</span>));
@@ -5070,6 +5104,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
     <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
     {
+        <span class="k">if</span> (!shapesMade) makeShapes(c);
         c.design(<span class="n">1280</span>, <span class="n">720</span>);
         sky(c);
         floor(c);

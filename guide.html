@@ -97,6 +97,15 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <tr><td><code>onExit()</code></td><td>Once, before it closes</td></tr>
 </table></div>
 <p>Move in <code>update</code> and draw in <code>draw</code>. Screens form a stack: <code>Screens::push(&quot;id&quot;)</code> opens one on top, <code>Screens::pop()</code> goes back. Each has its own script module, so nothing is shared by accident, and closing one gives back everything it had. Escape, Start, or holding Back always opens the engine&#x27;s menu: a script can&#x27;t block it.</p>
+<h3 id="the-engine-s-menus">The engine&#x27;s menus</h3>
+<p>What the engine&#x27;s menu does is the engine&#x27;s: its items, moving between them and choosing one. How it looks is a script,</p>
+<p><code>global/menu.as</code>, which draws three things. A game restyles them by changing that file:</p>
+<div class="scroll"><table><tr><th>Function</th><th>Draws</th></tr>
+<tr><td><code>void drawPause(Canvas@ c, const string &amp;in title, const array&lt;string&gt; &amp;in items, int chosen)</code></td><td>The menu, over the paused screen</td></tr>
+<tr><td><code>void drawLoading(Canvas@ c, const string &amp;in title, float seconds)</code></td><td>While a screen&#x27;s assets arrive, every frame from the first</td></tr>
+<tr><td><code>void drawError(Canvas@ c, const string &amp;in title, const string &amp;in error, const array&lt;string&gt; &amp;in items, int chosen)</code></td><td>When a screen&#x27;s script stops, with what went wrong</td></tr>
+</table></div>
+<p>It may <code>#include</code> other files, and it is loaded again when it changes. One that is missing, doesn&#x27;t compile or stops while drawing never leaves anyone stuck: the engine draws its menus as plain words instead, and the log says why.</p>
 <h2 id="drawing">Drawing</h2>
 <p>Call <code>design(1280, 720)</code> first and draw as if the screen were that size; it is fitted to the real one, with bars if the shape differs. <code>designHeight(720)</code> fills any shape instead, and you lay out by <code>width</code>.</p>
 <p><code>push()</code> saves position, rotation, scale, alpha, blend, filter and clip, and <code>pop()</code> goes back. Drawing that uses one image and</p>
