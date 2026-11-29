@@ -151,7 +151,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ShapesScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
     <span class="k">float</span> t = <span class="n">0</span>;
 
     <span class="k">void</span> update(<span class="k">float</span> dt) { t += dt; }
@@ -268,11 +268,11 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">SketchScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">64</span>);
-    <span class="t">Texture</span>@ bricks = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/bricks.png&quot;</span>);
-    <span class="t">Texture</span>@ planks = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/planks.png&quot;</span>);
-    <span class="t">Texture</span>@ clouds = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/sky-clouds.png&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">64</span>);
+    <span class="t">Texture</span>@ bricks = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/bricks.png&quot;</span>);
+    <span class="t">Texture</span>@ planks = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/planks.png&quot;</span>);
+    <span class="t">Texture</span>@ clouds = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/sky-clouds.png&quot;</span>);
     <span class="k">float</span> t = <span class="n">0</span>;
 
     <span class="k">void</span> update(<span class="k">float</span> dt) { t += dt; }
@@ -420,10 +420,10 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">CurvesScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">20</span>);
-    <span class="t">Font</span>@ title = <span class="t">Assets</span>::font(<span class="s">&quot;global:font/chunky.fnt&quot;</span>, <span class="n">36</span>);
-    <span class="t">Font</span>@ pixel = <span class="t">Assets</span>::imageFont(<span class="s">&quot;global:font/pixel.png&quot;</span>, <span class="s">&quot; ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?:-+=\&#x27;()/%&quot;</span>, <span class="n">21</span>);
-    <span class="t">Texture</span>@ wisp = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/sprite-wisp.png&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">20</span>);
+    <span class="t">Font</span>@ title = <span class="t">Assets</span>::font(<span class="s">&quot;shared:font/chunky.fnt&quot;</span>, <span class="n">36</span>);
+    <span class="t">Font</span>@ pixel = <span class="t">Assets</span>::imageFont(<span class="s">&quot;shared:font/pixel.png&quot;</span>, <span class="s">&quot; ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?:-+=\&#x27;()/%&quot;</span>, <span class="n">21</span>);
+    <span class="t">Texture</span>@ wisp = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/sprite-wisp.png&quot;</span>);
     <span class="t">Batch</span>@ wisps;
     <span class="k">array</span>&lt;<span class="t">Vec2</span>&gt; drift;
     <span class="t">Curve</span>@ curve;
@@ -557,8 +557,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <span class="k">class</span> <span class="t">TextScreen</span> : <span class="t">Screen</span>
 {
     <span class="k">array</span>&lt;<span class="t">Font</span>@&gt; sizes;
-    <span class="t">Font</span>@ body = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">64</span>);
+    <span class="t">Font</span>@ body = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">64</span>);
     <span class="k">float</span> t = <span class="n">0</span>;
 
     <span class="k">string</span> story = <span class="s">&quot;Glyphs are drawn once into an atlas, so changing a line of text costs nothing but a few quads. &quot;</span>
@@ -572,7 +572,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     {
         <span class="k">array</span>&lt;<span class="k">uint</span>&gt; points = { <span class="n">14</span>, <span class="n">20</span>, <span class="n">28</span>, <span class="n">40</span>, <span class="n">56</span> };
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; points.length(); i++)
-            sizes.insertLast(<span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, points[i]));
+            sizes.insertLast(<span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, points[i]));
     }
 
     <span class="k">void</span> update(<span class="k">float</span> dt) { t += dt; }
@@ -664,7 +664,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">BlendScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
     <span class="k">array</span>&lt;<span class="t">Particle</span>&gt; sparks(<span class="n">260</span>);   <span class="c">// reused for ever, so nothing is allocated while it burns</span>
     <span class="k">float</span> t = <span class="n">0</span>;
 
@@ -758,7 +758,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ClipScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
     <span class="k">int</span> chosen = <span class="n">0</span>;
     <span class="k">float</span> scroll = <span class="n">0</span>;
     <span class="k">float</span> t = <span class="n">0</span>;
@@ -864,10 +864,10 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">LifeScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">20</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">30</span>);
-    <span class="t">Sound</span>@ click = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/accept.wav&quot;</span>);
-    <span class="t">Sound</span>@ shutter = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/case.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">20</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">30</span>);
+    <span class="t">Sound</span>@ click = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/accept.wav&quot;</span>);
+    <span class="t">Sound</span>@ shutter = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/case.wav&quot;</span>);
     <span class="t">Pixels</span>@ picture = <span class="t">Pixels</span>(across, down, <span class="t">Color</span>(<span class="n">0.03f</span>, <span class="n">0.04f</span>, <span class="n">0.07f</span>));
     <span class="k">array</span>&lt;uint8&gt;@ cells = <span class="k">array</span>&lt;uint8&gt;(across * down);
     <span class="k">array</span>&lt;uint8&gt;@ next = <span class="k">array</span>&lt;uint8&gt;(across * down);
@@ -1042,7 +1042,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">VideoScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
     <span class="t">Video</span>@ film = <span class="t">Assets</span>::video(<span class="s">&quot;asset:mandel.mpg&quot;</span>);
     <span class="t">Entity</span>@ card;
     <span class="k">float</span> t = <span class="n">0</span>;
@@ -1108,7 +1108,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="t">Texture</span>@ water = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:water.png&quot;</span>);
     <span class="t">Texture</span>@ ship = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:ship.png&quot;</span>);
     <span class="k">array</span>&lt;<span class="t">Texture</span>@&gt; ripples;
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
 
     <span class="t">Vec2</span> position(<span class="n">640</span>, <span class="n">400</span>);
     <span class="t">Vec2</span> velocity;
@@ -1171,7 +1171,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="t">Texture</span>@ farStars = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:stars1.png&quot;</span>);
     <span class="t">Texture</span>@ nearStars = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:stars2.png&quot;</span>);
     <span class="t">Texture</span>@ ship = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:ship.png&quot;</span>);
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
 
     <span class="k">float</span> travel = <span class="n">0</span>;
     <span class="k">float</span> speed = <span class="n">120</span>;
@@ -1225,8 +1225,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">TilesScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">18</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">18</span>);
     <span class="k">int</span> cx = <span class="n">10</span>, cy = <span class="n">10</span>;       <span class="c">// the brush, in tiles of the painted map</span>
     <span class="k">float</span> t = <span class="n">0</span>;
 
@@ -1268,7 +1268,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <span class="k">class</span> <span class="t">StressScreen</span> : <span class="t">Screen</span>
 {
     <span class="t">Texture</span>@ sprite = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:FishShip.png&quot;</span>);
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
     <span class="k">array</span>&lt;<span class="k">float</span>&gt; x, y, vx, vy;
     <span class="k">uint</span> count = <span class="n">0</span>;
     <span class="k">float</span> t = <span class="n">0</span>;
@@ -1337,10 +1337,10 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <span class="k">class</span> <span class="t">CracktroScreen</span> : <span class="t">Screen</span>
 {
     <span class="t">Texture</span>@ sheet = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:sprite-sheet.png&quot;</span>);
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">44</span>);
-    <span class="t">Font</span>@ logo = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">110</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">44</span>);
+    <span class="t">Font</span>@ logo = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">110</span>);
 
-    <span class="t">Sound</span>@ tune = <span class="t">Assets</span>::sound(<span class="s">&quot;global:music/chip.ogg&quot;</span>);
+    <span class="t">Sound</span>@ tune = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:music/chip.ogg&quot;</span>);
     <span class="k">float</span> beat = <span class="n">0</span>;
 
     <span class="k">string</span> message = <span class="s">&quot;HELLO WORLD ... THIS SCROLLER IS ONE STRING, DRAWN A LETTER AT A TIME WITH EVERY LETTER ON ITS OWN SINE WAVE ... &quot;</span>
@@ -1459,7 +1459,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">WireframeScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
     <span class="k">array</span>&lt;<span class="t">Vec3</span>&gt; points;
     <span class="k">array</span>&lt;<span class="k">uint</span>&gt; edges;
     <span class="k">float</span> t = <span class="n">0</span>;
@@ -1595,16 +1595,16 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ShadersScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">36</span>);
-    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/robot.glb&quot;</span>);
-    <span class="t">Model</span>@ rock = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/rock.glb&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">36</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+    <span class="t">Model</span>@ rock = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/rock.glb&quot;</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; pictureNames = { <span class="s">&quot;nothing&quot;</span>, <span class="s">&quot;grade&quot;</span>, <span class="s">&quot;ink&quot;</span>, <span class="s">&quot;tube&quot;</span>, <span class="s">&quot;pixels&quot;</span>, <span class="s">&quot;ripple&quot;</span>, <span class="s">&quot;glitch&quot;</span> };
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; surfaceNames = { <span class="s">&quot;nothing&quot;</span>, <span class="s">&quot;hologram&quot;</span>, <span class="s">&quot;dissolve&quot;</span>, <span class="s">&quot;lava&quot;</span> };
     <span class="k">array</span>&lt;<span class="t">Effect</span>@&gt; pictures;
     <span class="k">array</span>&lt;<span class="t">Effect</span>@&gt; surfaces;
-    <span class="t">Effect</span>@ flag = <span class="t">Assets</span>::effect(<span class="s">&quot;global:effect/flag.fx&quot;</span>);
-    <span class="t">Effect</span>@ lava = <span class="t">Assets</span>::effect(<span class="s">&quot;global:effect/lava.fx&quot;</span>);
+    <span class="t">Effect</span>@ flag = <span class="t">Assets</span>::effect(<span class="s">&quot;shared:effect/flag.fx&quot;</span>);
+    <span class="t">Effect</span>@ lava = <span class="t">Assets</span>::effect(<span class="s">&quot;shared:effect/lava.fx&quot;</span>);
     <span class="k">uint</span> picture = <span class="n">0</span>, surface = <span class="n">0</span>;
     <span class="k">bool</span> spill = <span class="k">true</span>;
     <span class="t">Entity</span>@ hero;
@@ -1613,9 +1613,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="t">ShadersScreen</span>()
     {
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">1</span>; i &lt; pictureNames.length(); i++)
-            pictures.insertLast(<span class="t">Assets</span>::effect(<span class="s">&quot;global:effect/&quot;</span> + pictureNames[i] + <span class="s">&quot;.fx&quot;</span>));
+            pictures.insertLast(<span class="t">Assets</span>::effect(<span class="s">&quot;shared:effect/&quot;</span> + pictureNames[i] + <span class="s">&quot;.fx&quot;</span>));
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">1</span>; i &lt; surfaceNames.length(); i++)
-            surfaces.insertLast(<span class="t">Assets</span>::effect(<span class="s">&quot;global:effect/&quot;</span> + surfaceNames[i] + <span class="s">&quot;.fx&quot;</span>));
+            surfaces.insertLast(<span class="t">Assets</span>::effect(<span class="s">&quot;shared:effect/&quot;</span> + surfaceNames[i] + <span class="s">&quot;.fx&quot;</span>));
     }
 
     <span class="k">void</span> onEnter()
@@ -1734,7 +1734,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">EasingScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;linear&quot;</span>, <span class="s">&quot;smooth&quot;</span>, <span class="s">&quot;bounce&quot;</span>, <span class="s">&quot;ease in&quot;</span>, <span class="s">&quot;ease out&quot;</span>, <span class="s">&quot;overshoot&quot;</span> };
     <span class="k">float</span> t = <span class="n">0</span>;
 
@@ -1801,8 +1801,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">TweensScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">34</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">34</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;Linear&quot;</span>, <span class="s">&quot;Smooth&quot;</span>, <span class="s">&quot;In&quot;</span>, <span class="s">&quot;Out&quot;</span>, <span class="s">&quot;Bounce&quot;</span>, <span class="s">&quot;Overshoot&quot;</span>, <span class="s">&quot;Elastic&quot;</span> };
     <span class="k">array</span>&lt;<span class="t">Ease</span>&gt; kinds = { <span class="t">EaseLinear</span>, <span class="t">EaseSmooth</span>, <span class="t">EaseIn</span>, <span class="t">EaseOut</span>, <span class="t">EaseBounce</span>, <span class="t">EaseOvershoot</span>, <span class="t">EaseElastic</span> };
     <span class="k">array</span>&lt;<span class="t">Tween</span>&gt; balls(<span class="n">7</span>);
@@ -1888,8 +1888,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">WaysScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">18</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">18</span>);
     <span class="k">float</span> t = <span class="n">0</span>;
 
     <span class="c">// The loop the ship flies, and where its points are when still.</span>
@@ -2017,7 +2017,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">LightsScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
     <span class="t">Entity</span>@ hero;
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; torches;
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; crates;
@@ -2100,8 +2100,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">GaugesScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">44</span>);
-    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">20</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">44</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">20</span>);
     <span class="k">array</span>&lt;<span class="k">float</span>&gt; history(<span class="n">120</span>);
     <span class="k">uint</span> at = <span class="n">0</span>;
     <span class="k">float</span> t = <span class="n">0</span>;
@@ -2546,7 +2546,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     {
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; items.length(); i++)
         {
-            models.insertLast(<span class="t">Assets</span>::model(<span class="s">&quot;global:model/&quot;</span> + items[i].model + <span class="s">&quot;.glb&quot;</span>));
+            models.insertLast(<span class="t">Assets</span>::model(<span class="s">&quot;shared:model/&quot;</span> + items[i].model + <span class="s">&quot;.glb&quot;</span>));
             worn.insertLast(<span class="k">false</span>);
         }
     }
@@ -2663,8 +2663,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">InputScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">18</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">18</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; actions = { <span class="s">&quot;up&quot;</span>, <span class="s">&quot;down&quot;</span>, <span class="s">&quot;left&quot;</span>, <span class="s">&quot;right&quot;</span>, <span class="s">&quot;accept&quot;</span>, <span class="s">&quot;cancel&quot;</span>, <span class="s">&quot;fire&quot;</span>, <span class="s">&quot;alternate&quot;</span> };
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; buttons = { <span class="s">&quot;Up&quot;</span>, <span class="s">&quot;Down&quot;</span>, <span class="s">&quot;Left&quot;</span>, <span class="s">&quot;Right&quot;</span>, <span class="s">&quot;Start&quot;</span>, <span class="s">&quot;Back&quot;</span>, <span class="s">&quot;LS&quot;</span>, <span class="s">&quot;RS&quot;</span>, <span class="s">&quot;A&quot;</span>, <span class="s">&quot;B&quot;</span>, <span class="s">&quot;X&quot;</span>, <span class="s">&quot;Y&quot;</span>, <span class="s">&quot;LB&quot;</span>, <span class="s">&quot;RB&quot;</span> };
     <span class="k">array</span>&lt;<span class="k">float</span>&gt; glow(<span class="n">8</span>);
@@ -2759,11 +2759,11 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">SettingsScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">26</span>);
-    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">20</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">40</span>);
-    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/move.wav&quot;</span>);
-    <span class="t">Sound</span>@ accept = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/accept.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">20</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">40</span>);
+    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/move.wav&quot;</span>);
+    <span class="t">Sound</span>@ accept = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/accept.wav&quot;</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; actions = { <span class="s">&quot;up&quot;</span>, <span class="s">&quot;down&quot;</span>, <span class="s">&quot;left&quot;</span>, <span class="s">&quot;right&quot;</span>, <span class="s">&quot;accept&quot;</span>, <span class="s">&quot;cancel&quot;</span>, <span class="s">&quot;fire&quot;</span>, <span class="s">&quot;alternate&quot;</span> };
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; volumes = { <span class="s">&quot;Everything&quot;</span>, <span class="s">&quot;Effects&quot;</span>, <span class="s">&quot;Music&quot;</span> };
     <span class="k">uint</span> chosen = <span class="n">0</span>;
@@ -2918,12 +2918,12 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">DashboardScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">26</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">40</span>);
-    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/move.wav&quot;</span>);
-    <span class="t">Sound</span>@ open = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/accept.wav&quot;</span>);
-    <span class="t">Sound</span>@ back = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/back.wav&quot;</span>);
-    <span class="t">Sound</span>@ sweep = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/whoosh.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">40</span>);
+    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/move.wav&quot;</span>);
+    <span class="t">Sound</span>@ open = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/accept.wav&quot;</span>);
+    <span class="t">Sound</span>@ back = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/back.wav&quot;</span>);
+    <span class="t">Sound</span>@ sweep = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/whoosh.wav&quot;</span>);
     <span class="t">Texture</span>@ wall = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:cellwall.png&quot;</span>);
     <span class="t">Texture</span>@ disc = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:disc.png&quot;</span>);
     <span class="t">Model</span>@ cellModel = <span class="t">Assets</span>::model(<span class="s">&quot;asset:cell.glb&quot;</span>);
@@ -3277,12 +3277,12 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">BladesScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">26</span>);
-    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">20</span>);
-    <span class="t">Font</span>@ tab = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">44</span>);
-    <span class="t">Sound</span>@ slide = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/whoosh.wav&quot;</span>);
-    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/move.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">20</span>);
+    <span class="t">Font</span>@ tab = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">44</span>);
+    <span class="t">Sound</span>@ slide = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/whoosh.wav&quot;</span>);
+    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/move.wav&quot;</span>);
     <span class="t">Texture</span>@ metal = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:metal.png&quot;</span>);
     <span class="t">Texture</span>@ runnerLeft = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:runner-left.png&quot;</span>);
     <span class="t">Texture</span>@ runnerRight = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:runner-right.png&quot;</span>);
@@ -3487,10 +3487,10 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">CasesScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">44</span>);
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Sound</span>@ flick = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/case.wav&quot;</span>);
-    <span class="t">Sound</span>@ open = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/whoosh.wav&quot;</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">44</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Sound</span>@ flick = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/case.wav&quot;</span>);
+    <span class="t">Sound</span>@ open = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/whoosh.wav&quot;</span>);
     <span class="k">array</span>&lt;<span class="t">Case</span>@&gt; cases;
     <span class="t">Mesh</span>@ face = <span class="t">Mesh</span>();
     <span class="t">Mesh</span>@ label = <span class="t">Mesh</span>();
@@ -3773,15 +3773,15 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">HomeScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ huge = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">46</span>);
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">19</span>);
-    <span class="t">Font</span>@ tiny = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">16</span>);
-    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/move.wav&quot;</span>);
-    <span class="t">Sound</span>@ yes = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/accept.wav&quot;</span>);
-    <span class="t">Sound</span>@ back = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/back.wav&quot;</span>);
-    <span class="t">Sound</span>@ whoosh = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/whoosh.wav&quot;</span>);
-    <span class="t">Texture</span>@ avatar = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/avatar.png&quot;</span>);
+    <span class="t">Font</span>@ huge = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">46</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">19</span>);
+    <span class="t">Font</span>@ tiny = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">16</span>);
+    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/move.wav&quot;</span>);
+    <span class="t">Sound</span>@ yes = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/accept.wav&quot;</span>);
+    <span class="t">Sound</span>@ back = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/back.wav&quot;</span>);
+    <span class="t">Sound</span>@ whoosh = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/whoosh.wav&quot;</span>);
+    <span class="t">Texture</span>@ avatar = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/avatar.png&quot;</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; ids = { <span class="s">&quot;explore&quot;</span>, <span class="s">&quot;lens&quot;</span>, <span class="s">&quot;moves&quot;</span>, <span class="s">&quot;blocks&quot;</span>, <span class="s">&quot;forest&quot;</span>, <span class="s">&quot;water&quot;</span>, <span class="s">&quot;skim&quot;</span>, <span class="s">&quot;topple&quot;</span>, <span class="s">&quot;quest&quot;</span>, <span class="s">&quot;guards&quot;</span>, <span class="s">&quot;machines&quot;</span>, <span class="s">&quot;curves&quot;</span>, <span class="s">&quot;shooter&quot;</span>, <span class="s">&quot;mist&quot;</span>, <span class="s">&quot;lights&quot;</span>, <span class="s">&quot;solids&quot;</span>, <span class="s">&quot;platformer&quot;</span>, <span class="s">&quot;cracktro&quot;</span> };
     <span class="k">array</span>&lt;<span class="t">Tile</span>@&gt; tiles;
     <span class="k">array</span>&lt;<span class="t">Card</span>@&gt; cards;
@@ -3811,7 +3811,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             t.title = ids[i];
             <span class="k">if</span> (t.title[<span class="n">0</span>] &gt;= <span class="n">97</span> &amp;&amp; t.title[<span class="n">0</span>] &lt;= <span class="n">122</span>) t.title[<span class="n">0</span>] = t.title[<span class="n">0</span>] - <span class="n">32</span>;
             t.kind = <span class="s">&quot;Demo&quot;</span>;
-            @t.art = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/demos/&quot;</span> + ids[i] + <span class="s">&quot;.jpg&quot;</span>);
+            @t.art = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/demos/&quot;</span> + ids[i] + <span class="s">&quot;.jpg&quot;</span>);
             <span class="k">for</span> (<span class="k">uint</span> s = <span class="n">0</span>; s &lt; <span class="t">Screens</span>::count; s++)
                 <span class="k">if</span> (<span class="t">Screens</span>::id(s) == ids[i])
                 {
@@ -4275,14 +4275,14 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">HubScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">44</span>);
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">19</span>);
-    <span class="t">Font</span>@ tiny = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">16</span>);
-    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/move.wav&quot;</span>);
-    <span class="t">Sound</span>@ yes = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/accept.wav&quot;</span>);
-    <span class="t">Sound</span>@ back = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/back.wav&quot;</span>);
-    <span class="t">Texture</span>@ avatar = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/avatar.png&quot;</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">44</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">19</span>);
+    <span class="t">Font</span>@ tiny = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">16</span>);
+    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/move.wav&quot;</span>);
+    <span class="t">Sound</span>@ yes = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/accept.wav&quot;</span>);
+    <span class="t">Sound</span>@ back = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/back.wav&quot;</span>);
+    <span class="t">Texture</span>@ avatar = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/avatar.png&quot;</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; ids = { <span class="s">&quot;explore&quot;</span>, <span class="s">&quot;lens&quot;</span>, <span class="s">&quot;moves&quot;</span>, <span class="s">&quot;blocks&quot;</span>, <span class="s">&quot;forest&quot;</span>, <span class="s">&quot;water&quot;</span>, <span class="s">&quot;skim&quot;</span>, <span class="s">&quot;topple&quot;</span>, <span class="s">&quot;quest&quot;</span>, <span class="s">&quot;guards&quot;</span>, <span class="s">&quot;machines&quot;</span>, <span class="s">&quot;curves&quot;</span>, <span class="s">&quot;shooter&quot;</span>, <span class="s">&quot;mist&quot;</span>, <span class="s">&quot;lights&quot;</span>, <span class="s">&quot;solids&quot;</span>, <span class="s">&quot;platformer&quot;</span>, <span class="s">&quot;cracktro&quot;</span> };
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; icons = { <span class="s">&quot;Store&quot;</span>, <span class="s">&quot;News&quot;</span>, <span class="s">&quot;Friends&quot;</span>, <span class="s">&quot;Trophies&quot;</span>, <span class="s">&quot;Settings&quot;</span>, <span class="s">&quot;Power&quot;</span> };
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; actions = { <span class="s">&quot;Start&quot;</span>, <span class="s">&quot;Every demo&quot;</span>, <span class="s">&quot;Settings&quot;</span> };
@@ -4324,7 +4324,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             t.title = ids[i];
             <span class="k">if</span> (t.title[<span class="n">0</span>] &gt;= <span class="n">97</span> &amp;&amp; t.title[<span class="n">0</span>] &lt;= <span class="n">122</span>) t.title[<span class="n">0</span>] = t.title[<span class="n">0</span>] - <span class="n">32</span>;
             t.kind = <span class="s">&quot;Demo&quot;</span>;
-            @t.art = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/demos/&quot;</span> + ids[i] + <span class="s">&quot;.jpg&quot;</span>);
+            @t.art = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/demos/&quot;</span> + ids[i] + <span class="s">&quot;.jpg&quot;</span>);
             <span class="k">for</span> (<span class="k">uint</span> s = <span class="n">0</span>; s &lt; <span class="t">Screens</span>::count; s++)
                 <span class="k">if</span> (<span class="t">Screens</span>::id(s) == ids[i])
                 {
@@ -4769,16 +4769,16 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ChannelsScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ huge = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">40</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">30</span>);
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">19</span>);
-    <span class="t">Font</span>@ tiny = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">16</span>);
-    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/move.wav&quot;</span>);
-    <span class="t">Sound</span>@ slide = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/whoosh.wav&quot;</span>);
-    <span class="t">Sound</span>@ yes = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/accept.wav&quot;</span>);
-    <span class="t">Sound</span>@ back = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/back.wav&quot;</span>);
-    <span class="t">Texture</span>@ avatar = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/avatar.png&quot;</span>);
+    <span class="t">Font</span>@ huge = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">40</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">30</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">19</span>);
+    <span class="t">Font</span>@ tiny = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">16</span>);
+    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/move.wav&quot;</span>);
+    <span class="t">Sound</span>@ slide = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/whoosh.wav&quot;</span>);
+    <span class="t">Sound</span>@ yes = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/accept.wav&quot;</span>);
+    <span class="t">Sound</span>@ back = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/back.wav&quot;</span>);
+    <span class="t">Texture</span>@ avatar = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/avatar.png&quot;</span>);
     <span class="t">Texture</span>@ stage = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:stage.png&quot;</span>);
     <span class="t">Texture</span>@ stageGlow = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:stage-glow.png&quot;</span>);
     <span class="t">Texture</span>@ cardShape = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:card.png&quot;</span>);   <span class="c">// white, with soft round corners</span>
@@ -4845,7 +4845,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
                     k.about = <span class="t">Screens</span>::description(s);
                 }
             <span class="k">if</span> (ids[i] == <span class="s">&quot;main&quot;</span>) { k.title = <span class="s">&quot;Every demo&quot;</span>; k.about = <span class="t">Screens</span>::count + <span class="s">&quot; of them, of every kind&quot;</span>; }
-            @k.art = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/demos/&quot;</span> + ids[i] + <span class="s">&quot;.jpg&quot;</span>);
+            @k.art = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/demos/&quot;</span> + ids[i] + <span class="s">&quot;.jpg&quot;</span>);
             ch.cards.insertLast(k);
         }
         channels.insertLast(ch);
@@ -5169,8 +5169,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">SystemScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">34</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">34</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; actions = { <span class="s">&quot;Full-screen&quot;</span>, <span class="s">&quot;Wait for the refresh&quot;</span>, <span class="s">&quot;Copy the time&quot;</span>, <span class="s">&quot;Paste&quot;</span>, <span class="s">&quot;A message&quot;</span>, <span class="s">&quot;A question&quot;</span>, <span class="s">&quot;Open the docs&quot;</span>, <span class="s">&quot;Change the title&quot;</span> };
     <span class="k">uint</span> chosen = <span class="n">0</span>;
     <span class="k">string</span> pasted = <span class="s">&quot;(nothing yet)&quot;</span>;
@@ -5249,8 +5249,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">CacheScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">26</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">54</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">54</span>);
     <span class="t">Texture</span>@ held;
     <span class="k">uint</span> asked = <span class="n">0</span>;
     <span class="k">float</span> t = <span class="n">0</span>;
@@ -5261,7 +5261,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="c">// Asking again is free: the same image comes back without reading a file.</span>
         <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">10</span>; i++)
         {
-            <span class="t">Font</span>@ again = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">26</span>);
+            <span class="t">Font</span>@ again = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
             asked++;
         }
         <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
@@ -5307,8 +5307,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">LoadingScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Sound</span>@ pop = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/pop.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Sound</span>@ pop = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/pop.wav&quot;</span>);
     <span class="k">array</span>&lt;<span class="t">Texture</span>@&gt; pictures(<span class="n">12</span>);
     <span class="k">array</span>&lt;<span class="t">Tween</span>&gt; shown(<span class="n">12</span>);
     <span class="k">array</span>&lt;<span class="k">bool</span>&gt; seen(<span class="n">12</span>);
@@ -5404,8 +5404,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">MemoryScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">44</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">44</span>);
     <span class="k">array</span>&lt;<span class="t">Spark</span>@&gt; sparks;
     <span class="k">array</span>&lt;<span class="k">float</span>&gt; history(<span class="n">240</span>);
     <span class="k">uint</span> at = <span class="n">0</span>;
@@ -5497,8 +5497,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ReloadScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">26</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">60</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">60</span>);
     <span class="t">Tween</span> arrive;
 
     <span class="k">void</span> onEnter() { arrive = <span class="t">Tween</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0.7f</span>, <span class="t">EaseOvershoot</span>); }
@@ -5530,7 +5530,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">FaultyScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">30</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">30</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; faults = { <span class="s">&quot;Divide by zero&quot;</span>, <span class="s">&quot;Run for ever&quot;</span>, <span class="s">&quot;Use something that isn&#x27;t there&quot;</span>, <span class="s">&quot;Read past the end of a list&quot;</span> };
     <span class="k">uint</span> chosen = <span class="n">0</span>;
 
@@ -5598,11 +5598,11 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">CoroutinesScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">26</span>);
-    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">20</span>);
-    <span class="t">Sound</span>@ talk = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/move.wav&quot;</span>);
-    <span class="t">Sound</span>@ hop = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/pop.wav&quot;</span>);
-    <span class="t">Sound</span>@ bell = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/bell.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">20</span>);
+    <span class="t">Sound</span>@ talk = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/move.wav&quot;</span>);
+    <span class="t">Sound</span>@ hop = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/pop.wav&quot;</span>);
+    <span class="t">Sound</span>@ bell = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/bell.wav&quot;</span>);
     <span class="t">Actor</span>@ red = <span class="t">Actor</span>(<span class="s">&quot;Ember&quot;</span>, -<span class="n">100</span>, <span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.4f</span>, <span class="n">0.3f</span>));
     <span class="t">Actor</span>@ blue = <span class="t">Actor</span>(<span class="s">&quot;Tide&quot;</span>, <span class="n">1380</span>, <span class="t">Color</span>(<span class="n">0.35f</span>, <span class="n">0.6f</span>, <span class="n">1</span>));
     <span class="t">Tween</span> sun(<span class="n">0</span>);
@@ -5765,8 +5765,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ThreadsScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">34</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">34</span>);
     <span class="k">array</span>&lt;<span class="t">Thread</span>@&gt; workers;
     <span class="t">Channel</span> rows(<span class="s">&quot;rows&quot;</span>), done(<span class="s">&quot;done&quot;</span>);
     <span class="t">Pixels</span>@ picture = <span class="t">Pixels</span>(across, down, <span class="t">Black</span>);
@@ -5896,17 +5896,17 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <span class="k">class</span> <span class="t">PatrolScreen</span> : <span class="t">Screen</span>
 {
     <span class="t">Texture</span>@ stars = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:stars.png&quot;</span>);
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">28</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">70</span>);
-    <span class="t">Sound</span>@ laser = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/laser.wav&quot;</span>);
-    <span class="t">Sound</span>@ zap = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/zap.wav&quot;</span>);
-    <span class="t">Sound</span>@ hitSound = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/hit.wav&quot;</span>);
-    <span class="t">Sound</span>@ pop = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/pop.wav&quot;</span>);
-    <span class="t">Sound</span>@ boom = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/boom.wav&quot;</span>);
-    <span class="t">Sound</span>@ gate = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/gate.wav&quot;</span>);
-    <span class="t">Sound</span>@ lose = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/lose.wav&quot;</span>);
-    <span class="t">Sound</span>@ startSound = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/accept.wav&quot;</span>);
-    <span class="t">Sound</span>@ engine = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/engine.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">28</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">70</span>);
+    <span class="t">Sound</span>@ laser = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/laser.wav&quot;</span>);
+    <span class="t">Sound</span>@ zap = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/zap.wav&quot;</span>);
+    <span class="t">Sound</span>@ hitSound = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/hit.wav&quot;</span>);
+    <span class="t">Sound</span>@ pop = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/pop.wav&quot;</span>);
+    <span class="t">Sound</span>@ boom = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/boom.wav&quot;</span>);
+    <span class="t">Sound</span>@ gate = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/gate.wav&quot;</span>);
+    <span class="t">Sound</span>@ lose = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/lose.wav&quot;</span>);
+    <span class="t">Sound</span>@ startSound = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/accept.wav&quot;</span>);
+    <span class="t">Sound</span>@ engine = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/engine.wav&quot;</span>);
     <span class="t">Voice</span> hum;
 
     <span class="c">// Left of the screen sounds from the left.</span>
@@ -6422,15 +6422,15 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ShooterScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">26</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">64</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">64</span>);
     <span class="t">Texture</span>@ nebula = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:nebula.png&quot;</span>);
     <span class="t">Texture</span>@ stars = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:stars.png&quot;</span>);
-    <span class="t">Sound</span>@ shotSound = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/pop.wav&quot;</span>);
-    <span class="t">Sound</span>@ boomSound = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/boom.wav&quot;</span>);
-    <span class="t">Sound</span>@ coinSound = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/coin.wav&quot;</span>);
-    <span class="t">Sound</span>@ winSound = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/win.wav&quot;</span>);
-    <span class="t">Sound</span>@ loseSound = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/lose.wav&quot;</span>);
+    <span class="t">Sound</span>@ shotSound = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/pop.wav&quot;</span>);
+    <span class="t">Sound</span>@ boomSound = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/boom.wav&quot;</span>);
+    <span class="t">Sound</span>@ coinSound = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/coin.wav&quot;</span>);
+    <span class="t">Sound</span>@ winSound = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/win.wav&quot;</span>);
+    <span class="t">Sound</span>@ loseSound = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/lose.wav&quot;</span>);
 
     <span class="k">int</span> score = <span class="n">0</span>, best = <span class="n">0</span>, lives = <span class="n">3</span>, wave = <span class="n">0</span>;
     <span class="k">float</span> shake = <span class="n">0</span>, scroll = <span class="n">0</span>;
@@ -6544,15 +6544,15 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">RallyScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">60</span>);
-    <span class="t">Sound</span>@ hit = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/hit.wav&quot;</span>);
-    <span class="t">Sound</span>@ wall = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/wall.wav&quot;</span>);
-    <span class="t">Sound</span>@ coin = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/coin.wav&quot;</span>);
-    <span class="t">Sound</span>@ boom = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/boom.wav&quot;</span>);
-    <span class="t">Sound</span>@ whoosh = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/whoosh.wav&quot;</span>);
-    <span class="t">Sound</span>@ win = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/win.wav&quot;</span>);
-    <span class="t">Sound</span>@ lose = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/lose.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">60</span>);
+    <span class="t">Sound</span>@ hit = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/hit.wav&quot;</span>);
+    <span class="t">Sound</span>@ wall = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/wall.wav&quot;</span>);
+    <span class="t">Sound</span>@ coin = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/coin.wav&quot;</span>);
+    <span class="t">Sound</span>@ boom = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/boom.wav&quot;</span>);
+    <span class="t">Sound</span>@ whoosh = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/whoosh.wav&quot;</span>);
+    <span class="t">Sound</span>@ win = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/win.wav&quot;</span>);
+    <span class="t">Sound</span>@ lose = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/lose.wav&quot;</span>);
 
     <span class="t">Vec2</span> ball, speed;
     <span class="k">float</span> spin = <span class="n">0</span>;
@@ -6907,19 +6907,19 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">PlatformerScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">26</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">64</span>);
-    <span class="t">Sound</span>@ jump = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/whoosh.wav&quot;</span>);
-    <span class="t">Sound</span>@ coin = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/coin.wav&quot;</span>);
-    <span class="t">Sound</span>@ stomp = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/hit.wav&quot;</span>);
-    <span class="t">Sound</span>@ lose = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/lose.wav&quot;</span>);
-    <span class="t">Sound</span>@ win = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/win.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">64</span>);
+    <span class="t">Sound</span>@ jump = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/whoosh.wav&quot;</span>);
+    <span class="t">Sound</span>@ coin = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/coin.wav&quot;</span>);
+    <span class="t">Sound</span>@ stomp = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/hit.wav&quot;</span>);
+    <span class="t">Sound</span>@ lose = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/lose.wav&quot;</span>);
+    <span class="t">Sound</span>@ win = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/win.wav&quot;</span>);
     <span class="k">int</span> coins = <span class="n">0</span>;
     <span class="k">bool</span> done = <span class="k">false</span>;
     <span class="k">float</span> t = <span class="n">0</span>;
     <span class="t">Vec2</span> camera;
 
-    <span class="t">Sound</span>@ music = <span class="t">Assets</span>::sound(<span class="s">&quot;global:music/chip.ogg&quot;</span>);
+    <span class="t">Sound</span>@ music = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:music/chip.ogg&quot;</span>);
 
     <span class="k">void</span> onEnter()
     {
@@ -7005,14 +7005,14 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">RunesScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">52</span>);
-    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/move.wav&quot;</span>);
-    <span class="t">Sound</span>@ turn = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/whoosh.wav&quot;</span>);
-    <span class="t">Sound</span>@ pop = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/pop.wav&quot;</span>);
-    <span class="t">Sound</span>@ bell = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/bell.wav&quot;</span>);
-    <span class="t">Sound</span>@ win = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/win.wav&quot;</span>);
-    <span class="t">Sound</span>@ lose = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/lose.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">52</span>);
+    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/move.wav&quot;</span>);
+    <span class="t">Sound</span>@ turn = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/whoosh.wav&quot;</span>);
+    <span class="t">Sound</span>@ pop = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/pop.wav&quot;</span>);
+    <span class="t">Sound</span>@ bell = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/bell.wav&quot;</span>);
+    <span class="t">Sound</span>@ win = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/win.wav&quot;</span>);
+    <span class="t">Sound</span>@ lose = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/lose.wav&quot;</span>);
 
     <span class="k">array</span>&lt;<span class="t">Rune</span>@&gt; runes(<span class="t">Size</span> * <span class="t">Size</span>);
     <span class="k">int</span> column = <span class="n">3</span>, row = <span class="n">3</span>;
@@ -7294,13 +7294,13 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">SpireScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">26</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">56</span>);
-    <span class="t">Sound</span>@ thud = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/wall.wav&quot;</span>);
-    <span class="t">Sound</span>@ turnSound = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/move.wav&quot;</span>);
-    <span class="t">Sound</span>@ clearSound = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/win.wav&quot;</span>);
-    <span class="t">Sound</span>@ lost = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/lose.wav&quot;</span>);
-    <span class="t">Sound</span>@ music = <span class="t">Assets</span>::sound(<span class="s">&quot;global:music/climb.ogg&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">56</span>);
+    <span class="t">Sound</span>@ thud = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/wall.wav&quot;</span>);
+    <span class="t">Sound</span>@ turnSound = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/move.wav&quot;</span>);
+    <span class="t">Sound</span>@ clearSound = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/win.wav&quot;</span>);
+    <span class="t">Sound</span>@ lost = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/lose.wav&quot;</span>);
+    <span class="t">Sound</span>@ music = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:music/climb.ogg&quot;</span>);
 
     <span class="c">// Each shape as places, across and up: two to five blocks.</span>
     <span class="k">array</span>&lt;<span class="k">array</span>&lt;<span class="t">Vec2</span>&gt;&gt; shapes = {
@@ -7614,12 +7614,12 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ReboundScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">26</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">64</span>);
-    <span class="t">Sound</span>@ bat = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/hit.wav&quot;</span>);
-    <span class="t">Sound</span>@ wall = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/wall.wav&quot;</span>);
-    <span class="t">Sound</span>@ point = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/win.wav&quot;</span>);
-    <span class="t">Sound</span>@ miss = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/lose.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">64</span>);
+    <span class="t">Sound</span>@ bat = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/hit.wav&quot;</span>);
+    <span class="t">Sound</span>@ wall = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/wall.wav&quot;</span>);
+    <span class="t">Sound</span>@ point = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/win.wav&quot;</span>);
+    <span class="t">Sound</span>@ miss = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/lose.wav&quot;</span>);
 
     <span class="c">// Half the width, height and length of the tunnel.</span>
     <span class="t">Vec3</span> room(<span class="n">4</span>, <span class="n">2.6f</span>, <span class="n">11</span>);
@@ -7803,8 +7803,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <span class="k">const</span> <span class="k">float</span> <span class="t">Between</span> = <span class="n">62</span>;
 <span class="k">const</span> <span class="k">float</span> <span class="t">Sea</span> = <span class="n">11.5f</span>;       <span class="c">// how high the ponds stand</span>
 
-<span class="t">Sound</span>@ chime = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/gate.wav&quot;</span>);
-<span class="t">Sound</span>@ bump = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/hit.wav&quot;</span>);
+<span class="t">Sound</span>@ chime = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/gate.wav&quot;</span>);
+<span class="t">Sound</span>@ bump = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/hit.wav&quot;</span>);
 
 <span class="c">// Where the way goes: along -z, from side to side.</span>
 <span class="k">float</span> wayX(<span class="k">float</span> z) { <span class="k">return</span> sin(z * <span class="n">0.011f</span>) * <span class="n">34</span> + sin(z * <span class="n">0.0047f</span> + <span class="n">1.3f</span>) * <span class="n">46</span> + sin(z * <span class="n">0.023f</span> + <span class="n">0.4f</span>) * <span class="n">9</span>; }
@@ -7844,18 +7844,18 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">SkimScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">64</span>);
-    <span class="t">Model</span>@ skimmer = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/skimmer.glb&quot;</span>);
-    <span class="t">Model</span>@ gateModel = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/gate.glb&quot;</span>);
-    <span class="t">Model</span>@ pine = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/pine.glb&quot;</span>);
-    <span class="t">Model</span>@ oak = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/oak.glb&quot;</span>);
-    <span class="t">Model</span>@ rock = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/rock.glb&quot;</span>);
-    <span class="t">Sound</span>@ engine = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/engine.wav&quot;</span>);
-    <span class="t">Sound</span>@ rush = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/boost.wav&quot;</span>);
-    <span class="t">Sound</span>@ beep = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/move.wav&quot;</span>);
-    <span class="t">Sound</span>@ splash = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/splash.wav&quot;</span>);
-    <span class="t">Sound</span>@ music = <span class="t">Assets</span>::sound(<span class="s">&quot;global:music/climb.ogg&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">64</span>);
+    <span class="t">Model</span>@ skimmer = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/skimmer.glb&quot;</span>);
+    <span class="t">Model</span>@ gateModel = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/gate.glb&quot;</span>);
+    <span class="t">Model</span>@ pine = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/pine.glb&quot;</span>);
+    <span class="t">Model</span>@ oak = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/oak.glb&quot;</span>);
+    <span class="t">Model</span>@ rock = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/rock.glb&quot;</span>);
+    <span class="t">Sound</span>@ engine = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/engine.wav&quot;</span>);
+    <span class="t">Sound</span>@ rush = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/boost.wav&quot;</span>);
+    <span class="t">Sound</span>@ beep = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/move.wav&quot;</span>);
+    <span class="t">Sound</span>@ splash = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/splash.wav&quot;</span>);
+    <span class="t">Sound</span>@ music = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:music/climb.ogg&quot;</span>);
     <span class="k">array</span>&lt;<span class="t">Racer</span>@&gt; racers;
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; gates;
     <span class="k">float</span> clock = -<span class="n">3.5f</span>;
@@ -8233,8 +8233,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">SoundsScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">40</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">40</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;kick&quot;</span>, <span class="s">&quot;snare&quot;</span>, <span class="s">&quot;hat&quot;</span>, <span class="s">&quot;bell&quot;</span>, <span class="s">&quot;pluck&quot;</span>, <span class="s">&quot;pop&quot;</span>, <span class="s">&quot;hit&quot;</span>, <span class="s">&quot;wall&quot;</span>,
                             <span class="s">&quot;coin&quot;</span>, <span class="s">&quot;boom&quot;</span>, <span class="s">&quot;whoosh&quot;</span>, <span class="s">&quot;win&quot;</span>, <span class="s">&quot;lose&quot;</span>, <span class="s">&quot;move&quot;</span>, <span class="s">&quot;accept&quot;</span>, <span class="s">&quot;back&quot;</span> };
     <span class="k">array</span>&lt;<span class="t">Sound</span>@&gt; sounds;
@@ -8251,7 +8251,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="t">SoundsScreen</span>()
     {
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; names.length(); i++)
-            sounds.insertLast(<span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/&quot;</span> + names[i] + <span class="s">&quot;.wav&quot;</span>));
+            sounds.insertLast(<span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/&quot;</span> + names[i] + <span class="s">&quot;.wav&quot;</span>));
     }
 
     <span class="k">void</span> onEnter() { start(<span class="t">Coroutine</span>(<span class="k">this</span>.drums)); }
@@ -8361,8 +8361,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">MusicScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">46</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">46</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; titles = { <span class="s">&quot;Night Shift&quot;</span>, <span class="s">&quot;Slow Light&quot;</span> };
     <span class="k">array</span>&lt;<span class="t">Sound</span>@&gt; tunes = { <span class="t">Assets</span>::sound(<span class="s">&quot;asset:tune.ogg&quot;</span>), <span class="t">Assets</span>::sound(<span class="s">&quot;asset:ambient.ogg&quot;</span>) };
     <span class="t">Playlist</span>@ list = <span class="t">Playlist</span>();
@@ -8463,8 +8463,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">SynthScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">34</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">34</span>);
     <span class="t">AudioStream</span>@ stream = <span class="t">AudioStream</span>(<span class="n">48000</span>, <span class="n">1</span>, <span class="n">0.1f</span>);
     <span class="t">Samples</span>@ laser;
     <span class="k">array</span>&lt;<span class="t">Switch</span>@&gt; effects;
@@ -8591,9 +8591,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">PhysicsScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Sound</span>@ pop = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/pop.wav&quot;</span>);
-    <span class="t">Sound</span>@ boom = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/boom.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Sound</span>@ pop = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/pop.wav&quot;</span>);
+    <span class="t">Sound</span>@ boom = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/boom.wav&quot;</span>);
     <span class="t">Vec2</span> cursor(<span class="n">640</span>, <span class="n">180</span>);
     <span class="t">Vec2</span> lastMouse;
     <span class="t">Entity</span>@ ball;
@@ -8718,9 +8718,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ContraptionsScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Sound</span>@ pop = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/pop.wav&quot;</span>);
-    <span class="t">Sound</span>@ knock = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/hit.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Sound</span>@ pop = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/pop.wav&quot;</span>);
+    <span class="t">Sound</span>@ knock = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/hit.wav&quot;</span>);
     <span class="k">array</span>&lt;<span class="t">Vec2</span>&gt; hills;
     <span class="k">array</span>&lt;<span class="t">Rock</span>@&gt; rocks;
     <span class="t">Entity</span>@ car;
@@ -8981,9 +8981,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">MachinesScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ title = <span class="t">Assets</span>::font(<span class="s">&quot;global:font/chunky.fnt&quot;</span>, <span class="n">36</span>);
-    <span class="t">Sound</span>@ pop = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/pop.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ title = <span class="t">Assets</span>::font(<span class="s">&quot;shared:font/chunky.fnt&quot;</span>, <span class="n">36</span>);
+    <span class="t">Sound</span>@ pop = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/pop.wav&quot;</span>);
     <span class="k">array</span>&lt;<span class="t">Vec2</span>&gt; ground;
     <span class="t">Entity</span>@ buggy;
     <span class="t">Entity</span>@ back;
@@ -9272,7 +9272,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">OrreryScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; arms;
     <span class="k">array</span>&lt;<span class="k">float</span>&gt; speeds;
     <span class="t">Entity</span>@ sun;
@@ -9358,9 +9358,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ParticlesScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">40</span>);
-    <span class="t">Sound</span>@ boom = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/boom.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">40</span>);
+    <span class="t">Sound</span>@ boom = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/boom.wav&quot;</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;Campfire&quot;</span>, <span class="s">&quot;Fountain&quot;</span>, <span class="s">&quot;Snow&quot;</span>, <span class="s">&quot;Fireworks&quot;</span>, <span class="s">&quot;Galaxy&quot;</span> };
     <span class="k">uint</span> chosen = <span class="n">0</span>;
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; emitters;
@@ -9453,7 +9453,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ProbeScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
     <span class="t">Vec2</span> at(<span class="n">640</span>, <span class="n">360</span>);
     <span class="t">Vec2</span> lastMouse;
     <span class="k">float</span> turn = <span class="n">0</span>;
@@ -9540,7 +9540,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <span class="k">class</span> <span class="t">SwarmScreen</span> : <span class="t">Screen</span>
 {
     <span class="t">Texture</span>@ fish = <span class="t">Assets</span>::texture(<span class="s">&quot;asset:fish.png&quot;</span>);
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; all;
     <span class="k">bool</span> collide = <span class="k">true</span>;
     <span class="k">uint</span> touched = <span class="n">0</span>;
@@ -9612,7 +9612,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <div class="shots"><img loading="lazy" src="screenshots/explore.png" alt="Island"></div>
 <details><summary><code>explore/main.as</code> <span class="tag">444 lines</span></summary><pre><code><span class="c">// A world to walk about in: land, water, trees, houses, a day that passes, and someone to be.</span>
 
-<span class="t">Sound</span>@ chime = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/coin.wav&quot;</span>);
+<span class="t">Sound</span>@ chime = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/coin.wav&quot;</span>);
 <span class="k">int</span> found = <span class="n">0</span>;
 <span class="k">float</span> darkness = <span class="n">0</span>;
 
@@ -9666,25 +9666,25 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ExploreScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">44</span>);
-    <span class="t">Sound</span>@ jump = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/whoosh.wav&quot;</span>);
-    <span class="t">Sound</span>@ fire = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/fire.wav&quot;</span>);
-    <span class="t">Sound</span>@ step = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/step.wav&quot;</span>);
-    <span class="t">Sound</span>@ splash = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/splash.wav&quot;</span>);
-    <span class="t">Sound</span>@ waves = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/waves.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">44</span>);
+    <span class="t">Sound</span>@ jump = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/whoosh.wav&quot;</span>);
+    <span class="t">Sound</span>@ fire = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/fire.wav&quot;</span>);
+    <span class="t">Sound</span>@ step = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/step.wav&quot;</span>);
+    <span class="t">Sound</span>@ splash = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/splash.wav&quot;</span>);
+    <span class="t">Sound</span>@ waves = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/waves.wav&quot;</span>);
     <span class="t">Voice</span> sea;
-    <span class="t">Model</span>@ campfire = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/campfire.glb&quot;</span>);
-    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/robot.glb&quot;</span>);
-    <span class="k">array</span>&lt;<span class="t">Model</span>@&gt; trees = { <span class="t">Assets</span>::model(<span class="s">&quot;global:model/pine.glb&quot;</span>), <span class="t">Assets</span>::model(<span class="s">&quot;global:model/oak.glb&quot;</span>) };
-    <span class="t">Model</span>@ bush = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/bush.glb&quot;</span>);
-    <span class="t">Model</span>@ rock = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/rock.glb&quot;</span>);
-    <span class="t">Model</span>@ house = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/house.glb&quot;</span>);
-    <span class="t">Model</span>@ lantern = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/lantern.glb&quot;</span>);
-    <span class="t">Model</span>@ well = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/well.glb&quot;</span>);
-    <span class="t">Model</span>@ crystal = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/crystal.glb&quot;</span>);
-    <span class="t">Model</span>@ mushroom = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/mushroom.glb&quot;</span>);
-    <span class="t">Model</span>@ grass = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/grass.glb&quot;</span>);
+    <span class="t">Model</span>@ campfire = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/campfire.glb&quot;</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+    <span class="k">array</span>&lt;<span class="t">Model</span>@&gt; trees = { <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/pine.glb&quot;</span>), <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/oak.glb&quot;</span>) };
+    <span class="t">Model</span>@ bush = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/bush.glb&quot;</span>);
+    <span class="t">Model</span>@ rock = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/rock.glb&quot;</span>);
+    <span class="t">Model</span>@ house = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/house.glb&quot;</span>);
+    <span class="t">Model</span>@ lantern = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/lantern.glb&quot;</span>);
+    <span class="t">Model</span>@ well = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/well.glb&quot;</span>);
+    <span class="t">Model</span>@ crystal = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/crystal.glb&quot;</span>);
+    <span class="t">Model</span>@ mushroom = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/mushroom.glb&quot;</span>);
+    <span class="t">Model</span>@ grass = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/grass.glb&quot;</span>);
 
     <span class="t">Entity</span>@ hero;
     <span class="t">Entity</span>@ camp;
@@ -10061,7 +10061,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">SolidsScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; things;
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; lamps;
     <span class="k">float</span> around = <span class="n">0.4f</span>;
@@ -10177,9 +10177,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">TumbleScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Sound</span>@ throwing = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/whoosh.wav&quot;</span>);
-    <span class="t">Sound</span>@ hit = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/wall.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Sound</span>@ throwing = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/whoosh.wav&quot;</span>);
+    <span class="t">Sound</span>@ hit = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/wall.wav&quot;</span>);
     <span class="t">Vec2</span> aim(<span class="n">0</span>, <span class="n">0.12f</span>);
     <span class="k">float</span> around = <span class="n">0</span>;
     <span class="k">int</span> kind = <span class="n">0</span>;
@@ -10439,9 +10439,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">GalleryScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">40</span>);
-    <span class="t">Sound</span>@ click = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/move.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">40</span>);
+    <span class="t">Sound</span>@ click = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/move.wav&quot;</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;robot&quot;</span>, <span class="s">&quot;house&quot;</span>, <span class="s">&quot;well&quot;</span>, <span class="s">&quot;lantern&quot;</span>, <span class="s">&quot;pine&quot;</span>, <span class="s">&quot;oak&quot;</span>, <span class="s">&quot;bush&quot;</span>, <span class="s">&quot;rock&quot;</span>, <span class="s">&quot;crystal&quot;</span>, <span class="s">&quot;mushroom&quot;</span> };
     <span class="k">array</span>&lt;<span class="t">Model</span>@&gt; models;
     <span class="k">uint</span> chosen = <span class="n">0</span>;
@@ -10453,7 +10453,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="t">GalleryScreen</span>()
     {
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; names.length(); i++)
-            models.insertLast(<span class="t">Assets</span>::model(<span class="s">&quot;global:model/&quot;</span> + names[i] + <span class="s">&quot;.glb&quot;</span>));
+            models.insertLast(<span class="t">Assets</span>::model(<span class="s">&quot;shared:model/&quot;</span> + names[i] + <span class="s">&quot;.glb&quot;</span>));
     }
 
     <span class="k">void</span> onEnter()
@@ -10539,7 +10539,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">MeltScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
     <span class="k">float</span> around = <span class="n">0</span>;
     <span class="k">int</span> kind = <span class="n">0</span>;
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; kinds = { <span class="s">&quot;Melting&quot;</span>, <span class="s">&quot;Cut and kept&quot;</span>, <span class="s">&quot;Again and again&quot;</span> };
@@ -10613,9 +10613,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ForestScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Model</span>@ pine = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/pine.glb&quot;</span>);
-    <span class="t">Model</span>@ oak = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/oak.glb&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Model</span>@ pine = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/pine.glb&quot;</span>);
+    <span class="t">Model</span>@ oak = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/oak.glb&quot;</span>);
     <span class="t">Vec3</span> eye(<span class="n">0</span>, <span class="n">14</span>, <span class="n">60</span>);
     <span class="k">float</span> yaw = <span class="n">0</span>;
     <span class="k">float</span> speed = <span class="n">12</span>;
@@ -10691,9 +10691,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">PicturesScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">34</span>);
-    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/robot.glb&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">34</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
     <span class="t">Texture</span>@ map = <span class="t">Assets</span>::picture(<span class="n">320</span>, <span class="n">320</span>);
     <span class="t">Entity</span>@ dancer;
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; walkers;
@@ -10785,7 +10785,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <details><summary><code>split/main.as</code> <span class="tag">176 lines</span></summary><pre><code><span class="c">// Two of them in the same world, each with a view of its own. The second is played by a second gamepad,</span>
 <span class="c">// or plays itself.</span>
 
-<span class="t">Sound</span>@ chime = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/coin.wav&quot;</span>);
+<span class="t">Sound</span>@ chime = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/coin.wav&quot;</span>);
 <span class="k">array</span>&lt;<span class="k">int</span>&gt; scores = { <span class="n">0</span>, <span class="n">0</span> };
 
 <span class="k">class</span> <span class="t">Gem</span> : <span class="t">Behaviour</span>
@@ -10804,12 +10804,12 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">SplitScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">52</span>);
-    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/robot.glb&quot;</span>);
-    <span class="t">Model</span>@ crystal = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/crystal.glb&quot;</span>);
-    <span class="t">Model</span>@ tree = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/oak.glb&quot;</span>);
-    <span class="t">Model</span>@ rock = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/rock.glb&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">52</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+    <span class="t">Model</span>@ crystal = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/crystal.glb&quot;</span>);
+    <span class="t">Model</span>@ tree = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/oak.glb&quot;</span>);
+    <span class="t">Model</span>@ rock = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/rock.glb&quot;</span>);
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; robots;
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; gems;
     <span class="k">array</span>&lt;<span class="k">float</span>&gt; yaws = { <span class="n">0.6f</span>, <span class="n">3.4f</span> };
@@ -10966,10 +10966,10 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">EndlessScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Model</span>@ pine = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/pine.glb&quot;</span>);
-    <span class="t">Model</span>@ oak = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/oak.glb&quot;</span>);
-    <span class="t">Model</span>@ rock = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/rock.glb&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Model</span>@ pine = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/pine.glb&quot;</span>);
+    <span class="t">Model</span>@ oak = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/oak.glb&quot;</span>);
+    <span class="t">Model</span>@ rock = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/rock.glb&quot;</span>);
     <span class="t">Vec3</span> eye(<span class="n">0</span>, <span class="n">20</span>, <span class="n">40</span>);
     <span class="k">float</span> yaw = <span class="n">0</span>;
     <span class="k">float</span> bank = <span class="n">0</span>;
@@ -11108,13 +11108,13 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">EmbersScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">40</span>);
-    <span class="t">Sound</span>@ fire = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/fire.wav&quot;</span>);
-    <span class="t">Sound</span>@ boom = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/boom.wav&quot;</span>);
-    <span class="t">Sound</span>@ water = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/waves.wav&quot;</span>);
-    <span class="t">Model</span>@ campfire = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/campfire.glb&quot;</span>);
-    <span class="t">Model</span>@ rock = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/rock.glb&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">40</span>);
+    <span class="t">Sound</span>@ fire = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/fire.wav&quot;</span>);
+    <span class="t">Sound</span>@ boom = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/boom.wav&quot;</span>);
+    <span class="t">Sound</span>@ water = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/waves.wav&quot;</span>);
+    <span class="t">Model</span>@ campfire = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/campfire.glb&quot;</span>);
+    <span class="t">Model</span>@ rock = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/rock.glb&quot;</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;Campfire&quot;</span>, <span class="s">&quot;Explosions&quot;</span>, <span class="s">&quot;Fountain&quot;</span>, <span class="s">&quot;Snow&quot;</span>, <span class="s">&quot;Fireworks&quot;</span> };
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; things;
     <span class="k">int</span> kind = <span class="n">0</span>;
@@ -11257,7 +11257,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </code></pre></details></div>
 <div data-find="scene editor build a place, try it and keep it editor"><h3 id="demo-editor">Scene editor</h3><p>Build a place, try it and keep it</p>
 <div class="shots"><img loading="lazy" src="screenshots/editor.png" alt="Scene editor"></div>
-<details><summary><code>editor/main.as</code> <span class="tag">3270 lines</span></summary><pre><code>#include <span class="s">&quot;global:scene.as&quot;</span>
+<details><summary><code>editor/main.as</code> <span class="tag">3270 lines</span></summary><pre><code>#include <span class="s">&quot;engine:scene.as&quot;</span>
 
 <span class="c">// A scene editor, written as any screen is. What it makes is a file that Space::load reads.</span>
 
@@ -11294,7 +11294,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">EditorScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">20</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">20</span>);
     <span class="k">string</span> file = <span class="s">&quot;asset:scene.json&quot;</span>;
     <span class="k">array</span>&lt;<span class="t">Kind</span>@&gt; kinds = {
         <span class="t">Kind</span>(<span class="s">&quot;Platforms&quot;</span>, <span class="s">&quot;Platform&quot;</span>, <span class="s">&quot;model&quot;</span>, <span class="s">&quot;platform&quot;</span>, <span class="t">Vec3</span>(-<span class="n">2</span>, <span class="n">0</span>, -<span class="n">2</span>), <span class="t">Vec3</span>(<span class="n">2</span>, <span class="n">0.53f</span>, <span class="n">2</span>), <span class="n">1</span>),
@@ -11344,9 +11344,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="t">Kind</span>(<span class="s">&quot;Shapes&quot;</span>, <span class="s">&quot;Capsule&quot;</span>, <span class="s">&quot;shape&quot;</span>, <span class="s">&quot;capsule&quot;</span>, <span class="t">Vec3</span>(-<span class="n">0.5f</span>, -<span class="n">1</span>, -<span class="n">0.5f</span>), <span class="t">Vec3</span>(<span class="n">0.5f</span>, <span class="n">1</span>, <span class="n">0.5f</span>), <span class="n">3</span>),
         <span class="t">Kind</span>(<span class="s">&quot;Others&quot;</span>, <span class="s">&quot;Robot&quot;</span>, <span class="s">&quot;model&quot;</span>, <span class="s">&quot;robot&quot;</span>, <span class="t">Vec3</span>(-<span class="n">0.5f</span>, <span class="n">0</span>, -<span class="n">0.3f</span>), <span class="t">Vec3</span>(<span class="n">0.5f</span>, <span class="n">2.1f</span>, <span class="n">0.3f</span>), <span class="n">3</span>),
         <span class="t">Kind</span>(<span class="s">&quot;Others&quot;</span>, <span class="s">&quot;Skimmer&quot;</span>, <span class="s">&quot;model&quot;</span>, <span class="s">&quot;skimmer&quot;</span>, <span class="t">Vec3</span>(-<span class="n">1.5f</span>, -<span class="n">0.3f</span>, -<span class="n">1.8f</span>), <span class="t">Vec3</span>(<span class="n">1.5f</span>, <span class="n">0.9f</span>, <span class="n">2</span>), <span class="n">1</span>),
-        <span class="t">Kind</span>(<span class="s">&quot;Others&quot;</span>, <span class="s">&quot;Waves&quot;</span>, <span class="s">&quot;sound&quot;</span>, <span class="s">&quot;global:sound/waves.wav&quot;</span>, <span class="t">Vec3</span>(-<span class="n">0.4f</span>, -<span class="n">0.4f</span>, -<span class="n">0.4f</span>), <span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.4f</span>, <span class="n">0.4f</span>)),
-        <span class="t">Kind</span>(<span class="s">&quot;Others&quot;</span>, <span class="s">&quot;Fire&quot;</span>, <span class="s">&quot;sound&quot;</span>, <span class="s">&quot;global:sound/fire.wav&quot;</span>, <span class="t">Vec3</span>(-<span class="n">0.4f</span>, -<span class="n">0.4f</span>, -<span class="n">0.4f</span>), <span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.4f</span>, <span class="n">0.4f</span>)),
-        <span class="t">Kind</span>(<span class="s">&quot;Others&quot;</span>, <span class="s">&quot;Engine&quot;</span>, <span class="s">&quot;sound&quot;</span>, <span class="s">&quot;global:sound/engine.wav&quot;</span>, <span class="t">Vec3</span>(-<span class="n">0.4f</span>, -<span class="n">0.4f</span>, -<span class="n">0.4f</span>), <span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.4f</span>, <span class="n">0.4f</span>)),
+        <span class="t">Kind</span>(<span class="s">&quot;Others&quot;</span>, <span class="s">&quot;Waves&quot;</span>, <span class="s">&quot;sound&quot;</span>, <span class="s">&quot;shared:sound/waves.wav&quot;</span>, <span class="t">Vec3</span>(-<span class="n">0.4f</span>, -<span class="n">0.4f</span>, -<span class="n">0.4f</span>), <span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.4f</span>, <span class="n">0.4f</span>)),
+        <span class="t">Kind</span>(<span class="s">&quot;Others&quot;</span>, <span class="s">&quot;Fire&quot;</span>, <span class="s">&quot;sound&quot;</span>, <span class="s">&quot;shared:sound/fire.wav&quot;</span>, <span class="t">Vec3</span>(-<span class="n">0.4f</span>, -<span class="n">0.4f</span>, -<span class="n">0.4f</span>), <span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.4f</span>, <span class="n">0.4f</span>)),
+        <span class="t">Kind</span>(<span class="s">&quot;Others&quot;</span>, <span class="s">&quot;Engine&quot;</span>, <span class="s">&quot;sound&quot;</span>, <span class="s">&quot;shared:sound/engine.wav&quot;</span>, <span class="t">Vec3</span>(-<span class="n">0.4f</span>, -<span class="n">0.4f</span>, -<span class="n">0.4f</span>), <span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.4f</span>, <span class="n">0.4f</span>)),
         <span class="t">Kind</span>(<span class="s">&quot;Logic&quot;</span>, <span class="s">&quot;Way out&quot;</span>, <span class="s">&quot;way&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="t">Vec3</span>(-<span class="n">0.5f</span>, <span class="n">0</span>, -<span class="n">0.5f</span>), <span class="t">Vec3</span>(<span class="n">0.5f</span>, <span class="n">1</span>, <span class="n">0.5f</span>)),
         <span class="t">Kind</span>(<span class="s">&quot;Logic&quot;</span>, <span class="s">&quot;Arrival&quot;</span>, <span class="s">&quot;arrival&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="t">Vec3</span>(-<span class="n">0.4f</span>, <span class="n">0</span>, -<span class="n">0.4f</span>), <span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">1.6f</span>, <span class="n">0.4f</span>)),
         <span class="t">Kind</span>(<span class="s">&quot;Logic&quot;</span>, <span class="s">&quot;Trigger&quot;</span>, <span class="s">&quot;trigger&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="t">Vec3</span>(-<span class="n">0.5f</span>, <span class="n">0</span>, -<span class="n">0.5f</span>), <span class="t">Vec3</span>(<span class="n">0.5f</span>, <span class="n">1</span>, <span class="n">0.5f</span>)),
@@ -11502,14 +11502,14 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         {
             <span class="t">Kind</span>@ k = kinds[i];
             <span class="k">bool</span> model = k.key == <span class="s">&quot;model&quot;</span> || k.key == <span class="s">&quot;moving&quot;</span> || k.key == <span class="s">&quot;lift&quot;</span>;
-            models.insertLast(model ? <span class="t">Assets</span>::model(<span class="s">&quot;global:model/&quot;</span> + k.name + <span class="s">&quot;.glb&quot;</span>) : <span class="k">null</span>);
+            models.insertLast(model ? <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/&quot;</span> + k.name + <span class="s">&quot;.glb&quot;</span>) : <span class="k">null</span>);
             giveExits(k);
         }
-        @carModel = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/skimmer.glb&quot;</span>);
-        @heroModel = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/robot.glb&quot;</span>);
-        @splash = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/splash.wav&quot;</span>);
-            @hop = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/whoosh.wav&quot;</span>);
-        @bang = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/hit.wav&quot;</span>);
+        @carModel = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/skimmer.glb&quot;</span>);
+        @heroModel = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+        @splash = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/splash.wav&quot;</span>);
+            @hop = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/whoosh.wav&quot;</span>);
+        @bang = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/hit.wav&quot;</span>);
         builtIn = kinds.length();
         most = <span class="t">App</span>::freeKilobytes &gt; <span class="n">0</span> &amp;&amp; <span class="t">App</span>::freeKilobytes &lt; <span class="n">64000</span> ? <span class="n">12</span> : <span class="n">40</span>;
     }
@@ -11788,7 +11788,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
     <span class="k">void</span> findOwn()
     {
-        <span class="k">array</span>&lt;<span class="k">string</span>&gt; folders = { <span class="s">&quot;asset:model/&quot;</span>, <span class="s">&quot;asset:picture/&quot;</span>, <span class="s">&quot;asset:sound/&quot;</span>, <span class="s">&quot;global:picture/&quot;</span>, <span class="s">&quot;own:&quot;</span> };
+        <span class="k">array</span>&lt;<span class="k">string</span>&gt; folders = { <span class="s">&quot;asset:model/&quot;</span>, <span class="s">&quot;asset:picture/&quot;</span>, <span class="s">&quot;asset:sound/&quot;</span>, <span class="s">&quot;shared:picture/&quot;</span>, <span class="s">&quot;own:&quot;</span> };
         <span class="k">for</span> (<span class="k">uint</span> f = <span class="n">0</span>; f &lt; folders.length(); f++)
         {
             <span class="k">array</span>&lt;<span class="k">string</span>&gt;@ files = <span class="t">Assets</span>::list(folders[f]);
@@ -12013,7 +12013,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         animationChoice.chosen = playing_ &lt; <span class="n">0</span> ? <span class="n">0</span> : playing_;
     }
 
-    <span class="c">// Someone who moves by themselves in a game, as global:ai.as has it; in Play, they look for whoever plays.</span>
+    <span class="c">// Someone who moves by themselves in a game, as engine:ai.as has it; in Play, they look for whoever plays.</span>
     <span class="t">Widget</span>@ roleRow, roleChoice, routeField;
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; roleNames = { <span class="s">&quot;No&quot;</span>, <span class="s">&quot;Guard&quot;</span>, <span class="s">&quot;Patrol&quot;</span>, <span class="s">&quot;Wander&quot;</span>, <span class="s">&quot;Chase&quot;</span>, <span class="s">&quot;Flee&quot;</span>, <span class="s">&quot;Follow&quot;</span> };
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; roleKeys = { <span class="s">&quot;&quot;</span>, <span class="s">&quot;guard&quot;</span>, <span class="s">&quot;patrol&quot;</span>, <span class="s">&quot;wander&quot;</span>, <span class="s">&quot;chase&quot;</span>, <span class="s">&quot;flee&quot;</span>, <span class="s">&quot;follow&quot;</span> };
@@ -12395,7 +12395,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; kinds.length(); i++)
         {
             <span class="t">Kind</span>@ k = kinds[i];
-            <span class="k">bool</span> same = k.key == <span class="s">&quot;own&quot;</span> ? model == k.name : k.key == <span class="s">&quot;model&quot;</span> ? model == <span class="s">&quot;global:model/&quot;</span> + k.name + <span class="s">&quot;.glb&quot;</span> : k.key == <span class="s">&quot;sound&quot;</span> ? sound == k.name &amp;&amp; sound != <span class="s">&quot;&quot;</span>
+            <span class="k">bool</span> same = k.key == <span class="s">&quot;own&quot;</span> ? model == k.name : k.key == <span class="s">&quot;model&quot;</span> ? model == <span class="s">&quot;shared:model/&quot;</span> + k.name + <span class="s">&quot;.glb&quot;</span> : k.key == <span class="s">&quot;sound&quot;</span> ? sound == k.name &amp;&amp; sound != <span class="s">&quot;&quot;</span>
                 : k.key == <span class="s">&quot;shape&quot;</span> ? shape == k.name : k.key == <span class="s">&quot;water&quot;</span> ? j[<span class="s">&quot;pool&quot;</span>].flag() : k.key == <span class="s">&quot;way&quot;</span> ? j.has(<span class="s">&quot;to&quot;</span>) : k.key == <span class="s">&quot;arrival&quot;</span> ? j.has(<span class="s">&quot;arrival&quot;</span>) : k.key == <span class="s">&quot;waypoint&quot;</span> ? j.has(<span class="s">&quot;waypoint&quot;</span>) : k.key == <span class="s">&quot;trigger&quot;</span> &amp;&amp; j.has(<span class="s">&quot;trigger&quot;</span>);
             <span class="k">if</span> (same)
                 <span class="k">return</span> k;
@@ -13198,7 +13198,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="k">bool</span> cave = k.group == <span class="s">&quot;Caves&quot;</span>;
         <span class="k">float</span> y = built ? <span class="n">0.0f</span> : k.key == <span class="s">&quot;own&quot;</span> ? -k.low.y * k.size : k.key == <span class="s">&quot;shape&quot;</span> ? -k.low.y : <span class="n">1.5f</span>;
         <span class="k">if</span> (built)
-            j.<span class="k">set</span>(<span class="s">&quot;model&quot;</span>, <span class="s">&quot;global:model/&quot;</span> + k.name + <span class="s">&quot;.glb&quot;</span>);
+            j.<span class="k">set</span>(<span class="s">&quot;model&quot;</span>, <span class="s">&quot;shared:model/&quot;</span> + k.name + <span class="s">&quot;.glb&quot;</span>);
         <span class="k">else</span> <span class="k">if</span> (k.key == <span class="s">&quot;own&quot;</span>)
         {
             j.<span class="k">set</span>(<span class="s">&quot;model&quot;</span>, k.name);
@@ -14533,7 +14533,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <details><summary><code>quest/main.as</code> <span class="tag">256 lines</span></summary><pre><code><span class="c">// A small game made from two scenes, as the scene editor saves them: the village, where a key opens the ring,</span>
 <span class="c">// and the island beyond it, with crystals to gather. The scenes say what is where, which triggers do what,</span>
 <span class="c">// and what the HUD shows; this script only walks, follows, and keeps the score.</span>
-#include <span class="s">&quot;global:scene.as&quot;</span>
+#include <span class="s">&quot;engine:scene.as&quot;</span>
 
 <span class="c">// Turns, and bobs a little.</span>
 <span class="k">class</span> <span class="t">Spin</span> : <span class="t">Behaviour</span>
@@ -14557,13 +14557,13 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">QuestScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">48</span>);
-    <span class="t">Sound</span>@ chime = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/coin.wav&quot;</span>);
-    <span class="t">Sound</span>@ gate = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/gate.wav&quot;</span>);
-    <span class="t">Sound</span>@ jump = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/whoosh.wav&quot;</span>);
-    <span class="t">Sound</span>@ step = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/step.wav&quot;</span>);
-    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/robot.glb&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">48</span>);
+    <span class="t">Sound</span>@ chime = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/coin.wav&quot;</span>);
+    <span class="t">Sound</span>@ gate = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/gate.wav&quot;</span>);
+    <span class="t">Sound</span>@ jump = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/whoosh.wav&quot;</span>);
+    <span class="t">Sound</span>@ step = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/step.wav&quot;</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
 
     <span class="t">Level</span> level;
     <span class="t">Entity</span>@ hero;
@@ -14848,10 +14848,10 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">WispsScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Texture</span>@ sheet = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/sprite-wisp.png&quot;</span>);
-    <span class="t">Texture</span>@ bricks = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/bricks.png&quot;</span>);
-    <span class="t">Texture</span>@ tiles = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/tiles.png&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Texture</span>@ sheet = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/sprite-wisp.png&quot;</span>);
+    <span class="t">Texture</span>@ bricks = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/bricks.png&quot;</span>);
+    <span class="t">Texture</span>@ tiles = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/tiles.png&quot;</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; map = {
         <span class="s">&quot;###########&quot;</span>,
         <span class="s">&quot;#....#....#&quot;</span>,
@@ -14970,19 +14970,19 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <div data-find="guards take the gem unseen: guards patrol, look, listen and chase guards"><h3 id="demo-guards">Guards</h3><p>Take the gem unseen: guards patrol, look, listen and chase</p>
 <div class="shots"><img loading="lazy" src="screenshots/guards.png" alt="Guards"></div>
 <details><summary><code>guards/main.as</code> <span class="tag">223 lines</span></summary><pre><code><span class="c">// Take the gem without being caught. The scene file says who guards, who patrols which route, who runs away and who</span>
-<span class="c">// follows; global:ai.as moves them, as the level&#x27;s crowd: they see what is in front of them and not behind a wall, hear running, chase,</span>
+<span class="c">// follows; engine:ai.as moves them, as the level&#x27;s crowd: they see what is in front of them and not behind a wall, hear running, chase,</span>
 <span class="c">// search where you were last seen, and go back to what they were doing. Ways round the houses come from</span>
 <span class="c">// Space::navigate, which the level works out when it is made.</span>
-#include <span class="s">&quot;global:scene.as&quot;</span>
+#include <span class="s">&quot;engine:scene.as&quot;</span>
 
 <span class="k">class</span> <span class="t">GuardsScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">48</span>);
-    <span class="t">Sound</span>@ chime = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/coin.wav&quot;</span>);
-    <span class="t">Sound</span>@ alarm = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/gate.wav&quot;</span>);
-    <span class="t">Sound</span>@ step = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/step.wav&quot;</span>);
-    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/robot.glb&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">48</span>);
+    <span class="t">Sound</span>@ chime = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/coin.wav&quot;</span>);
+    <span class="t">Sound</span>@ alarm = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/gate.wav&quot;</span>);
+    <span class="t">Sound</span>@ step = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/step.wav&quot;</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
 
     <span class="t">Level</span> level;
     <span class="t">Entity</span>@ hero;
@@ -15200,8 +15200,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">WaterScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">26</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">54</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">54</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; styles = { <span class="s">&quot;calm&quot;</span>, <span class="s">&quot;sea&quot;</span>, <span class="s">&quot;choppy&quot;</span>, <span class="s">&quot;storm&quot;</span>, <span class="s">&quot;cartoon&quot;</span> };
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;Calm&quot;</span>, <span class="s">&quot;Sea&quot;</span>, <span class="s">&quot;Choppy&quot;</span>, <span class="s">&quot;Storm&quot;</span>, <span class="s">&quot;Cartoon&quot;</span> };
     <span class="k">uint</span> style = <span class="n">1</span>;
@@ -15213,7 +15213,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="t">Space</span>::water(<span class="n">0</span>, <span class="t">Color</span>(<span class="n">0.12f</span>, <span class="n">0.36f</span>, <span class="n">0.5f</span>, <span class="n">0.8f</span>));
         <span class="t">Space</span>::farthest(<span class="n">260</span>);
         <span class="t">Space</span>::shadows(<span class="n">0.6f</span>, <span class="n">40</span>);
-        <span class="t">Space</span>::grass(<span class="t">Assets</span>::model(<span class="s">&quot;global:model/grass.glb&quot;</span>), <span class="t">App</span>::platform == <span class="s">&quot;Original Xbox&quot;</span> ? <span class="n">0.5f</span> : <span class="n">2</span>, <span class="n">30</span>);
+        <span class="t">Space</span>::grass(<span class="t">Assets</span>::model(<span class="s">&quot;shared:model/grass.glb&quot;</span>), <span class="t">App</span>::platform == <span class="s">&quot;Original Xbox&quot;</span> ? <span class="n">0.5f</span> : <span class="n">2</span>, <span class="n">30</span>);
         use(<span class="n">1</span>);
     }
 
@@ -15266,10 +15266,10 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">MistScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">26</span>);
-    <span class="t">Model</span>@ pine = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/pine.glb&quot;</span>);
-    <span class="t">Model</span>@ oak = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/oak.glb&quot;</span>);
-    <span class="t">Model</span>@ campfire = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/campfire.glb&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Model</span>@ pine = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/pine.glb&quot;</span>);
+    <span class="t">Model</span>@ oak = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/oak.glb&quot;</span>);
+    <span class="t">Model</span>@ campfire = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/campfire.glb&quot;</span>);
     <span class="k">float</span> t = <span class="n">0</span>;
     <span class="t">Vec3</span> fire;
 
@@ -15348,12 +15348,12 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">BlocksScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">16</span>);
-    <span class="t">Sound</span>@ dig = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/hit.wav&quot;</span>);
-    <span class="t">Sound</span>@ put = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/pop.wav&quot;</span>);
-    <span class="t">Sound</span>@ boom = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/boom.wav&quot;</span>);
-    <span class="t">Sound</span>@ jump = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/whoosh.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">16</span>);
+    <span class="t">Sound</span>@ dig = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/hit.wav&quot;</span>);
+    <span class="t">Sound</span>@ put = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/pop.wav&quot;</span>);
+    <span class="t">Sound</span>@ boom = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/boom.wav&quot;</span>);
+    <span class="t">Sound</span>@ jump = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/whoosh.wav&quot;</span>);
     <span class="k">array</span>&lt;<span class="k">uint</span>&gt; kinds = { <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>, <span class="n">5</span>, <span class="n">6</span>, <span class="n">7</span>, <span class="n">9</span>, <span class="n">11</span> };
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;Grass&quot;</span>, <span class="s">&quot;Earth&quot;</span>, <span class="s">&quot;Stone&quot;</span>, <span class="s">&quot;Sand&quot;</span>, <span class="s">&quot;Wood&quot;</span>, <span class="s">&quot;Leaves&quot;</span>, <span class="s">&quot;Brick&quot;</span>, <span class="s">&quot;Planks&quot;</span>, <span class="s">&quot;Gold&quot;</span> };
     <span class="t">Entity</span>@ hero;
@@ -15643,8 +15643,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">LooksScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">54</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">54</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; presets = { <span class="s">&quot;warm&quot;</span>, <span class="s">&quot;cold&quot;</span>, <span class="s">&quot;faded&quot;</span>, <span class="s">&quot;noir&quot;</span>, <span class="s">&quot;sepia&quot;</span>, <span class="s">&quot;dusk&quot;</span>, <span class="s">&quot;vivid&quot;</span>, <span class="s">&quot;bleach&quot;</span>, <span class="s">&quot;night&quot;</span> };
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;Warm&quot;</span>, <span class="s">&quot;Cold&quot;</span>, <span class="s">&quot;Faded&quot;</span>, <span class="s">&quot;Noir&quot;</span>, <span class="s">&quot;Sepia&quot;</span>, <span class="s">&quot;Dusk&quot;</span>, <span class="s">&quot;Vivid&quot;</span>, <span class="s">&quot;Bleach bypass&quot;</span>, <span class="s">&quot;Night&quot;</span> };
     <span class="t">Look</span>@ look = <span class="t">Look</span>();
@@ -15666,7 +15666,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="t">Space</span>::fog(<span class="t">Color</span>(<span class="n">0.75f</span>, <span class="n">0.86f</span>, <span class="n">0.94f</span>), <span class="n">90</span>, <span class="n">220</span>);
         <span class="t">Space</span>::sun(<span class="t">Vec3</span>(<span class="n">0.5f</span>, <span class="n">0.6f</span>, <span class="n">0.3f</span>), <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.94f</span>, <span class="n">0.82f</span>));
         <span class="k">if</span> (<span class="t">App</span>::platform != <span class="s">&quot;Original Xbox&quot;</span>)
-            <span class="t">Space</span>::grass(<span class="t">Assets</span>::model(<span class="s">&quot;global:model/grass.glb&quot;</span>), <span class="n">1.5f</span>, <span class="n">24</span>);
+            <span class="t">Space</span>::grass(<span class="t">Assets</span>::model(<span class="s">&quot;shared:model/grass.glb&quot;</span>), <span class="n">1.5f</span>, <span class="n">24</span>);
 
         <span class="c">// Somewhere on the shore, a little above the sea.</span>
         middle = <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">3</span>, <span class="n">0</span>);
@@ -15766,8 +15766,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">MovesScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/robot.glb&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
     <span class="t">Entity</span>@ mixer;
     <span class="t">Entity</span>@ strider;
     <span class="t">Entity</span>@ waver;
@@ -15811,7 +15811,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         ball.shadow = <span class="k">false</span>;
         ball.light(<span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.6f</span>, <span class="n">0.3f</span>), <span class="n">5</span>);
         <span class="c">// Heard from where it is, and bent by how fast it comes and goes: a little more than life, to be plain.</span>
-        ball.sound(<span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/engine.wav&quot;</span>), <span class="n">0.6f</span>, <span class="n">30</span>, <span class="k">true</span>);
+        ball.sound(<span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/engine.wav&quot;</span>), <span class="n">0.6f</span>, <span class="n">30</span>, <span class="k">true</span>);
         <span class="t">Space</span>::doppler = <span class="n">2.5f</span>;
     }
 
@@ -15918,8 +15918,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ToppleScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/robot.glb&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; robots;
     <span class="k">array</span>&lt;<span class="k">float</span>&gt; down;
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; doing = { <span class="s">&quot;idle&quot;</span>, <span class="s">&quot;wave&quot;</span>, <span class="s">&quot;dance&quot;</span>, <span class="s">&quot;idle&quot;</span>, <span class="s">&quot;run&quot;</span> };
@@ -16060,13 +16060,13 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">LensScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">18</span>);
-    <span class="t">Model</span>@ column = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/column.glb&quot;</span>);
-    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/robot.glb&quot;</span>);
-    <span class="t">Model</span>@ lantern = <span class="t">Assets</span>::model(<span class="s">&quot;global:model/lantern.glb&quot;</span>);
-    <span class="t">Texture</span>@ splash = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/decal-splash.png&quot;</span>);
-    <span class="t">Texture</span>@ scorch = <span class="t">Assets</span>::texture(<span class="s">&quot;global:picture/decal-scorch.png&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">18</span>);
+    <span class="t">Model</span>@ column = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/column.glb&quot;</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+    <span class="t">Model</span>@ lantern = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/lantern.glb&quot;</span>);
+    <span class="t">Texture</span>@ splash = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/decal-splash.png&quot;</span>);
+    <span class="t">Texture</span>@ scorch = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/decal-scorch.png&quot;</span>);
     <span class="t">Effect</span>@ rays;
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;Ambient occlusion&quot;</span>, <span class="s">&quot;Reflections&quot;</span>, <span class="s">&quot;Depth of field&quot;</span>, <span class="s">&quot;Auto exposure&quot;</span>, <span class="s">&quot;God rays&quot;</span> };
     <span class="k">array</span>&lt;<span class="k">bool</span>&gt; on = { <span class="k">true</span>, <span class="k">true</span>, <span class="k">false</span>, <span class="k">false</span>, <span class="k">true</span> };
@@ -16081,7 +16081,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         depth = <span class="t">Space</span>::depthEffects;
         <span class="c">// Our own shader for god rays needs to see how far away things are.</span>
         <span class="k">if</span> (depth)
-            @rays = <span class="t">Assets</span>::effect(<span class="s">&quot;global:effect/rays.fx&quot;</span>);
+            @rays = <span class="t">Assets</span>::effect(<span class="s">&quot;shared:effect/rays.fx&quot;</span>);
         <span class="c">// A dark, polished floor, in tiles.</span>
         <span class="t">Mesh</span>@ floor = <span class="t">Mesh</span>();
         <span class="k">for</span> (<span class="k">int</span> z = -<span class="n">10</span>; z &lt; <span class="n">10</span>; z++)
@@ -16226,9 +16226,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">TogetherScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">44</span>);
-    <span class="t">Sound</span>@ tick = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/pop.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">44</span>);
+    <span class="t">Sound</span>@ tick = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/pop.wav&quot;</span>);
     <span class="t">Room</span>@ room = <span class="t">Room</span>();
     <span class="k">array</span>&lt;<span class="t">Stroke</span>@&gt; strokes;
     <span class="k">array</span>&lt;<span class="t">Vec2</span>&gt; pens(<span class="n">8</span>);
@@ -16409,8 +16409,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">WebScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">44</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">44</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; titles = { <span class="s">&quot;What is new in Nexgen&quot;</span>, <span class="s">&quot;The demos&quot;</span>, <span class="s">&quot;A plain page&quot;</span>, <span class="s">&quot;Somewhere that isn&#x27;t safe&quot;</span> };
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; urls = { <span class="s">&quot;https://api.github.com/repos/Team-Resurgent/NexgenRedux/commits?per_page=6&quot;</span>, <span class="s">&quot;https://raw.githubusercontent.com/Team-Resurgent/NexgenRedux-Media/main/README.md&quot;</span>, <span class="s">&quot;http://example.com/&quot;</span>, <span class="s">&quot;https://expired.badssl.com/&quot;</span> };
     <span class="k">int</span> chosen = <span class="n">0</span>;
@@ -16525,10 +16525,10 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">LauncherScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">24</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">44</span>);
-    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/move.wav&quot;</span>);
-    <span class="t">Sound</span>@ accept = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/accept.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">44</span>);
+    <span class="t">Sound</span>@ move = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/move.wav&quot;</span>);
+    <span class="t">Sound</span>@ accept = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/accept.wav&quot;</span>);
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; drives = { <span class="s">&quot;Scenes&quot;</span>, <span class="s">&quot;E&quot;</span>, <span class="s">&quot;F&quot;</span>, <span class="s">&quot;G&quot;</span> };
     <span class="k">array</span>&lt;<span class="t">Title</span>@&gt; titles;
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; waiting;          <span class="c">// folders still to look in</span>
@@ -16765,9 +16765,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
 <span class="k">class</span> <span class="t">ArenaScreen</span> : <span class="t">Screen</span>
 {
-    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">22</span>);
-    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;global:freesans.sfn&quot;</span>, <span class="n">44</span>);
-    <span class="t">Sound</span>@ tick = <span class="t">Assets</span>::sound(<span class="s">&quot;global:sound/pop.wav&quot;</span>);
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">44</span>);
+    <span class="t">Sound</span>@ tick = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/pop.wav&quot;</span>);
     <span class="t">Room</span>@ room = <span class="t">Room</span>();
     <span class="t">Entity</span>@ ship;
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; sparks;
