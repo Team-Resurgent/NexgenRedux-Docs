@@ -14,6 +14,7 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: center; padding: 10px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
 header .name { font-weight: 700; font-size: 20px; color: var(--text); margin-right: 10px; }
+header .version { color: var(--dim); font-size: 13px; margin-right: 14px; }
 header a.here { color: var(--text); border-bottom: 2px solid var(--accent); }
 header input { margin-left: auto; min-width: 200px; flex: 0 1 300px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--back); color: var(--text); font: inherit; font-size: 15px; }
 .page { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
@@ -53,7 +54,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </style>
 </head>
 <body>
-<header><a class="name" href="index.html">Nexgen Redux</a> <a class="here" href="index.html">Home</a> <a href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> </header>
+<header><a class="name" href="index.html">Nexgen Redux</a> <span class="version">1.0.2</span> <a class="here" href="index.html">Home</a> <a href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> </header>
 <div class="page wide"><main><h1>Nexgen Redux</h1>
 <p class="lead">A cross-platform engine for games and dashboards, scripted in AngelScript. The same scripts run on the original Xbox, Windows, Linux and macOS.</p>
 <div class="cards">

@@ -14,6 +14,7 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: center; padding: 10px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
 header .name { font-weight: 700; font-size: 20px; color: var(--text); margin-right: 10px; }
+header .version { color: var(--dim); font-size: 13px; margin-right: 14px; }
 header a.here { color: var(--text); border-bottom: 2px solid var(--accent); }
 header input { margin-left: auto; min-width: 200px; flex: 0 1 300px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--back); color: var(--text); font: inherit; font-size: 15px; }
 .page { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
@@ -53,7 +54,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </style>
 </head>
 <body>
-<header><a class="name" href="index.html">Nexgen Redux</a> <a href="index.html">Home</a> <a href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a class="here" href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> <input id="search" type="search" placeholder="Search (F4)" aria-label="Search"></header>
+<header><a class="name" href="index.html">Nexgen Redux</a> <span class="version">1.0.2</span> <a href="index.html">Home</a> <a href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a class="here" href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> <input id="search" type="search" placeholder="Search (F4)" aria-label="Search"></header>
 <div class="page"><nav><a href="#main-menu">Main menu</a><a href="#drawing">Drawing</a><a href="#sprites">Sprites</a><a href="#effects">Effects</a><a href="#interface">Interface</a><a href="#engine">Engine</a><a href="#games">Games</a><a href="#sound">Sound</a><a href="#scene">Scene</a><a href="#3d">3D</a><a href="#network">Network</a></nav><main><h1>Demos</h1><p class="lead">Every screen of the showcase, with its whole script.</p><section id="main-menu" data-title="main menu"><h2>Main menu</h2>
 <div data-find="nexgen showcase everything the engine can do main"><h3 id="demo-main">Nexgen showcase</h3><p>Everything the engine can do</p>
 <div class="shots"><img loading="lazy" src="screenshots/main.png" alt="Nexgen showcase"></div>
@@ -92,7 +93,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="t">Widget</span>@ names = top.column(<span class="n">2</span>);
         names.grow = <span class="n">1</span>;
         names.label(<span class="s">&quot;Nexgen&quot;</span>, <span class="s">&quot;title&quot;</span>);
-        names.label(<span class="s">&quot;A showcase of the engine. Every tile is one script.&quot;</span>, <span class="s">&quot;small&quot;</span>);
+        names.label(<span class="s">&quot;A showcase of the engine, &quot;</span> + <span class="t">App</span>::version + <span class="s">&quot;. Every tile is one script.&quot;</span>, <span class="s">&quot;small&quot;</span>);
         @status = top.label(<span class="s">&quot;&quot;</span>, <span class="s">&quot;small&quot;</span>);
         status.self = <span class="t">PlaceStart</span>;
         @list = page.list(tiles.length(), <span class="n">118</span>, <span class="t">WidgetRow</span>(<span class="k">this</span>.fill));
