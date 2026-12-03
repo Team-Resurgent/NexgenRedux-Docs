@@ -54,7 +54,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </style>
 </head>
 <body>
-<header><a class="name" href="index.html">Nexgen Redux</a> <span class="version">1.0.2</span> <a href="index.html">Home</a> <a class="here" href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> </header>
+<header><a class="name" href="index.html">Nexgen Redux</a> <span class="version">1.0.3</span> <a href="index.html">Home</a> <a class="here" href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> </header>
 <div class="page"><nav><a href="#your-first-screen">Your first screen</a><a href="#screens">Screens</a><a href="#drawing">Drawing</a><a href="#scenes">Scenes</a><a href="#three-dimensions">Three dimensions</a><a href="#interfaces">Interfaces</a><a href="#shaders-bloom-and-grading">Shaders, bloom and grading</a><a href="#assets">Assets</a><a href="#sound">Sound</a><a href="#input">Input</a><a href="#paths-and-noise">Paths and noise</a><a href="#coroutines-and-tweens">Coroutines and tweens</a><a href="#threads">Threads</a><a href="#networking">Networking</a><a href="#the-window-and-the-system">The window and the system</a><a href="#what-only-an-xbox-can-do">What only an Xbox can do</a><a href="#saving">Saving</a><a href="#files-and-json">Files and JSON</a><a href="#on-the-original-xbox">On the original Xbox</a></nav><main><h1 id="guide">Guide</h1>
 <h2 id="your-first-screen">Your first screen</h2>
 <p>Download the showcase for your machine, or build it, and look in its <code>media/showcase</code> folder. Each folder there is a screen. Make a new one called <code>hello</code> with two files.</p>
@@ -100,6 +100,13 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <tr><td><code>draw(canvas)</code></td><td>Once for each frame shown</td></tr>
 <tr><td><code>onSuspend()</code>, <code>onResume()</code></td><td>When another screen opens on top, and closes again</td></tr>
 <tr><td><code>onExit()</code></td><td>Once, before it closes</td></tr>
+<tr><td><code>onResize(width, height)</code></td><td>Before an update, when what is drawn has changed size</td></tr>
+<tr><td><code>onPad(pad, connected)</code></td><td>When a gamepad is plugged in or taken out; <code>Input::padName(pad)</code> says what it is</td></tr>
+<tr><td><code>onFocus(focused)</code></td><td>When the window is left for another, and gone back to: a time to pause</td></tr>
+<tr><td><code>onKey(key, down)</code></td><td>When a key goes down or up, by the name <code>Input::key</code> takes</td></tr>
+<tr><td><code>onText(text)</code></td><td>With what was typed, as UTF-8, for a field of the screen&#x27;s own</td></tr>
+<tr><td><code>bool onQuit()</code></td><td>When the player closes the window: true keeps it open, to ask first, and <code>App::quit()</code> then closes it</td></tr>
+<tr><td><code>onEvent(name, value)</code></td><td>With each event <code>Screens::post(name, value)</code> posted, before the next update</td></tr>
 </table></div>
 <p>Move in <code>update</code> and draw in <code>draw</code>. Screens form a stack: <code>Screens::push(&quot;id&quot;)</code> opens one on top, <code>Screens::pop()</code> goes back. Each has its own script module, so nothing is shared by accident, and closing one gives back everything it had. Escape, Start, or holding Back always opens the engine&#x27;s menu: a script can&#x27;t block it.</p>
 <h3 id="the-engine-s-menus">The engine&#x27;s menus</h3>
@@ -115,6 +122,18 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <p>Call <code>design(1280, 720)</code> first and draw as if the screen were that size; it is fitted to the real one, with bars if the shape differs. <code>designHeight(720)</code> fills any shape instead, and you lay out by <code>width</code>.</p>
 <p><code>push()</code> saves position, rotation, scale, alpha, blend, filter and clip, and <code>pop()</code> goes back. Drawing that uses one image and</p>
 <p>one blend mode goes to the GPU together, so sort by image where you can.</p>
+<p>A <code>Transform</code> keeps a move, turn, scale and shear to use again, as LÖVE&#x27;s does: <code>canvas.applyTransform(t)</code> draws within it,</p>
+<p><code>canvas.transform</code> is the one in use, and <code>transformPoint</code> and <code>inverseTransformPoint</code> say where a point goes and where it came</p>
+<p>from, such as the mouse in what was turned.</p>
+<pre><code><span class="t">Transform</span> ship(x, y, angle, <span class="n">1</span>, <span class="n">1</span>, <span class="n">16</span>, <span class="n">16</span>);               <span class="c">// at x, y, turned about its middle</span>
+c.push();
+c.applyTransform(ship);
+c.image(shipImage, <span class="n">0</span>, <span class="n">0</span>);
+c.pop();
+<span class="t">Vec2</span> inside = ship.inverseTransformPoint(<span class="t">Input</span>::mouse);  <span class="c">// the mouse, in the ship&#x27;s own pixels</span></code></pre>
+<p>Blends are <code>BlendAlpha</code> (the usual), <code>BlendNone</code>, <code>BlendAdd</code> (light), <code>BlendMultiply</code> (shade), <code>BlendScreen</code> (lighten),</p>
+<p><code>BlendSubtract</code> (darkness), <code>BlendLighten</code> and <code>BlendDarken</code> (the lighter or darker of each colour) and <code>BlendPremultiplied</code>, for</p>
+<p>pictures whose colours are already multiplied by their alpha. For Screen and Lighten a picture&#x27;s clear parts are to be black.</p>
 <p><code>rich</code> draws a paragraph with some of it marked: <code>[color=orange]</code>, <code>[b]</code>, <code>[u]</code> and <code>[s]</code>, each ended with <code>[/color]</code>, <code>[/b]</code>,</p>
 <p><code>[/u]</code> or <code>[/s]</code>, and <code>[[</code> for a bracket itself. Colours are names (white, black, red, green, blue, yellow, orange, pink, purple,</p>
 <p>cyan, gray) or <code>#rrggbb</code>. It wraps as <code>paragraph</code> does, and <code>richHeight</code> says how tall it will be. Both take an alignment, and</p>
@@ -192,7 +211,17 @@ c.unmask();</code></pre>
     <span class="t">Space</span>::draw(c);
     c.image(map, c.width - <span class="n">340</span>, <span class="n">20</span>, <span class="n">320</span>, <span class="n">320</span>);       <span class="c">// a minimap</span>
 }</code></pre>
-<p>A minimap, a screen in a room, a mirror, or something drawn once and shown many times. One is drawn into at a time; effects, bloom and grading are for the screen. Up to 2048 pixels a side, and 1024 on the original Xbox; the Pictures demo has one.</p>
+<p>A minimap, a screen in a room, a mirror, or something drawn once and shown many times. Each has its own depth, so things in space hide one another in it as on the screen, and with <code>Window::antialias</code> as <code>AntialiasMsaa</code> their edges are smoothed in it too, on Windows, Linux and macOS. One is drawn into at a time; effects, bloom and grading are for the screen. Up to 2048 pixels a side, and 1024 on the original Xbox; the Pictures demo has one.</p>
+<p><code>c.drawOnPicture(picture)</code> is <code>beginPicture</code> over what the picture already has, not cleared: a trail, paint that builds up,</p>
+<p>a map uncovered as it is seen. <code>Assets::readPicture(picture)</code> gives what is in it as <code>Pixels</code>, to look at, change, draw elsewhere or save; not while it is being drawn into, and null on the Xbox 360, which can&#x27;t read one back.</p>
+<pre><code><span class="k">if</span> (c.drawOnPicture(trail))
+{
+    c.rect(<span class="n">0</span>, <span class="n">0</span>, <span class="n">320</span>, <span class="n">180</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.03f</span>));  <span class="c">// what it had, a little darker each frame</span>
+    c.circle(x, y, <span class="n">6</span>, <span class="t">White</span>);                        <span class="c">// and where the comet is now</span>
+    c.endPicture();
+}
+<span class="t">Pixels</span>@ seen = <span class="t">Assets</span>::readPicture(trail);           <span class="c">// now and then, not every frame: it waits for the GPU</span></code></pre>
+<p>The Surfaces demo paints a trail this way, reads back how much has been painted, and gives it to an effect.</p>
 <h3 id="pixels">Pixels</h3>
 <p><code>Pixels</code> is a picture a script reads and writes one pixel at a time: made blank, read from a file with <code>Assets::pixels</code>, or the</p>
 <p>last frame shown with <code>App::screenshot()</code>. Its <code>texture</code> draws it, sent to the GPU again when a pixel has changed:</p>
@@ -206,6 +235,39 @@ c.image(board.texture, <span class="n">0</span>, <span class="n">0</span>, <span
 <span class="k">if</span> (shot !<span class="k">is</span> <span class="k">null</span>) shot.save(<span class="s">&quot;saved:shot.png&quot;</span>);    <span class="c">// a PNG with the saves; Assets::pixels(&quot;saved:shot.png&quot;) reads it</span></code></pre>
 <p><code>paste</code> puts one on another, <code>copy</code> makes another, and <code>png()</code> is the PNG file in a string, to send. Up to 2048 a side. The Life</p>
 <p>demo draws Conway&#x27;s Life this way.</p>
+<p>They can be changed as a whole, and drawn on, smoothly and by each colour&#x27;s alpha:</p>
+<pre><code><span class="t">Pixels</span>@ icon = photo.resized(<span class="n">64</span>, <span class="n">64</span>);              <span class="c">// another, bigger or smaller</span>
+<span class="t">Pixels</span>@ face = photo.part(<span class="n">40</span>, <span class="n">20</span>, <span class="n">128</span>, <span class="n">128</span>);       <span class="c">// another, of a part of it</span>
+<span class="t">Pixels</span>@ side = photo.turned(<span class="n">1</span>);                    <span class="c">// another, a quarter clockwise; -1 the other way</span>
+photo.flip();                                      <span class="c">// left for right; flip(false), top for bottom</span>
+photo.blur(<span class="n">4</span>);                                     <span class="c">// softened, about so many pixels each way</span>
+photo.rect(<span class="n">0</span>, <span class="n">0</span>, <span class="n">32</span>, <span class="n">8</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.5f</span>));
+photo.circle(<span class="n">16</span>, <span class="n">16</span>, <span class="n">6</span>, <span class="t">Red</span>);
+photo.line(<span class="n">0</span>, <span class="n">0</span>, <span class="n">63</span>, <span class="n">63</span>, <span class="t">Yellow</span>, <span class="n">2</span>);</code></pre>
+<h3 id="past-a-picture-s-edges-and-at-a-slant">Past a picture&#x27;s edges, and at a slant</h3>
+<p>Where what is drawn asks for more of a picture than it has (<code>Canvas.mesh</code> with uvs past 0 to 1, a model, an effect), its</p>
+<p><code>wrap</code> says what is read there: <code>WrapRepeat</code> again and again, <code>WrapMirror</code> turned over each time so its edges always meet,</p>
+<p><code>WrapClamp</code> its edge pixels on and on, or <code>WrapUsual</code>, as each way of drawing has it (pictures stop at their edges, meshes</p>
+<p>asked to repeat repeat). Its <code>anisotropy</code>, 1 to 16, keeps it sharp far off at a slant, a floor or a road, costing a little more; 0 is as usual.</p>
+<pre><code><span class="t">Texture</span>@ floor = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/tiles.png&quot;</span>);
+floor.wrap = <span class="t">WrapRepeat</span>;
+floor.anisotropy = <span class="n">8</span>;
+c.mesh(floor, corners, { <span class="t">Vec2</span>(<span class="n">0</span>, <span class="n">0</span>), <span class="t">Vec2</span>(<span class="n">4</span>, <span class="n">0</span>), <span class="t">Vec2</span>(<span class="n">4</span>, <span class="n">4</span>), <span class="t">Vec2</span>(<span class="n">0</span>, <span class="n">4</span>) });   <span class="c">// four times across and down</span></code></pre>
+<p>It is the picture&#x27;s, for everyone who draws it, as pictures are shared. On every GPU; on the original Xbox, pictures drawn into and ones changed often always stop at their edges.</p>
+<h3 id="sheets-and-atlases">Sheets and atlases</h3>
+<p>A sheet is frames of one size in rows, drawn one at a time: <code>c.sprite(walk, 4, 3, frame, x, y, w, h)</code>, or a scene&#x27;s <code>&quot;sheet&quot;</code>.</p>
+<p><code>cook picture sheet walk.png frames/</code> makes one of a folder of pictures, in the order of their names, and says its columns and</p>
+<p>rows; <code>--trim</code> cuts away the space every frame leaves clear, so they stay lined up.</p>
+<p>An atlas is pictures of any size packed into one, which draws many of them for the cost of one: <code>cook picture atlas things.png pictures/</code> writes <code>things.png</code> and <code>things.json</code>, where each is. <code>engine:atlas.as</code> draws them by name:</p>
+<pre><code>#include <span class="s">&quot;engine:atlas.as&quot;</span>
+
+<span class="t">Atlas</span> things(<span class="s">&quot;asset:things.json&quot;</span>);
+things.draw(c, <span class="s">&quot;coin&quot;</span>, <span class="n">100</span>, <span class="n">80</span>);              <span class="c">// at its own size</span>
+things.draw(c, <span class="s">&quot;coin&quot;</span>, <span class="n">100</span>, <span class="n">80</span>, <span class="n">64</span>, <span class="n">64</span>);      <span class="c">// as big as asked</span></code></pre>
+<p>A picture trimmed as it was packed is drawn where it was in its picture. <code>c.imagePart</code> draws any part of a picture, given in its own pixels, for those who keep their own lists.</p>
+<p><code>cook picture colours in.png out.png --colours 16 --dither</code> brings a picture down to so many colours, or with <code>--palette</code> to a</p>
+<p>game&#x27;s own; <code>scale --times 3</code> makes it bigger by whole pixels, sharp; <code>cut --frame 32x32</code> cuts a sheet back into frames. Nexgen Cook&#x27;s Pictures window does all of it, and draws on pictures pixel by pixel.</p>
+<p>For a model&#x27;s materials, <code>cook picture normals stones.png stones-normals.png --strength 3</code> makes a normal map, as glTF&#x27;s, from how bright a picture is as how high (<code>--invert</code> if dark is high), and <code>cook picture occlusion</code> a map of how much light reaches it, darker where it is lower than around it. Both read round the picture&#x27;s edges, so ones that repeat still meet.</p>
 <h2 id="scenes">Scenes</h2>
 <p><code>Canvas</code> draws whatever you tell it to each frame. For things that move, collide and come and go, let the engine keep them:</p>
 <pre><code><span class="t">Entity</span>@ rock = <span class="t">Scene</span>::spawn(<span class="t">Vec2</span>(<span class="n">640</span>, <span class="n">100</span>));
@@ -251,7 +313,7 @@ rock.add(<span class="t">Rock</span>());</code></pre>
 <tr><td><code>name</code>, <code>position</code>, <code>rotation</code>, <code>scale</code>, <code>layer</code>, <code>hidden</code></td><td>Where it is. A position is from its parent</td></tr>
 <tr><td><code>image</code>, <code>size</code>, <code>sheet</code>, <code>frame</code>, <code>flip</code></td><td>Looks like an image; a sheet is <code>[columns, rows]</code></td></tr>
 <tr><td><code>rect</code>, <code>disc</code>, <code>text</code> with <code>font</code> and <code>fontSize</code></td><td>Looks like a shape or some text</td></tr>
-<tr><td><code>color</code>, <code>blend</code></td><td><code>&quot;#rrggbb&quot;</code>, <code>&quot;#rrggbbaa&quot;</code> or <code>[r, g, b, a]</code>; <code>alpha</code>, <code>add</code> or <code>none</code></td></tr>
+<tr><td><code>color</code>, <code>blend</code></td><td><code>&quot;#rrggbb&quot;</code>, <code>&quot;#rrggbbaa&quot;</code> or <code>[r, g, b, a]</code>; <code>alpha</code>, <code>add</code>, <code>none</code>, <code>multiply</code>, <code>screen</code>, <code>subtract</code>, <code>lighten</code>, <code>darken</code> or <code>premultiplied</code>, as Canvas has them</td></tr>
 <tr><td><code>play</code>, <code>loop</code></td><td>Frames: <code>[first, last, a second]</code></td></tr>
 <tr><td><code>velocity</code>, <code>spin</code>, <code>drag</code>, <code>gravity</code>, <code>bounce</code>, <code>solid</code></td><td>How it moves</td></tr>
 <tr><td><code>mass</code>, <code>friction</code></td><td>Makes it a rigid body</td></tr>
@@ -335,15 +397,49 @@ crate.occluder = <span class="k">true</span>;                             <span 
     <span class="t">Space</span>::draw(c);                        <span class="c">// all of the screen, or part of it</span>
     c.text(font, <span class="s">&quot;In front of it&quot;</span>, <span class="n">40</span>, <span class="n">40</span>);
 }</code></pre>
+<p><code>Space::orthographic = 18</code> sees 18 metres from top to bottom with nothing smaller for being farther: isometric and strategy</p>
+<p>views, maps. <code>Space::roll</code> banks the camera, for a plane or a car leaning into a bend. <code>Space::rayFrom</code> and <code>Space::ray</code> together pick, whichever the camera is.</p>
+<p><code>#include &quot;engine:camera.as&quot;</code> brings in <code>CameraRig</code>, a camera that moves itself as most 3D games need: round a place</p>
+<p>(<code>CameraOrbit</code>), behind an entity and out of walls (<code>CameraThirdPerson</code>), at its eyes (<code>CameraFirstPerson</code>) or flying (<code>CameraFree</code>). It turns with the mouse and the right stick, and <code>flatForward</code> and <code>flatRight</code> say which way to move what walks. The Cameras demo has each.</p>
+<pre><code><span class="t">CameraRig</span> cam(<span class="t">CameraThirdPerson</span>);
+@cam.follow = hero;
+...
+cam.update(dt);                                          <span class="c">// each update: Space&#x27;s camera goes where it says</span>
+hero.place += cam.flatRight() * <span class="t">Input</span>::move.x * dt * <span class="n">4</span>;</code></pre>
+<p>To see what a script is doing, <code>Space::debugLine</code>, <code>debugRay</code>, <code>debugBox</code>, <code>debugSphere</code> and <code>debugGrid</code> draw lines in space until it asks for others in a later update: where something aims, what it can reach, what it hit.</p>
+<p>A <code>Quat</code> is a turn in space, as <code>Entity.orientation</code> is: <code>Quat(axis, degrees)</code>, <code>a * b</code> for one turn within another,</p>
+<p><code>slerp</code> to turn smoothly from one to another, <code>lookRotation(direction)</code> to face along one, and <code>q * v</code> to turn a direction.</p>
+<p>Angles are easier to say; turns put together are better as quats.</p>
 <div class="scroll"><table><tr><th>To look like</th><th>Use</th></tr>
 <tr><td>A model</td><td><code>model</code>, and <code>animate(&quot;walk&quot;)</code> to play one of its animations, changing smoothly from the last</td></tr>
 <tr><td>A simple shape</td><td><code>shape(SolidBox, Red)</code>: a box, ball, cylinder, cone, ring, capsule or sheet</td></tr>
 <tr><td>A mesh of your own</td><td><code>mesh</code>, with a <code>Mesh</code> built from boxes, balls and triangles</td></tr>
-<tr><td>A soft light</td><td><code>glow</code>. <code>light</code> is what lights other things: the four strongest reach each thing</td></tr>
+<tr><td>A soft light</td><td><code>glow</code>. <code>light</code> is what lights other things all round, <code>spotlight</code> what is ahead of it: the eight strongest reach each thing, four on the Xboxes</td></tr>
 </table></div>
 <p>A model is a glTF (<code>.glb</code> or <code>.gltf</code>), FBX, OBJ, STL or PLY file, with up to 128 bones and 65536 vertices, and the files it names in its own folder. Anything but a <code>.glb</code> is turned into one as it loads; the cook tool does it beforehand, and has to for an FBX on the original Xbox. FBX and glTF bring bones and animations; OBJ brings materials and pictures; STL and PLY are shapes. The engine makes two simpler versions as it loads, and draws those when it is small on the screen. What can&#x27;t be seen isn&#x27;t drawn.</p>
 <p><code>Space::sun</code>, <code>ambient</code>, <code>sky</code>, <code>fog</code> and <code>shadows</code> set the scene. Shadows are the shape of what casts them, on the original Xbox too,</p>
 <p>where the land casts none.</p>
+<h3 id="materials">Materials</h3>
+<p>A model is lit as its glTF materials say, physically: its colour, how metal and how rough it is, and its maps of normals, of metal and roughness, of light of its own, and of how much light reaches it. A polished metal shows the sky, its picture (<code>Space::skyPicture</code>) or its colours, blurred the rougher it is; a plastic shows a little of it at a slant. The sun and the lights near it make highlights that spread as it roughens. Shapes and meshes of your own are lit as <code>shine</code> and <code>glowing</code> say.</p>
+<p>It is on Windows, Linux, macOS and the Xbox 360. The original Xbox has no shaders for it, nor room for the maps: its models are lit as before, and a part with light of its own glows. The <b>Materials</b> showcase has plastics and metals from polished to rough, and each of the maps.</p>
+<h3 id="lights-and-shadows">Lights and shadows</h3>
+<p><code>light(color, range)</code> lights all round, out to so many metres; <code>spotlight(color, range, angle, softness)</code> lights a cone</p>
+<p>the way the entity faces, so many degrees across, its edge soft over so much of that: a torch, a stage light, a car&#x27;s lamps. Turn it to aim it:</p>
+<pre><code><span class="t">Entity</span>@ lamp = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">9</span>, <span class="n">8</span>));
+lamp.spotlight(<span class="t">White</span>, <span class="n">26</span>, <span class="n">32</span>, <span class="n">0.35f</span>, <span class="k">true</span>);           <span class="c">// with shadows</span>
+lamp.orientation = lookRotation(target - lamp.place);
+<span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.6f</span>, <span class="n">0</span>)).light(<span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.75f</span>, <span class="n">0.4f</span>), <span class="n">12</span>, <span class="k">true</span>);   <span class="c">// a lantern, its shadows every way</span></code></pre>
+<p>Each thing is lit by the eight strongest lights that reach it, four on the Xboxes. <code>Space::shadows(strength, distance)</code> gives the sun&#x27;s shadows round what the camera is looking at; on Windows, Linux and macOS a second, sharper map covers what is nearest the camera, and the nearest spotlight asked for them casts shadows too, as does the nearest light all round: it sees six ways, as the faces of a cube, each drawn at half the size of the others. On UWP too. Spotlights are on every GPU, the original Xbox&#x27;s own lights among them. The <b>Spotlights</b> showcase has them sweeping a stage, a lantern wandering among the dancers with its shadows falling every way, and by day the sun&#x27;s shadows.</p>
+<h3 id="copies">Copies</h3>
+<p>One entity can be drawn at thousands of places, each placed, turned, sized and tinted from where it is:</p>
+<pre><code><span class="t">Entity</span>@ rocks = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>));
+rocks.model(<span class="t">Assets</span>::model(<span class="s">&quot;shared:model/rock.glb&quot;</span>));
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">2000</span>; i++)
+{
+    rocks.addCopy(<span class="t">Vec3</span>(random(-<span class="n">100</span>, <span class="n">100</span>), <span class="n">0</span>, random(-<span class="n">100</span>, <span class="n">100</span>)), <span class="t">Quat</span>(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), random(<span class="n">0</span>, <span class="n">360</span>)), <span class="t">Vec3</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>) * random(<span class="n">0.5f</span>, <span class="n">1.5f</span>));
+}
+rocks.setCopy(<span class="n">0</span>, <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">4</span>));   <span class="c">// moved; clearCopies() for none, and it is drawn once again where it is</span></code></pre>
+<p>Once it has a copy, it is drawn at each of its copies instead of once, with everything else of its look: its model, its picture, its effect, its shadow. Those out of view are left out. They are far cheaper than an entity each, and on Windows, Linux and macOS each entity&#x27;s copies are drawn all at once (<code>Space::copiesAtOnce</code>); on the Xboxes one after another. They don&#x27;t collide: give a few entities of their own colliders where things must stop. The <b>Copies</b> showcase is a wood of them.</p>
 <h3 id="mixing-animations">Mixing animations</h3>
 <p><code>animate</code> plays one animation at a time. A model can do more:</p>
 <pre><code>robot.animateBlend(<span class="k">array</span>&lt;<span class="k">string</span>&gt; = { <span class="s">&quot;idle&quot;</span>, <span class="s">&quot;walk&quot;</span>, <span class="s">&quot;run&quot;</span> }, <span class="k">array</span>&lt;<span class="k">float</span>&gt; = { <span class="n">0</span>, <span class="n">1.5f</span>, <span class="n">4</span> });  <span class="c">// each at a point</span>
@@ -355,6 +451,9 @@ robot.lookAt(<span class="s">&quot;head&quot;</span>, ball.place);              
 robot.lookAway();</code></pre>
 <ul><li><b>Blends</b> mix animations by a number, usually speed: idle at 0, walk at 1.5 metres a second, run at 4. Between two points the robot is some of each, and both are kept at the same point of their steps, so the feet don&#x27;t stumble. <code>animate</code> changes back.</li><li><b>A layer</b> plays an animation over one bone and every bone that hangs from it: waving with <code>&quot;chest&quot;</code> while the legs keep walking. It comes in and goes over a quarter of a second; <code>layerPlayed</code> says when one that doesn&#x27;t loop has finished.</li><li><b>Root motion</b> moves the whole thing as far as the animation carries its highest moving bone along the ground, which way it faces, so a stride made in a modelling program covers exactly the ground its feet do. A walker so moved still stops at walls.</li><li><b>Looking</b> turns a bone after the animation, smoothly, and can be asked every update as the place moves.</li></ul>
 <p>The Moves demo has one of each, and the robot&#x27;s &quot;stride&quot; is a walk that goes forward, for root motion.</p>
+<p><code>robot.animationTime</code> is how many seconds into its one animation it is, and setting it goes there at once: with</p>
+<p><code>animationSpeed = 0</code> it stays, to scrub through an animation or pose it by hand. <code>robot.animationLength</code>, and the model&#x27;s</p>
+<p><code>animationLength(&quot;wave&quot;)</code>, say how long one lasts.</p>
 <p><code>robot.reach(&quot;hand.r&quot;, place)</code> bends a limb&#x27;s two bones, over whatever it plays, so that its end touches a place: a hand on a lever,</p>
 <p>a foot on a step. Up to four at once; amount 0 lets one go. In the Moves demo, Fire makes the robots reach for the drone.</p>
 <p>For more than a few animations, <code>#include &quot;engine:states.as&quot;</code> brings in <code>AnimationStates</code>: states, each an animation, and links between them, with how long each change takes and whether it waits for the first to finish. <code>travel</code> goes the shortest way along the links, playing each state between, and a state that doesn&#x27;t loop can say what comes after it:</p>
@@ -400,6 +499,11 @@ hero.capsule(<span class="n">0.35f</span>, <span class="n">1.6f</span>, <span cl
 hero.colliderAt = <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.8f</span>, <span class="n">0</span>);            <span class="c">// its place is at its feet</span>
 hero.walker = <span class="k">true</span>;</code></pre>
 <p>A <b>walker</b> stays upright, slides along walls, climbs small steps and pushes what has mass. Set <code>motion</code> each update, keeping its y so that it falls. Something with <b>mass</b> is a rigid body, as on the plane, with a <code>sphere</code>, <code>cube</code> or <code>capsule</code> collider; a collider with <code>wall</code> stops both. <code>Space::raycast</code> says what is on a line, including the land.</p>
+<p>For anything else, <code>convex</code> gives it a collider the shape of what it looks like, made once from its model, mesh or solid and kept for every other thing that looks the same:</p>
+<pre><code>rock.convex(<span class="n">24</span>);        <span class="c">// one hull round it, with 24 corners at most: fewer is quicker, more fits closer</span>
+bowl.convex(<span class="n">32</span>, <span class="n">8</span>);     <span class="c">// what bends inward is split into up to 8 hulls, so things fall into it</span>
+crate.mass = <span class="n">2</span>;         <span class="c">// and it moves: what is flat rests flat, what is round tumbles</span></code></pre>
+<p>Corners are 4 to 64 for each hull, pieces 1 to 32. A bowl, an arch or a ring is split only where that makes its hulls fit much closer, so something round all the way, as a rock, stays one hull whatever pieces says. Hulls touch every other collider, the land and the blocks, and rays and <code>sphereCast</code> find them. They are made when the model has come; until then, it is a box its size. A model that bends keeps the hull of how it stands. <code>Space::showShapes</code> draws them. The showcase&#x27;s <b>Convex Hulls</b> screen drops things of every shape into a ring lying down and through one standing up, with them split and not.</p>
 <h3 id="a-world-that-streams">A world that streams</h3>
 <p><code>Space::endlessLand</code> has no edge. Regions of 32 squares are made in the background as the camera comes near and go as it leaves. Ask</p>
 <p>which have come, fill them, and let what is in them go with them:</p>
@@ -421,6 +525,7 @@ hero.walker = <span class="k">true</span>;</code></pre>
 <tr><td><code>sphere</code>, <code>cube</code>, <code>capsule</code>, <code>colliderAt</code>, <code>group</code>, <code>hits</code>, <code>wall</code></td><td>Its collider</td></tr>
 <tr><td><code>mass</code>, <code>friction</code>, <code>bounce</code>, <code>gravity</code>, <code>drag</code>, <code>walker</code></td><td>How it moves</td></tr>
 <tr><td><code>exact</code></td><td>Every triangle of its model is its collider</td></tr>
+<tr><td><code>convex</code></td><td><code>true</code>, or <code>[corners, pieces]</code>: hulls round what it looks like, as <code>convex</code></td></tr>
 <tr><td><code>moves</code>, <code>seconds</code>, <code>pathTime</code></td><td>It goes that far and back again, for ever, and takes walkers along</td></tr>
 <tr><td><code>sound</code>, <code>reach</code>, <code>volume</code></td><td>Something to hear from where it is, over and over</td></tr>
 <tr><td><code>behaviour</code></td><td>A class in the script</td></tr>
@@ -455,7 +560,20 @@ hero.walker = <span class="k">true</span>;</code></pre>
 <p><code>Space::hole(x, z, 3)</code> opens the land, so that there can be something under it: the cave pieces in <code>engine:model</code> (<code>cave-mouth</code>,</p>
 <p><code>cave-tunnel</code>, <code>cave-bend</code>, <code>cave-slope</code>, <code>cave-room</code> and <code>cave-end</code>) meet on a grid of 4 metres. A model of your own whose name begins with one of those joins them in the editor, so an entrance can look</p>
 <p>like anything. Road pieces (<code>road-straight</code>, <code>road-bend</code>, <code>road-t</code>, <code>road-cross</code> and <code>road-end</code>) meet on a grid of 8 metres. The sun doesn&#x27;t reach what has a material whose name begins with <code>indoors</code>. <code>Space::edges = true</code> puts walls that can&#x27;t be seen at the sides of the land.</p>
+<p>Land can come from a picture, its brightness as how high: a pixel to each square, up to 256 each way, its middle at 0, 0. Drawn by the script as <code>Pixels</code>, or a heightmap made elsewhere:</p>
+<pre><code><span class="t">Space</span>::landFrom(<span class="t">Assets</span>::pixels(<span class="s">&quot;asset:island.png&quot;</span>), <span class="n">2</span>, <span class="n">30</span>);   <span class="c">// 2 metres to a square, black 0 and white 30 high</span></code></pre>
+<p>It is then raised, flattened and painted as any land.</p>
 <p><code>Space::lines = true</code> draws only the edges of triangles, to see how things are made.</p>
+<h3 id="meshes-that-move">Meshes that move</h3>
+<p>A <code>Mesh</code>&#x27;s vertices can be changed where they are, each frame, with no new mesh made: a flag, water, a dent.</p>
+<pre><code><span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; cloth.vertices; i++)
+{
+    <span class="t">Vec3</span> p = rest[i];
+    cloth.setPlace(i, <span class="t">Vec3</span>(p.x, p.y, sin(p.x * <span class="n">2</span> - time * <span class="n">5</span>) * <span class="n">0.2f</span> * p.x));
+}
+cloth.smooth();                                    <span class="c">// faced again, as they now are</span></code></pre>
+<p><code>place(i)</code>, <code>normal(i)</code> and <code>color(i)</code> read one; <code>setNormal</code>, <code>setColor</code> and <code>setUv</code> change one. Once its vertices have</p>
+<p>been moved, the GPU keeps the mesh where it can be written over; adding vertices or triangles still makes it again. The <b>Making Things</b> showcase has a flag, land from a picture the script draws, and a robot posed by hand.</p>
 <h3 id="those-who-move-by-themselves">Those who move by themselves</h3>
 <p><code>#include &quot;engine:ai.as&quot;</code> brings in <code>Agent</code> and <code>Crowd</code>. An agent is a walker with a role: a <b>guard</b> stands where it was</p>
 <p>put and chases what it sees, a <b>patrol</b> walks a route of places, a <b>wanderer</b> walks about near home, and there are <b>chase</b>, <b>flee</b>, <b>follow</b> and <b>still</b>. It sees with a range and a field of view, and only what no wall is in front of; it hears noises the game makes; it searches where it last saw you, and goes back to what it was doing. Its <code>state</code> (&quot;walking&quot;, &quot;chasing&quot;, &quot;searching&quot; and so on) is there for animations and sounds, and <code>onEvent</code> tells the game when it spots, loses, catches or hears something.</p>
@@ -508,6 +626,30 @@ fire.emit(<span class="s">&quot;flame&quot;</span>, <span class="n">60</span>); 
 fire.sound(crackle, <span class="n">0.9f</span>, <span class="n">18</span>);                          <span class="c">// heard from where it is, within 18 metres</span>
 boom.playAt(place, <span class="n">1</span>, <span class="n">60</span>);                              <span class="c">// once, from a place</span></code></pre>
 <p>What is heard fades with distance from the camera, and moves from one side to the other.</p>
+<p>A style with <code>&quot;gpu&quot;: true</code> is kept and moved on the GPU, where it can be: hundreds of thousands at once, as many as <code>most</code> (up to a million), and <code>turbulence</code> swirls them, in metres a second each second:</p>
+<pre><code><span class="s">&quot;fireflies&quot;</span>: { <span class="s">&quot;gpu&quot;</span>: <span class="k">true</span>, <span class="s">&quot;most&quot;</span>: <span class="n">262144</span>, <span class="s">&quot;life&quot;</span>: [<span class="n">6</span>, <span class="n">10</span>], <span class="s">&quot;speed&quot;</span>: [<span class="n">0.4</span>, <span class="n">2</span>], <span class="s">&quot;size&quot;</span>: [<span class="n">0.05</span>, <span class="n">0.02</span>], <span class="s">&quot;radius&quot;</span>: <span class="n">10</span>,
+               <span class="s">&quot;color&quot;</span>: <span class="s">&quot;#ffd070a0&quot;</span>, <span class="s">&quot;colorEnd&quot;</span>: <span class="s">&quot;#ff803000&quot;</span>, <span class="s">&quot;drag&quot;</span>: <span class="n">0.4</span>, <span class="s">&quot;turbulence&quot;</span>: <span class="n">1.6</span> }</code></pre>
+<p>They are burst and emitted as any others, up to 65,536 new ones a frame for each style; when there are <code>most</code>, the newest take the place of the oldest. They aren&#x27;t sorted, nor spun, and <code>Space::particles</code> doesn&#x27;t count them. Where the GPU has no float pictures (<code>Space::floatPictures</code>: the Xboxes), they are ordinary particles, as many as there is room for. The <b>Bright Light</b> showcase has a quarter of a million fireflies, and a hundred thousand sparks with Accept.</p>
+<h3 id="light-brighter-than-white">Light brighter than white</h3>
+<pre><code><span class="t">Space</span>::hdr = <span class="k">true</span>;                    <span class="c">// drawn in light brighter than white</span>
+<span class="t">Space</span>::exposure = <span class="n">1.2f</span>;               <span class="c">// made brighter or darker for the screen</span>
+<span class="t">Space</span>::hdrBloom(<span class="n">0.6f</span>, <span class="n">1</span>);             <span class="c">// light spills from what is brighter than white; 0 for none</span>
+ball.shape(<span class="t">SolidSphere</span>, <span class="t">Color</span>(<span class="n">6</span>, <span class="n">2.4f</span>, <span class="n">0.8f</span>));
+ball.glowing = <span class="n">1</span>;                     <span class="c">// six times as bright as orange: it glows, and spills light round it</span></code></pre>
+<p>What is drawn then keeps light brighter than white, and is brought back for the screen softly: as it was below a knee, and rolling off toward white above it, instead of being cut off flat. Colours, lights and glows above 1 then mean something: highlights stay coloured, and bright things spill light. Looks that read depth come after, on what the screen shows. On Windows, Linux and macOS (<code>Space::floatPictures</code>); elsewhere it is drawn as before. In the <b>Bright Light</b> showcase, Alternate shows the same the old way.</p>
+<h3 id="ray-tracing">Ray tracing</h3>
+<pre><code><span class="k">if</span> (<span class="t">Space</span>::canTrace)                  <span class="c">// Vulkan with ray queries, Direct3D 12 with DXR 1.1 (UWP too), or Metal</span>
+    <span class="t">Space</span>::rayTracing = <span class="k">true</span>;         <span class="c">// shadows and reflections traced by rays</span>
+<span class="t">Space</span>::rayReflections = <span class="k">true</span>;         <span class="c">// on at first; off, only the shadows are traced</span>
+ball.material(<span class="n">1</span>, <span class="n">0.02f</span>);              <span class="c">// metal and smooth: a mirror</span>
+floor.material(<span class="n">0.55f</span>, <span class="n">0.1f</span>);          <span class="c">// polished stone</span>
+<span class="t">Space</span>::raySunSize = <span class="n">1.5f</span>;             <span class="c">// degrees across: shadows&#x27; edges soften the further they fall (0.5 is the real sun)</span>
+<span class="t">Space</span>::rayLightSize = <span class="n">0.15f</span>;          <span class="c">// metres across, each light</span>
+<span class="t">Space</span>::raySamples = <span class="n">4</span>;                <span class="c">// rays to each light from each place, 1 to 16: 1 is sharp</span>
+<span class="t">Space</span>::rayOcclusion = <span class="n">0.8f</span>;           <span class="c">// metres: corners and where things stand are darker; 0 for not</span></code></pre>
+<p>Traced by rays, the sun and every light cast shadows, from what is out of view as well, not only the sun, a spotlight and one light all round as shadow maps have them; and what is smooth and lit physically shows what is really round it: the things themselves, lit by the sun and the lights, where shadow maps and the sky are all it showed before. Everything solid is traced: shapes, meshes, models and their copies, dancers as they move, the land, blocks, and the shapes that melt (as triangles standing in for them, made again as they change; not where they repeat for ever). Shadows are as soft as the sun or the light is wide: sharp where something touches what it falls on, softer the further it falls. Each is found from <code>raySamples</code> rays spread over the sun or the light, each pixel&#x27;s turned a little from its neighbours&#x27;, so that a soft edge is fine grain rather than steps. Light from all round (the sky&#x27;s and the ground&#x27;s) is darker in corners, creases and where things stand, by short rays that find what is near. What glows shows in what shines but casts no shadow, so that a light&#x27;s own ball doesn&#x27;t hide it. <code>Entity::material(metal, rough)</code> lights a shape or mesh physically, as a model&#x27;s parts are. Where the GPU can&#x27;t, or <code>rayTracing</code> is off, it is drawn with shadow maps as before;</p>
+<p><code>Space::traced</code> says how the last view was drawn. Rays are traced on Vulkan where the GPU has ray queries, and on</p>
+<p>Direct3D 12 where it has DXR 1.1 and shader model 6.5: on Windows, and in the UWP build on Windows (not on the Xbox in Developer Mode, which is held to feature level 11_0). Direct3D 12&#x27;s ray shaders are mesh.hlsl&#x27;s, compiled by the Windows SDK&#x27;s dxc (<code>tools/build_shaders.py</code>), not the GDK&#x27;s. On a Mac, Metal traces them where the GPU can (Apple silicon, in hardware from the M3; macOS 13 and later), from the same GLSL as Vulkan&#x27;s. <code>NX_NO_RAYS=1</code> turns them off on any, to compare. A game that lets the player choose keeps the choice itself. The <b>Ray Tracing</b> showcase is a stage at dusk with a chrome ball, a gold ring, dancers and orbs of light, each casting its own shadow; Accept turns the rays off and on. <b>Traced Hills</b> is the land, a tower of blocks and melting shapes under a low sun; Up and Down make the sun wider or narrower, and Left and Right turn the darkened corners off and on.</p>
 <h3 id="shapes-that-melt">Shapes that melt</h3>
 <p><code>Space::field</code> adds one of up to 24 shapes that are drawn by marching along rays, so that they join softly, cut each other and</p>
 <p>reflect. They mix with meshes. Clear them and add them again each update to move them. The original Xbox makes triangles of them.</p>
@@ -566,6 +708,7 @@ boom.playAt(place, <span class="n">1</span>, <span class="n">60</span>);        
 
 cloth.effect(flag);                <span class="c">// on a thing in space</span>
 flag.<span class="k">set</span>(<span class="n">0</span>, <span class="n">1</span>);                    <span class="c">// values[0].x</span>
+<span class="t">Effect</span>@ sheen = <span class="t">Assets</span>::effect(<span class="s">&quot;shared:effect/shimmer.fx&quot;</span>);
 
 <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
 {
@@ -573,8 +716,11 @@ flag.<span class="k">set</span>(<span class="n">0</span>, <span class="n">1</spa
     c.bloom(<span class="n">0.7f</span>, <span class="n">0.7f</span>);           <span class="c">// light spills from what is brighter than 0.7</span>
     c.effect(tube);                <span class="c">// over all that has been drawn so far</span>
     c.text(font, <span class="s">&quot;Not through it&quot;</span>, <span class="n">40</span>, <span class="n">40</span>);
+    c.useEffect(sheen);            <span class="c">// what is drawn next goes through it: pictures, shapes, text</span>
+    c.roundRect(<span class="n">20</span>, <span class="n">600</span>, <span class="n">400</span>, <span class="n">80</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.5f</span>));
+    c.useEffect(<span class="k">null</span>);             <span class="c">// plainly again; push() and pop() keep it too</span>
 }</code></pre>
-<p>An effect is one file, for every GPU that has shaders: Direct3D 11 and OpenGL now. The original Xbox has bloom but no such shaders; there, a line <code>// xbox: lava</code> in the file names something close that it can do: <code>lava</code>, <code>dissolve</code>, <code>hologram</code> or <code>flag</code> on a thing, and</p>
+<p>An effect is one file, for every GPU that has shaders: Direct3D 11, OpenGL and the Xbox 360. The original Xbox has bloom but no such shaders; there, a line <code>// xbox: lava</code> in the file names something close that it can do: <code>lava</code>, <code>dissolve</code>, <code>hologram</code> or <code>flag</code> on a thing, and</p>
 <p><code>tube</code>, <code>pixels</code>, <code>ripple</code>, <code>glitch</code>, <code>grade</code> or <code>ink</code> over the picture. Without one, <code>effect</code> gives false and things are drawn as they are. A mistake in one is in the</p>
 <p>log with its line, and it is left out.</p>
 <p>Over the picture:</p>
@@ -595,16 +741,35 @@ float4 paint(float4 color, float2 uv, float3 place, float3 normal, inout <span c
     glow = max(glow, frac(uv.y * <span class="n">8.0</span> - time));    <span class="c">// 1 is bright whatever the light</span>
     <span class="k">return</span> color;                                 <span class="c">// before it is lit</span>
 }</code></pre>
+<p>On what is drawn, as LÖVE&#x27;s shaders are (the Shaders screen&#x27;s panels go through <code>shared:effect/shimmer.fx</code>):</p>
+<pre><code>float4 shade(float4 tint, float2 uv)
+{
+    float4 color = picture(uv) * tint;            <span class="c">// as it would be drawn</span>
+    <span class="k">float</span> stripe = step(<span class="n">0.5</span>, frac(place.y / <span class="n">4.0</span>));
+    <span class="k">return</span> float4(color.rgb * (<span class="n">0.7</span> + stripe * <span class="n">0.3</span>), color.a);   <span class="c">// scanlines</span>
+}</code></pre>
+<p>There, <code>picture(uv)</code> is the image being drawn (white for shapes, a font&#x27;s sheet for text), <code>tint</code> its colour with alpha, and <code>place</code> the pixel being coloured, from the top left.</p>
+<p>Any effect can read two pictures more, given with <code>fx.texture(1, noise)</code> and <code>fx.texture(2, palette)</code> and read as</p>
+<p><code>extra1(uv)</code> and <code>extra2(uv)</code>, repeated: a noise, a palette, a map of flow, a picture drawn into. One not given reads white.</p>
+<p>On the Xbox 360 they are read where colours are made, not in <code>move</code>.</p>
+<pre><code>float4 shade(float4 tint, float2 uv)
+{
+    float4 bricks = picture(uv);
+    <span class="k">float</span> been = saturate(extra1(uv / <span class="n">3.0</span>).r);                      <span class="c">// where a trail painted into a picture has been</span>
+    <span class="k">return</span> float4(lerp(bricks.rgb * <span class="n">0.1</span>, bricks.rgb, been), bricks.a) * tint;
+}</code></pre>
+<p>for things, and the rest are over the picture. They work on Direct3D 11, OpenGL and the Xbox 360; elsewhere <code>useEffect</code> gives false and things are drawn as they are.</p>
 <div class="scroll"><table><tr><th>There is</th><th>Which is</th></tr>
 <tr><td><code>picture(uv)</code></td><td>The picture so far, anywhere; <code>uv</code> is 0 to 1 from the top left</td></tr>
 <tr><td><code>size</code>, <code>time</code></td><td>Of the picture in pixels, and seconds</td></tr>
 <tr><td><code>values[0]</code> to <code>values[3]</code></td><td>Sixteen numbers, set with <code>Effect::set</code></td></tr>
+<tr><td><code>extra1(uv)</code>, <code>extra2(uv)</code></td><td>Its two pictures more, from <code>Effect::texture</code>, repeated; white if not given</td></tr>
 <tr><td><code>depthAt(uv)</code></td><td>After <code>Space::draw</code>, how far away what is there is, in metres; <code>farthest</code> for the sky</td></tr>
 <tr><td><code>sunPlace</code>, <code>sunInFront</code></td><td>Where the sun is, 0 to 1 across the view, and 1 if it is ahead of the camera</td></tr>
 <tr><td><code>upward</code>, <code>farthest</code></td><td>Which way is up as the camera sees it (right, up, away), and how far it sees</td></tr>
 </table></div>
 <p>The last three rows are on GPUs where <code>Space::depthEffects</code>: Windows, Linux, macOS, the Xbox One and the Xbox 360. They are enough for god rays, fog by distance, outlines where things meet and the like: <code>shared:effect/rays.fx</code> is god rays, written that way.</p>
-<p>It is written as HLSL is, and every number with a point in it. <code>float2</code> to <code>float4</code>, <code>lerp</code>, <code>frac</code>, <code>saturate</code> and <code>fmod</code> have their OpenGL names put in for you; keep to what both have. Don&#x27;t name anything <code>out</code>, <code>in</code>, <code>sample</code>, <code>texture</code>, <code>step</code>, <code>distance</code> or any of the words in the table.</p>
+<p>It is written as HLSL is, and every number with a point in it. <code>float2</code> to <code>float4</code>, <code>lerp</code>, <code>frac</code>, <code>saturate</code> and <code>fmod</code> have their OpenGL names put in for you; keep to what both have. Don&#x27;t name anything <code>out</code>, <code>in</code>, <code>sample</code>, <code>texture</code>, <code>step</code>, <code>distance</code>, <code>effectExtra1</code>, <code>effectExtra2</code> or any of the words in the table.</p>
 <h3 id="blur-and-finishing-a-view">Blur, and finishing a view</h3>
 <p><code>c.blur(8)</code> blurs all that has been drawn so far, about 8 pixels across on a screen 720 high, or only inside the clip: frosted glass</p>
 <p>behind a pause menu, or a dream. It works on every GPU.</p>
@@ -644,11 +809,11 @@ look.load(<span class="s">&quot;asset:film.cube&quot;</span>);      <span class=
 <p><code>asset</code> folder, and a <code>shared</code> folder for what its screens share: pictures, sounds, music, models, and <code>theme.json</code>, the look of</p>
 <p>every screen&#x27;s widgets and the sounds they make, under a screen&#x27;s own theme. <code>media/engine</code> is the engine&#x27;s own, and holds nothing of any game&#x27;s: its menus (<code>menu.as</code>), scripts to include (<code>scene.as</code>, <code>states.as</code>, <code>ai.as</code>), the font its menus fall back on, and the certificates it reaches secure sites with. And <code>media/game.json</code>, if there is one, says which folder is the game, the screen it opens on, and the window&#x27;s title:</p>
 <pre><code>{ <span class="s">&quot;title&quot;</span>: <span class="s">&quot;Star Quest&quot;</span>, <span class="s">&quot;folder&quot;</span>: <span class="s">&quot;star-quest&quot;</span>, <span class="s">&quot;home&quot;</span>: <span class="s">&quot;main&quot;</span> }</code></pre>
-<p>Its saves are kept by its folder&#x27;s name. Without one, the game is the showcase. On macOS the media is inside <code>Nexgen.app</code>, unless a <code>media</code> folder with a <code>game.json</code> is beside the app: then that is the game. <code>cook new</code> makes a game to start from (see the cook tool&#x27;s README): <code>cook new 2d star-quest --title &quot;Star Quest&quot;</code> writes a media folder with the engine&#x27;s files, a <code>game.json</code>, and a title screen and a game to change. Its templates are blank, 2d (drawn on the canvas), 3d (in space), platformer and topdown (levels of rows of letters in a scene file), digger (a mine where rocks fall), and menus (a title menu, options and credits made of widgets); <code>cook new --list</code> says what each has. Every game it makes has <code>shared/sfx.as</code>, sounds made by script (chimes, jumps, thuds, a win and a loss) that its screens <code>#include</code> and play until the game has recordings of its own.</p>
+<p>Its saves are kept by its folder&#x27;s name. Without one, the game is the showcase. On macOS the media is inside <code>Nexgen.app</code>, unless a <code>media</code> folder with a <code>game.json</code> is beside the app: then that is the game. <code>cook new</code> makes a game to start from (see the cook tool&#x27;s README): <code>cook new 2d star-quest --title &quot;Star Quest&quot;</code> writes a media folder with the engine&#x27;s files, a <code>game.json</code>, and a title screen and a game to change. Its templates are blank, 2d (drawn on the canvas), 3d (in space), platformer and topdown (levels of rows of letters in a scene file), digger (a mine where rocks fall), menus (a title menu, options and credits made of widgets), and lantern, a whole small game to learn from (a garden puzzle of mirrors and lanterns: eight gardens in <code>shared/levels.txt</code>, a title, a garden list, options, credits, the gardens reached and fewest moves saved, and its own tracker music, made by <code>engine/tools/make_lantern_music.py</code>); <code>cook new --list</code> says what each has. Every game it makes has <code>shared/sfx.as</code>, sounds made by script (chimes, jumps, thuds, a win and a loss) that its screens <code>#include</code> and play until the game has recordings of its own: see Sounds from a line.</p>
 <p>A name can be an address too: <code>Assets::texture(&quot;https://...&quot;)</code> fetches a picture from the web.</p>
 <p>Ask for what a screen needs in its fields: <code>onEnter()</code> waits for those. Anything asked for later arrives in the background, and draws as nothing until <code>ready</code>. Asking twice gives the same one. Letting go doesn&#x27;t unload it: it stays warm, so going back to a screen is instant, until the budget needs the room. A missing image draws as a checkerboard.</p>
 <div class="scroll"><table><tr><th>What</th><th>Formats</th></tr>
-<tr><td>Images</td><td>PNG, JPEG, TGA, BMP and GIF, up to 2048 pixels a side</td></tr>
+<tr><td>Images</td><td>PNG, JPEG, TGA, BMP and GIF, up to 2048 pixels a side; and DDS compressed as DXT1 or DXT5 (BC1 or BC3), as other tools make them, used as they are. On the original Xbox those are to be powers of two a side, which the cook tool makes them</td></tr>
 <tr><td>Sounds</td><td>WAV and Ogg Vorbis; the cook tool makes MP3 and FLAC into these, and short sounds into ADPCM</td></tr>
 <tr><td>Fonts</td><td>SSFN, BMFont (.fnt) and image fonts</td></tr>
 <tr><td>Models</td><td>glTF 2.0 (<code>.glb</code>, <code>.gltf</code>), FBX, OBJ, STL and PLY. Pictures in them up to 4096 pixels a side, made smaller if need be</td></tr>
@@ -657,8 +822,24 @@ look.load(<span class="s">&quot;asset:film.cube&quot;</span>);      <span class=
 <pre><code>hit.play();                      <span class="c">// as an effect</span>
 hit.play(<span class="n">0.5f</span>, -<span class="n">1</span>, <span class="n">1.2f</span>);        <span class="c">// quieter, from the left, higher</span>
 <span class="t">Voice</span> music = tune.playMusic(<span class="n">0.8f</span>, <span class="n">2</span>);
+music.loop(<span class="k">true</span>, <span class="n">12.5f</span>, <span class="n">60</span>);     <span class="c">// its introduction once, then 12.5 to 60 seconds over and over</span>
+music.position = <span class="n">30</span>;             <span class="c">// on to 30 seconds in, at once</span>
 music.stop(<span class="n">1.5f</span>);                <span class="c">// fading out</span></code></pre>
 <p>A <code>Voice</code> is safe to use after the sound has ended. A screen&#x27;s sounds pause while it is covered and stop when it closes.</p>
+<p><code>cook music render song.mod out.wav</code> plays a MOD or XM as the engine does, into a WAV: <code>--from 3,16</code> from that order and</p>
+<p>row, <code>--pattern 2</code> only that pattern, <code>--timeline</code> when each row is heard. <code>cook music import song.mid out.xm</code> makes a MIDI file into an XM: its notes on rows, four to a beat (<code>--rows-per-beat</code>), over eight channels (<code>--channels</code>, up to 32). Each instrument has channels of its own, side by side, as many as it plays notes at once, in the order they first play; if there aren&#x27;t enough, those with the biggest chords give some up and the lowest notes of a chord are left out, which it says. Each MIDI channel is a sample of its own, named for the channel and what it is; the drums share channels, but each drum key is a sample of its own, so the sample says which it is. <code>--info</code> lists them, a line of JSON each, with the notes each plays at once. Each is a sound made for what General MIDI says it is, each of its 128 instruments the nearest of piano, epiano, bells, vibes, marimba, organ, accordion, guitar, dist guitar, pluck, sitar, harp, bass, sid bass, strings, choir, brass, trumpet, reed, flute, lead, sid lead, chip, pad, synth, steel and timpani, and each drum the nearest of kick, snare, rim, clap, closed hat, open hat, crash, splash, ride, tom, timbale, conga, cowbell, shaker, triangle, woodblock and guiro. Those that hold their note are looped a second long and move as they are held, strings and pads with a chorus of voices a little apart, leads with their width swinging as the SID&#x27;s did, organs with a tremolo, reeds and flutes with vibrato, each moving a whole number of times in the loop so that it joins without a click; the struck ones are sound lines, the electric piano and marimba by FM, the SID bass by its filter sweeping. Each is that unless it is given another: <code>--sound 2=bass</code> for a channel, <code>--drum 42=open hat</code> for a drum key, and either can be <code>wav:FILE</code>, <code>line:LINE</code> (as cook sound reads it), or <code>mod:SONG.xm:3</code>, an XM&#x27;s own instrument (or a MOD&#x27;s sample) with its loop and finetune, so that a MIDI file can be played by a song&#x27;s instruments. <code>--transpose 2=-12</code> moves a channel&#x27;s notes, and</p>
+<p><code>--transpose d42=5</code> a drum key&#x27;s, for a sample tuned to another note than C. Its tempo, and its changes, are the XM&#x27;s.</p>
+<p><code>--soundfont FluidR3_GM.sf2</code> plays them with a SoundFont&#x27;s recorded instruments: each channel its program&#x27;s preset (in</p>
+<p>bank 0, or the nearest), the drums its kit (bank 128), every one not given another sound; each preset an XM instrument of up to 16 of its samples across the keyboard, tuned from their root keys, with its volume envelope (attack, hold, decay to its sustain) and its release as the fading after a key off, which ends each of its notes.</p>
+<p><code>cook music soundfont FluidR3_GM.sf2</code> lists a SoundFont&#x27;s presets, and <code>cook music soundfont FluidR3_GM.sf2 0:24 guitar.xm</code></p>
+<p>makes one an XM of that one instrument. In Nexgen Cook, the Sounds window lists a SoundFont beside the sound effects and instruments, as &quot;SoundFont: name&quot;, and Use in the song puts the preset chosen in the song&#x27;s instrument being edited.</p>
+<p><code>cook music export song.xm out.mid</code> goes the other way, for a DAW: a MIDI file of the song as it plays (its speed and</p>
+<p>tempo, breaks, jumps, loops, delays and cuts), each channel a track and each instrument a program, its notes&#x27; loudness their velocity and changes while they sound the expression; and <code>out.sf2</code> beside it, a SoundFont of the instruments, their samples across the keys, tuned so that MIDI&#x27;s 60 is the XM&#x27;s C-4, their envelopes as near as a SoundFont&#x27;s come. Load both in a sampler that plays SoundFonts. Slides, vibratos and the like are a tracker&#x27;s, and stay behind. A MOD or S3M is saved as an XM first (the Music window&#x27;s Save as… does both).</p>
+<p><code>cook music import tune.sid out.xm</code> makes a Commodore 64 SID tune (PSID or RSID) an XM: its 6502 code is run, as a C64 would,</p>
+<p>and what it writes to the SID&#x27;s three voices each frame becomes notes on three channels. <code>--info</code> says its name, author and tunes (a SID can hold several), <code>--tune 3</code> makes that one (the file&#x27;s main tune if not said), <code>--seconds 60</code> how much of it at most (a tune that neither comes round nor ends, 180 if not said). Its plain notes are each a wave, held; its drums, and sounds made with noise, sync or ring, are sampled from what they do frame by frame. A tune tuned a little off a piano&#x27;s notes, as many are, is brought to the nearest ones, which it says. Notes through the SID&#x27;s filter are sampled through one like it, its cutoff as the chip the tune was written for has it (a 6581&#x27;s as reSID&#x27;s curve, an 8580&#x27;s evenly), a sweep in the sample; a glide is slid to row by row, a pulse with a triangle is narrow peaks of the triangle ringed, as reSID mixes them; a vibrato is the XM&#x27;s, 4xy; up to 128 instruments, each made at up to eight times the rate (its relative note playing it at its pitch), its own tuning as each sample&#x27;s finetune; instruments that sound near enough the same merged, and those whose waves read alike named by what else they do (the steps of a chord, <code>0,+7,+4</code>, a glide&#x27;s range, the interval a ring follows, <code>r-5</code>), or numbered. It is made as far as the tune comes round, with a jump back to where it does (B), or to its end; <code>--info --lengths</code> says each tune&#x27;s length, and where it comes round. Nexgen Cook&#x27;s Music window is a tracker for MODs: patterns typed as trackers have them (the letter keys a piano, hex for the samples and effects), the order they play in, samples from WAVs or from sound lines, MIDI and SID imported, and all of it heard as the engine plays it: live, by <code>cook music play</code>, which holds a song playing on the computer&#x27;s sound and takes what an editor tells it a line at a time (<code>open</code>, <code>update</code> a song changed, taken in as it plays, <code>play ORDER ROW</code>, <code>stop</code>, <code>loop off|song|pattern|once</code>,</p>
+<p><code>mute CHANNEL 0|1</code>), saying <code>at ORDER ROW</code> as each row is heard.</p>
+<p>A screen&#x27;s music stops with it; <code>keep()</code> makes a voice play on as screens open and close, as a game&#x27;s music does across its menus, until it is stopped: <code>if (!Audio::kept.playing) Assets::sound(&quot;shared:music/night.mod&quot;).playMusic(0.8f, 1).keep();</code>.</p>
+<p>Tracker music plays as any other sound: <code>Assets::sound(&quot;asset:tune.xm&quot;).playMusic()</code>. The engine plays MOD (ProTracker and the like, 4 to 32 channels) and XM (FastTracker 2) itself, its patterns as it goes, so a whole song is the size of its samples: small enough for the original Xbox. A song ends where it would go back to a part already played; looping, it plays from its start again. Its effects are played as OpenMPT plays them (an XM as FastTracker 2 would, a MOD as ProTracker), but E0x (the Amiga&#x27;s filter), EFx (invert loop) and ProTracker&#x27;s own few quirks (its period limits, its one-shot loops). An XM plays a little quieter than a MOD, as OpenMPT has them, but one Nexgen wrote (the Music window, a MIDI or SID made into one) is as loud as the MOD it was. S3M and IT aren&#x27;t read by the engine: the Music window opens an S3M as an XM, and a tracker (OpenMPT) saves either as one. The cook tool copies them as they are.</p>
 <p>Everything on a bus can be heard through effects, each gliding to its new setting over the seconds given:</p>
 <pre><code><span class="t">Audio</span>::lowPass(<span class="t">BusEffects</span>, <span class="n">600</span>, <span class="n">0.4f</span>);     <span class="c">// muffled, as under water or through a wall; 20000 is clear again</span>
 <span class="t">Audio</span>::highPass(<span class="t">BusEffects</span>, <span class="n">1000</span>);         <span class="c">// thin, as a small radio</span>
@@ -694,6 +875,37 @@ list.next();                        <span class="c">// now, over crossfade; prev
     zap.<span class="k">set</span>(i, sin(p) * (<span class="n">1</span> - t));                    <span class="c">// and fading</span>
 }
 zap.play();</code></pre>
+<h3 id="keeping-sounds">Keeping sounds</h3>
+<p><code>Samples</code> that a script made, changed or heard can be kept and sent as WAV files:</p>
+<pre><code><span class="k">string</span> bytes = heard.wav();                        <span class="c">// a WAV file&#x27;s bytes, 16 bits: for a Zip, the web, a save</span>
+heard.save(<span class="s">&quot;saved:voice.wav&quot;</span>);                     <span class="c">// kept with the saves</span>
+<span class="t">Samples</span>@ back = <span class="t">Assets</span>::samples(<span class="s">&quot;saved:voice.wav&quot;</span>);
+<span class="t">Samples</span>@ sent = <span class="t">Assets</span>::samplesFrom(bytes);        <span class="c">// from a WAV&#x27;s or an Ogg&#x27;s bytes</span></code></pre>
+<h3 id="the-microphone">The microphone</h3>
+<pre><code><span class="k">if</span> (<span class="t">Microphone</span>::listen())                   <span class="c">// the system&#x27;s own, or a Communicator on the original Xbox</span>
+{
+    meter = <span class="t">Microphone</span>::level;              <span class="c">// how loud it is now, 0 to 1</span>
+    <span class="t">Samples</span>@ heard = <span class="t">Microphone</span>::heard();   <span class="c">// what it has heard since last asked, null if nothing</span>
+    <span class="k">if</span> (heard !<span class="k">is</span> <span class="k">null</span>) heard.play(<span class="n">1</span>, <span class="n">0</span>, <span class="n">1.5f</span>);   <span class="c">// played back, higher</span>
+}
+<span class="t">Microphone</span>::stop();</code></pre>
+<p>It hears 48,000 samples a second on a computer and 16,000 on the original Xbox, one channel, and keeps its last ten seconds for <code>heard()</code> to take. On macOS the player is asked first.</p>
+<p>On Windows, Linux and macOS, <code>Audio::devices()</code> and <code>Microphone::devices()</code> name what there is to play on and listen to, and <code>Audio::device = name</code> and <code>Microphone::device = name</code> choose one, empty for the system&#x27;s own. The engine doesn&#x27;t remember the choice, nor antialias: a game that lets the player choose keeps it itself, with <code>Save::set</code>, and sets it again as it starts. The <b>Microphone</b> showcase shows how loud it is, keeps a few seconds while Accept is held, plays them back high or low, and chooses among the microphones.</p>
+<h3 id="sounds-from-a-line">Sounds from a line</h3>
+<p>A game made by <code>cook new</code> has <code>shared/sfx.as</code>, which makes a sound from a line that says how it goes:</p>
+<pre><code>#include <span class="s">&quot;shared:sfx.as&quot;</span>
+
+<span class="t">Samples</span>@ zap = <span class="t">Sfx</span>::sound(<span class="s">&quot;saw 1400&gt;180 0.22s vol 0.3 soft 0.3&quot;</span>);   <span class="c">// null, and why in the log, if it can&#x27;t be read</span>
+zap.play();
+<span class="t">Sfx</span>::coin().play();                                                   <span class="c">// one of those every game has, made once and kept</span></code></pre>
+<p>A line is words in any order: the wave (<code>square</code>, <code>sine</code>, <code>triangle</code>, <code>saw</code> or <code>noise</code>); a pitch in hertz, <code>440</code>, one sliding to another, <code>260&gt;720</code>, or notes in turn, <code>988,1319</code>, or the same by the notes&#x27; names, <code>A4</code>, <code>C4&gt;C5</code>, <code>G4,E4,C4</code> (C4 is middle C; with <code>#</code> or <code>b</code>, <code>F#3</code>, <code>Bb2</code>); how long, <code>0.18s</code>; <code>vol</code> how loud, <code>grit</code> noise mixed in, <code>soft</code> how dull,</p>
+<p><code>attack</code> seconds to come in, <code>fade</code> how it dies away (0 not at all, 1 evenly, 2 quickly at first), <code>vibrato</code> how much and how</p>
+<p>fast it wobbles, <code>duty</code> a square&#x27;s width, <code>seed</code> other noise. Noise at a pitch changes that often; <code>noise 0</code> is white.</p>
+<p>Much of what the Commodore 64&#x27;s SID chip did is there too: <code>tremolo 0.5 8</code> the loudness wobbling, how much (0 to 1) and how fast; <code>fm 3.5 0.8</code> another wave, at 3.5 times the pitch, shaking this one&#x27;s by 0.8 of a turn, for bells, zaps and electric pianos; <code>pwm 0.3 4</code> a square&#x27;s width swinging 0.3 either way of its duty, 4 times a second, the C64&#x27;s swirling leads; <code>ring 2.5</code> the sound multiplied by a sine at 2.5 times the pitch, for metal and gongs; <code>arp 0,4,7 50</code> a chord in one voice, the note and 4 and 7 semitones above it in turn 50 times a second; and <code>filter low 2000&gt;200 0.7</code>, a resonant filter, <code>low</code>, <code>band</code> or</p>
+<p><code>high</code> pass, its cutoff in hertz sliding from one to the other (or steady, if one), and its resonance, 0 to 1, singing as it</p>
+<p>nears 1: <code>saw C2 0.5s filter low 3000&gt;150 0.85</code> is a SID bass.</p>
+<p><code>cook sound &quot;&lt;line&gt;&quot; out.wav</code> makes the same sound as a WAV, sample for sample; <code>cook sound --list</code> gives the lines of the ones</p>
+<p>every game has (coin, jump, hurt, thud, crunch, step, win, lose, blip, select, open, pop, laser, explosion, powerup, ding, alarm, c64, engine, zap, squelch, chord, gong, wah). Nexgen Cook&#x27;s Sounds window makes them by ear: start from one of those or from chance, move the sliders and hear it as it changes, then copy it as script or save a WAV.</p>
 <p>An <code>AudioStream</code> plays sound as it is written, for a synthesiser, a tracker or an emulator: write as much as there is <code>room</code> for each frame. It holds so many seconds, as made; it is quiet while it has none, and plays out what it has after it is let go.</p>
 <pre><code><span class="t">AudioStream</span>@ <span class="k">out</span> = <span class="t">AudioStream</span>(<span class="n">48000</span>, <span class="n">1</span>, <span class="n">0.1f</span>);
 <span class="k">array</span>&lt;<span class="k">float</span>&gt; chunk;
@@ -726,7 +938,33 @@ film.play();
 <p><code>Input::wantsPointer = true</code>, as the scene editor does while editing. The stick and A then do nothing else, and a mouse</p>
 <p>that moves takes over.</p>
 <p>Pads rumble: <code>Input::rumble(0.6f, 0.2f)</code> shakes every pad for a fifth of a second, and <code>Input::rumbleMotors(heavy, light, seconds, pad)</code> sets the slow, heavy motor and the quick, light one each. It stops when the engine&#x27;s menu opens and when the screen changes, and players can turn it off in Settings (<code>Input::rumbleOn</code>, kept with the other settings).</p>
+<p>Gamepads: XInput&#x27;s on Windows, the kernel&#x27;s gamepads on Linux and Apple&#x27;s on macOS work as they are. Others, as a PlayStation pad on Windows or a joystick on Linux, are read as they are and turned into the engine&#x27;s buttons and sticks by a line of SDL&#x27;s gamecontrollerdb.txt. The engine knows PlayStation 4 and 5 pads itself; a <code>gamecontrollerdb.txt</code> in the game&#x27;s shared folder (the community&#x27;s, or lines of your own) adds the rest as the engine starts, and <code>Input::addPadMapping(line)</code> one at a time. A pad nothing knows is taken as the common layout: buttons 0 to 3 the four on its face, its first axes the sticks.</p>
+<p>A touch screen&#x27;s fingers, on Windows so far: <code>Input::touches</code> is how many are down, <code>Input::touch(i)</code> where each is in design units, in the order they came, <code>Input::touchId(i)</code> a number that stays with a finger while it is down, and</p>
+<p><code>Input::touchStarted(i)</code> whether it has just come down. The first finger is a mouse too, so menus and buttons work by touch.</p>
+<p>Gestures are worked out from the fingers, each for one step, in design units:</p>
+<pre><code><span class="k">if</span> (<span class="t">Input</span>::doubleTapped) zoomTo(<span class="t">Input</span>::tapPlace);
+<span class="k">else</span> <span class="k">if</span> (<span class="t">Input</span>::tapped) select(<span class="t">Input</span>::tapPlace);
+<span class="k">if</span> (<span class="t">Input</span>::longPressed) menuAt(<span class="t">Input</span>::tapPlace);
+<span class="t">Vec2</span> swipe = <span class="t">Input</span>::swiped;              <span class="c">// which way and how far a quick flick went; nothing if none did</span>
+camera.zoom *= <span class="t">Input</span>::pinch;             <span class="c">// two fingers: 1 the same, more apart, less together</span>
+camera.turn += <span class="t">Input</span>::twist;             <span class="c">// degrees they turned round each other</span>
+camera.place -= <span class="t">Input</span>::twoFingerMove;</code></pre>
+<p>Keys and buttons themselves, as they go down and up: <code>Input::keyPressed(&quot;F5&quot;)</code>, <code>keyReleased</code>, <code>mousePressed(b)</code> and</p>
+<p><code>mouseReleased(b)</code>, for the times an action won&#x27;t do, such as a key to take a screenshot. The mouse has five buttons, the</p>
+<p>back and forward ones at its side 3 and 4; <code>Input::wheelAcross</code> is the wheel tilted, or a touchpad swiped, sideways; and</p>
+<p><code>Input::mouse = Vec2(640, 360)</code> puts the pointer somewhere, on Windows, Linux and macOS.</p>
+<p>On the original Xbox, the DVD kit&#x27;s remote works too: its arrows, Select, Back and Menu are the actions, and</p>
+<p><code>Input::remote(&quot;play&quot;)</code> asks for any of its buttons by name.</p>
+<h3 id="recording-and-replaying">Recording and replaying</h3>
+<pre><code><span class="t">Input</span>::record();                          <span class="c">// every device, step by step, from now</span>
+<span class="k">string</span> kept = <span class="t">Input</span>::stopRecording();     <span class="c">// bytes, small: Files::write(&quot;run.rec&quot;, kept), or sent to someone</span>
+<span class="t">Input</span>::replay(<span class="t">Files</span>::read(<span class="s">&quot;run.rec&quot;</span>));    <span class="c">// every device does that again, whatever the player does, until it ends</span></code></pre>
+<p>The engine&#x27;s steps are always the same length, so a game that is begun as it was when it was recorded (the same screen, the same random seed) plays out the same again: a demo that runs itself, a bug to see again, a race against a ghost. Wheel, mouse movement and typing are kept as what happened in each step, so a replay can begin at any time.</p>
 <h2 id="paths-and-noise">Paths and noise</h2>
+<p><code>Rect</code> and the tests beside it say whether things on the plane meet, without colliders: <code>contains</code> for the mouse over a button,</p>
+<p><code>overlaps</code>, <code>intersection</code> and <code>touchesCircle</code>, then <code>circlesTouch</code>, <code>insidePolygon</code>, <code>linesCross</code> and <code>lineHitsCircle</code> with</p>
+<p>where they meet. <code>Vec2</code> and <code>Vec3</code> have <code>lerp</code>, <code>moveTowards</code>, <code>reflect</code>, <code>min</code> and <code>max</code>, and Vec3 <code>distance</code>, <code>angleTo</code> and</p>
+<p><code>rotated</code>; <code>inverseLerp</code>, <code>remap</code>, <code>wrap</code>, <code>moveTowards</code> and <code>deltaAngle</code> work on numbers.</p>
 <p>A <code>Path</code> is a smooth way through points, passing through every one, for things to follow at a steady speed:</p>
 <pre><code><span class="t">Path</span>@ track = <span class="t">Path</span>({ <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">10</span>, <span class="n">0</span>, <span class="n">4</span>), <span class="t">Vec3</span>(<span class="n">20</span>, <span class="n">2</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">10</span>, <span class="n">0</span>, -<span class="n">6</span>) }, <span class="k">true</span>);   <span class="c">// a loop</span>
 <span class="k">float</span> along = <span class="n">0</span>;
@@ -828,8 +1066,10 @@ room.send(m, <span class="k">false</span>);                          <span class
 <p>Players on different networks meet at a <b>meeting place</b>: a machine every one of them can reach, such as a small server somewhere, running the engine with <code>--meeting 27300</code> (no window, nothing else; it says now and then how many rooms and players it has). Give it to a room before hosting, finding or joining:</p>
 <pre><code>room.meet(<span class="s">&quot;games.example.com&quot;</span>);               <span class="c">// or &quot;1.2.3.4:27300&quot;</span>
 room.host(<span class="s">&quot;my game&quot;</span>, <span class="s">&quot;Sam&quot;</span>);                  <span class="c">// listed there, as well as on this network</span></code></pre>
-<p>A room that is hosted is listed there; <code>find</code> asks it as well as the local network, and <code>foundFar(i)</code> says which were found there. Joining one of those, the meeting place introduces the two players, so that each one&#x27;s router lets the other&#x27;s packets in, and they play directly; if a router won&#x27;t have it, the meeting place passes their packets on, between those two only and only so much a second, and <code>relayed(player)</code> says so. The player can choose a meeting place once, in the settings, as</p>
-<p><code>Net::meetingPlace</code>, kept between runs; every room meets there unless it is told otherwise. A room whose host has let its port</p>
+<p><code>Net::meetingPlace</code> sets one for every room made after it. It is the game&#x27;s: the engine doesn&#x27;t keep it between runs, so a</p>
+<p>game that lets the player choose a server saves it with <code>Save::set</code> and sets it again as it starts.</p>
+<p>A room that is hosted is listed there; <code>find</code> asks it as well as the local network, and <code>foundFar(i)</code> says which were found there. Joining one of those, the meeting place introduces the two players, so that each one&#x27;s router lets the other&#x27;s packets in, and they play directly; if a router won&#x27;t have it, the meeting place passes their packets on, between those two only and only so much a second, and <code>relayed(player)</code> says so. A game can let the player choose a meeting place, as</p>
+<p><code>Net::meetingPlace</code>, which it keeps itself; every room meets there unless it is told otherwise. A room whose host has let its port</p>
 <p>(27310) through the router can also be joined by address, as <code>room.join(&quot;my game&quot;, &quot;games.example.com:27310&quot;, &quot;Alex&quot;)</code>, with no meeting place at all.</p>
 <h3 id="the-web">The web</h3>
 <pre><code><span class="t">Request</span>@ request = <span class="t">Net</span>::<span class="k">get</span>(<span class="s">&quot;https://example.com/scores&quot;</span>);
@@ -856,9 +1096,70 @@ room.host(<span class="s">&quot;my game&quot;</span>, <span class="s">&quot;Sam&
 <span class="t">Window</span>::title = <span class="s">&quot;Level 3&quot;</span>;
 <span class="t">Window</span>::resize(<span class="n">1600</span>, <span class="n">900</span>);                 <span class="c">// its inside, in pixels, while it isn&#x27;t full-screen</span>
 <span class="t">Window</span>::vsync = <span class="k">false</span>;                     <span class="c">// as many frames as it can make; consoles always wait for the refresh</span>
+<span class="t">Window</span>::antialias = <span class="t">AntialiasMsaa</span>;         <span class="c">// smooth edges in space: AntialiasFxaa, AntialiasMsaa, or AntialiasOff</span>
 <span class="t">Window</span>::pointer = <span class="t">PointerHand</span>;             <span class="c">// over a button; PointerText over a field, PointerCrosshair to aim</span>
+<span class="t">Window</span>::pointerPicture(<span class="t">Assets</span>::pixels(<span class="s">&quot;asset:sword.png&quot;</span>), <span class="n">2</span>, <span class="n">2</span>);   <span class="c">// a picture as the pointer, pointing from 2, 2</span>
 <span class="k">if</span> (!<span class="t">Window</span>::focused) pause();             <span class="c">// the player is in another window</span>
-<span class="k">if</span> (<span class="t">Window</span>::ask(<span class="s">&quot;Quit&quot;</span>, <span class="s">&quot;Leave without saving?&quot;</span>)) <span class="t">Screens</span>::home();   <span class="c">// the system&#x27;s own box, waited for</span></code></pre>
+<span class="t">Vec2</span> screen = <span class="t">Window</span>::displaySize();       <span class="c">// the display it is on, in pixels; Window::displays says how many</span>
+<span class="k">float</span> sharp = <span class="t">Window</span>::dpiScale;            <span class="c">// 1.5 at 150%, 2 on a Retina display: for text the system&#x27;s own size</span>
+<span class="k">if</span> (<span class="t">Window</span>::ask(<span class="s">&quot;Quit&quot;</span>, <span class="s">&quot;Leave without saving?&quot;</span>)) <span class="t">Screens</span>::home();   <span class="c">// the system&#x27;s own box, waited for</span>
+<span class="t">Window</span>::maximised = <span class="k">true</span>;                  <span class="c">// fills the desktop, its frame still round it</span>
+<span class="t">Window</span>::place = <span class="t">Vec2</span>(<span class="n">100</span>, <span class="n">80</span>);             <span class="c">// its top left on the desktop</span>
+<span class="t">Window</span>::smallest(<span class="n">800</span>, <span class="n">450</span>);                <span class="c">// the player can&#x27;t make its inside smaller</span>
+<span class="t">Window</span>::icon(<span class="t">Assets</span>::pixels(<span class="s">&quot;asset:icon.png&quot;</span>));   <span class="c">// on its title and in the task bar; the Dock on macOS</span>
+<span class="k">float</span> hz = <span class="t">Window</span>::refreshRate;            <span class="c">// how often the display it is on refreshes: 60, 144; 0 where it can&#x27;t be said</span></code></pre>
+<p><code>Window::antialias</code> smooths the edges of things in space, for every view; a game that lets the player choose keeps the choice itself, with <code>Save::set</code>: <code>AntialiasFxaa</code> by a</p>
+<p>pass over each view once it is drawn, cheap and on every GPU with effects; <code>AntialiasMsaa</code> with four samples to a pixel on Windows, Linux and macOS, the cleanest. A view whose look reads its depth (occlusion, reflections, focus, exposure) is smoothed as by FXAA instead, and so is every view where the GPU can&#x27;t. Text and the interface stay sharp either way.</p>
+<p>The engine remembers the window as the player left it, as any program does: its size and place, whether it was maximised or full-screen, and vsync. It opens so next time; a game that sets them as it starts sets them over that. Runs that are to be repeated (<code>--frames</code>, <code>--demo</code>, <code>--tour</code>, <code>--hidden</code>, <code>--size</code>) open as they always do, and change nothing kept.</p>
+<p>Which GPU draws is picked before the window opens, so before any script runs: the best this build has that starts, or the one chosen last time, or <code>--gpu NAME</code> on the command line. A script lists them and chooses for the next start:</p>
+<pre><code><span class="k">array</span>&lt;<span class="k">string</span>&gt;@ all = <span class="t">App</span>::gpus;      <span class="c">// the best first: &quot;d3d11&quot;, &quot;d3d12&quot;, &quot;vulkan&quot; on Windows; &quot;vulkan&quot;, &quot;opengl&quot; on Linux; &quot;metal&quot;, &quot;opengl&quot; on macOS</span>
+<span class="k">string</span> now = <span class="t">App</span>::gpu;               <span class="c">// what is drawing</span>
+<span class="t">App</span>::gpu = <span class="s">&quot;vulkan&quot;</span>;                 <span class="c">// from the next start, kept with the engine&#x27;s settings; &quot;&quot; for the best again</span></code></pre>
+<p>Any that won&#x27;t start is passed over for the next. If a choice goes wrong, <code>nexgen --reset</code> puts the engine&#x27;s settings back to how they start (the GPU, the window, volume, bindings, rumble and the stick pointer) and leaves the game&#x27;s own alone.</p>
+<p>Vulkan, on Windows and on Linux (X11), draws all that Direct3D 11 does, the same to a few pixels: 2D, space and its shadows, pictures drawn into, effects, blur, bloom, grading, <code>Space::hdr</code>, a view&#x27;s look, many samples to a pixel and particles on the GPU. It needs a GPU with Vulkan 1.3. Where the only Vulkan draws on the CPU (Mesa&#x27;s lavapipe), it is used only when asked for by name, so that OpenGL on the real GPU comes first. <code>NX_VULKAN_CHECK=1</code> in the environment turns on Khronos&#x27; validation, where it is installed, and logs what it finds.</p>
+<p>Metal, on macOS, draws the same as OpenGL there, from the same GLSL: glslang makes it SPIR-V, as for Vulkan, and SPIRV-Cross makes that Metal&#x27;s own shading language as the engine starts, compiled by the Mac itself (no Xcode needed). It is the first choice on a Mac, with OpenGL after it, which Apple no longer improves. It traces rays as Vulkan does, where the GPU can and macOS is 13 or later.</p>
+<p>Direct3D 12, on Windows and in the UWP build (and so on the Xbox in Developer Mode), draws the same as Direct3D 11 from the same shaders. <code>NX_D3D12_CHECK=1</code> turns on its debug layer, where the Graphics Tools are installed, and logs what it finds.</p>
+<h3 id="the-engine-s-settings">The engine&#x27;s settings</h3>
+<p>What the engine keeps is in the game&#x27;s save file, beside the game&#x27;s own: <code>&lt;game&gt;.sav</code>, named for the game&#x27;s folder (<code>showcase.sav</code>), as text in JSON, each value a string. From the first run it has every one of the engine&#x27;s settings, each as it starts if it wasn&#x27;t there, so that a player (or a tester, or a UWP app, which takes no command line) can change them by hand while the game isn&#x27;t running. Runs to repeat (<code>--frames</code>, <code>--tour</code>, <code>--demo</code>, <code>--docs</code>) read it and write nothing.</p>
+<div class="scroll"><table><tr><th>Where</th><th>The file</th></tr>
+<tr><td>Windows</td><td><code>%LOCALAPPDATA%\Nexgen\&lt;game&gt;.sav</code></td></tr>
+<tr><td>UWP, on Windows and the Xbox</td><td>the app&#x27;s <code>LocalState</code> folder, beside <code>nexgen.log</code></td></tr>
+<tr><td>Linux</td><td><code>$XDG_DATA_HOME/nexgen/&lt;game&gt;.sav</code>, or <code>~/.local/share/nexgen/&lt;game&gt;.sav</code></td></tr>
+<tr><td>macOS</td><td><code>~/Library/Application Support/Nexgen/&lt;game&gt;.sav</code></td></tr>
+<tr><td>Xbox 360</td><td><code>game:\saves\&lt;game&gt;.sav</code></td></tr>
+<tr><td>Original Xbox</td><td>the title&#x27;s own place on the hard disk (<code>T:</code>)</td></tr>
+</table></div>
+<div class="scroll"><table><tr><th>Setting</th><th>As it starts</th><th>What it is</th></tr>
+<tr><td><code>gpu</code></td><td><code>&quot;&quot;</code></td><td>The GPU to draw with, by name (<code>d3d11</code>, <code>d3d12</code>, <code>vulkan</code>, <code>metal</code>, <code>opengl</code>); <code>&quot;&quot;</code> for the best this build has. Read before the window opens.</td></tr>
+<tr><td><code>volume</code></td><td><code>&quot;1.00&quot;</code></td><td>All sound, 0 to 1.</td></tr>
+<tr><td><code>volume0</code>, <code>volume1</code>, <code>volume2</code></td><td><code>&quot;1.00&quot;</code></td><td>Sound effects, music, the interface&#x27;s sounds, 0 to 1.</td></tr>
+<tr><td><code>bindings</code></td><td>the game&#x27;s</td><td>Each action&#x27;s keys and buttons: <code>action=key,key,button,button;</code>, <code>None</code> where there is none.</td></tr>
+<tr><td><code>stickPointer</code></td><td><code>&quot;0&quot;</code></td><td><code>&quot;1&quot;</code>: a stick moves a pointer.</td></tr>
+<tr><td><code>rumble</code></td><td><code>&quot;1&quot;</code></td><td><code>&quot;0&quot;</code>: no rumble.</td></tr>
+<tr><td><code>window.size</code></td><td>as it opens</td><td>Its inside in pixels, <code>&quot;width height&quot;</code>, while neither maximised nor full-screen. On a computer.</td></tr>
+<tr><td><code>window.place</code></td><td>as it opens</td><td>Its top left, <code>&quot;x y&quot;</code>; not used where no display is any more. On a computer.</td></tr>
+<tr><td><code>window.maximised</code></td><td><code>&quot;0&quot;</code></td><td><code>&quot;1&quot;</code>: maximised. On a computer.</td></tr>
+<tr><td><code>window.fullscreen</code></td><td><code>&quot;0&quot;</code></td><td><code>&quot;1&quot;</code>: full-screen. On a computer.</td></tr>
+<tr><td><code>window.vsync</code></td><td><code>&quot;1&quot;</code></td><td><code>&quot;0&quot;</code>: drawn as soon as it can be, not waiting for the display. On a computer.</td></tr>
+</table></div>
+<p>Anything the engine can&#x27;t read is left as it starts. <code>nexgen --reset</code> takes them all out of the file, and they are written again as they start on the next run.</p>
+<p>Who keeps what the player chooses: the engine keeps the GPU, the volumes, key and button bindings, rumble, the stick pointer and the window. The game keeps everything else it lets the player choose, with <code>Save::set</code>, and sets it again as it starts: the audio output and microphone, antialias, <code>Space::hdr</code> and <code>Space::exposure</code>, and the meeting place.</p>
+<p>A picture as the pointer is the system&#x27;s own on Windows and macOS; elsewhere the engine hides the system&#x27;s and draws the picture where it is, and on a console it is drawn instead of the arrow. Up to 256 pixels a side; null, or choosing a pointer, goes back to the shapes.</p>
+<p>On a computer, the system&#x27;s own does more for a game:</p>
+<pre><code><span class="k">string</span> name = <span class="t">System</span>::chooseFile(<span class="s">&quot;Open a level&quot;</span>, <span class="s">&quot;json&quot;</span>);   <span class="c">// its own dialog: the file is brought in as &quot;own:level.json&quot;</span>
+<span class="k">string</span> text = <span class="t">Assets</span>::read(name);                   <span class="c">// read as any of the player&#x27;s own files are</span>
+<span class="k">array</span>&lt;<span class="k">string</span>&gt;@ pack = <span class="t">System</span>::chooseFolder(<span class="s">&quot;Open a level pack&quot;</span>);   <span class="c">// each file in a folder, brought in as &quot;own:...&quot;</span>
+<span class="k">if</span> (<span class="t">System</span>::chooseFile(<span class="s">&quot;Save the level&quot;</span>, <span class="s">&quot;json&quot;</span>, <span class="k">true</span>, <span class="s">&quot;level.json&quot;</span>) != <span class="s">&quot;&quot;</span>)
+    <span class="t">System</span>::writeChosen(text);                      <span class="c">// written there, where the player chose, and nowhere else</span>
+<span class="t">System</span>::notify(<span class="s">&quot;Built&quot;</span>, <span class="s">&quot;The level is ready&quot;</span>);      <span class="c">// a notice outside the window</span>
+<span class="t">System</span>::keepAwake = <span class="k">true</span>;                           <span class="c">// the screen stays on, for a film or a long wait</span>
+<span class="t">System</span>::say(<span class="s">&quot;Level three&quot;</span>);                         <span class="c">// the system&#x27;s own voice; stopSaying() stops it</span>
+<span class="k">array</span>&lt;<span class="k">string</span>&gt;@ given = <span class="t">System</span>::arguments;           <span class="c">// what followed -- on the command line: nexgen -- level3</span>
+<span class="k">int</span> battery = <span class="t">Input</span>::padBattery(<span class="n">0</span>);                 <span class="c">// 0 to 100, or -1 for one on a cable</span>
+<span class="t">Input</span>::rumbleTriggers(<span class="n">0.6f</span>, <span class="n">0</span>, <span class="n">0.15f</span>);              <span class="c">// a kick in the left trigger, as an Xbox One pad has them</span></code></pre>
+<pre><code><span class="k">void</span> onSleep() { <span class="t">Save</span>::<span class="k">set</span>(<span class="s">&quot;level&quot;</span>, <span class="s">&quot;&quot;</span> + level); }  <span class="c">// the system is putting the game to sleep: keep what matters now</span>
+<span class="k">void</span> onWake() { paused = <span class="k">true</span>; }                     <span class="c">// and has woken it again, some time later</span></code></pre>
+<p>Dialogs are waited for, as the system&#x27;s always are. On Windows they are its common dialogs, the notice a balloon from an icon beside the clock, and the voice SAPI&#x27;s; on macOS its panels, notices and voice; on Linux, zenity or kdialog, notify-send, and spd-say or espeak-ng, if they are there. On UWP and the Xbox One they are its pickers, its toasts and its voice. Pad batteries are told for Xbox pads on Windows and on UWP, and the triggers&#x27; motors turn there only. UWP puts a game to sleep when it is left, and onSleep is the last chance to write: the engine writes its settings and saves straight after it. While something is typed into there without a pad, the system&#x27;s own keyboard is shown. The <b>Desktop</b> showcase tries each, as its cards are pressed.</p>
 <p><code>System</code> is the same on every machine:</p>
 <pre><code><span class="t">System</span>::clipboard = code;                  <span class="c">// copied, to paste elsewhere; a console keeps one of the game&#x27;s own</span>
 <span class="k">string</span> words = <span class="t">System</span>::language;           <span class="c">// &quot;en&quot;, &quot;ja&quot;: which words to show; System::locale is &quot;en-GB&quot;</span>
@@ -887,14 +1188,100 @@ room.host(<span class="s">&quot;my game&quot;</span>, <span class="s">&quot;Sam&
     <span class="k">array</span>&lt;<span class="k">string</span>&gt;@ games = <span class="t">Xbox</span>::folders(<span class="s">&quot;E:\\Games&quot;</span>);
     <span class="t">Xbox</span>::launch(<span class="s">&quot;E:\\Games\\Thing\\default.xbe&quot;</span>);   <span class="c">// or toDashboard(), toFirmware(), restart(), powerOff()</span>
 }</code></pre>
-<p><code>Xbox::busRead</code> and <code>busWrite</code> reach anything on the SMBus but the console&#x27;s settings, where a mistake can&#x27;t be undone. Elsewhere</p>
-<p>readings are -1 or empty and the rest do nothing.</p>
+<p><code>Xbox::busRead</code> and <code>busWrite</code> reach anything on the SMBus, at any address, and check nothing: a wrong write to the console&#x27;s</p>
+<p>settings at 0xA8 can stop it starting. Elsewhere readings are -1 or empty and the rest do nothing.</p>
 <p>Files can go to and from the console over the network. Nothing listens until it is asked to, and nothing can be changed unless that is asked for too:</p>
 <pre><code><span class="t">Xbox</span>::startFtp(<span class="s">&quot;xbox&quot;</span>, password, <span class="k">false</span>);             <span class="c">// drives E, F and G; true lets it write</span></code></pre>
 <p>Only machines on the same network are answered. FTP hides nothing from them, so start it when it is wanted and then <code>Xbox::stopFtp()</code>.</p>
+<h3 id="files-drives-and-disks-on-the-original-xbox">Files, drives and disks on the original Xbox</h3>
+<p>Any drive&#x27;s files, by the system&#x27;s own handles:</p>
+<pre><code><span class="t">XboxFile</span>@ f = <span class="t">Xbox</span>::open(<span class="s">&quot;E:\\UDATA\\notes.txt&quot;</span>, <span class="k">true</span>);   <span class="c">// to write: made if it isn&#x27;t there</span>
+f.seek(f.size);
+f.write(<span class="s">&quot;another line\n&quot;</span>);
+f.close();
+<span class="k">string</span> all = <span class="t">Xbox</span>::open(<span class="s">&quot;E:\\UDATA\\notes.txt&quot;</span>).read(<span class="n">65536</span>);
+<span class="t">Xbox</span>::makeFolder(<span class="s">&quot;E:\\Backups&quot;</span>);  <span class="t">Xbox</span>::rename(from, to);  <span class="t">Xbox</span>::remove(path);  <span class="t">Xbox</span>::removeFolder(path);
+<span class="k">bool</span> there = <span class="t">Xbox</span>::exists(path);  uint64 bytes = <span class="t">Xbox</span>::fileSize(path);</code></pre>
+<p>More drives: <code>Xbox::mount(&quot;H&quot;, &quot;\\Device\\Harddisk0\\Partition8&quot;)</code> gives a partition, or a second disk, a letter, and it is then a drive like any other; <code>unmount</code> takes it away. Memory units are mounted by the system: <code>Xbox::memoryUnits</code> has a bit for each that is in (port * 2 + slot), <code>mountMemoryUnit(port, slot)</code> gives one a letter and says which, and <code>unmountMemoryUnit</code> lets it go before it is taken out.</p>
+<p>A whole disk as sectors, through the system&#x27;s disk driver, and what is on it, in script: <code>#include &quot;engine:disk.as&quot;</code>.</p>
+<pre><code><span class="t">XboxDisk</span>@ disk = <span class="t">Xbox</span>::disk(<span class="n">0</span>);                     <span class="c">// sectors of the size the disk says: 512 for a hard disk</span>
+<span class="k">string</span> first = disk.read(<span class="n">0</span>);
+<span class="k">array</span>&lt;<span class="t">XboxPartition</span>@&gt;@ parts = xboxPartitions(disk);   <span class="c">// as the system has them</span>
+<span class="t">FatxInfo</span>@ fatx = fatxInfo(disk, parts[<span class="n">0</span>]);          <span class="c">// null if it isn&#x27;t FATX</span>
+<span class="k">string</span> model = <span class="t">Xbox</span>::text(<span class="t">XboxDiskModel</span>);           <span class="c">// and XboxDiskSerial, as the system read them</span></code></pre>
+<p>On the console&#x27;s own disk, <code>xboxPartitions</code> asks the system where each partition is (<code>Xbox::partition</code>), as its firmware set them up: some firmware keeps a table at the start of the disk, and some, as Cerbios does, decides by its own settings, leaving none there. <code>xboxPartitionsOnDisk</code> reads only what the disk says: its table, or the usual seven.</p>
+<p><code>XboxDisk(bytes, sectorSize)</code> is a picture of a disk in memory, on any machine: what the library reads on the console it reads</p>
+<p>there too, for tools and for tests. <code>engine:ata.as</code> asks a drive itself, by its registers over the ports: <code>ataIdentify()</code> its model, size and whether it is locked, <code>ataHealth()</code> and <code>ataTemperature()</code> its SMART, <code>ataStandby()</code> and <code>ataPowerMode()</code>.</p>
+<p>Ports and memory, as the console maps them:</p>
+<pre><code><span class="k">uint</span> id = <span class="t">Xbox</span>::portIn(0xEE);                       <span class="c">// ports of 1, 2 or 4 bytes; portOut to write</span>
+<span class="k">uint</span> word = <span class="t">Xbox</span>::peek(0xFF000000);                 <span class="c">// memory: the flash from 0xFF000000; poke to write</span>
+<span class="k">string</span> flash = <span class="t">Xbox</span>::peekBytes(0xFF000000, <span class="n">1048576</span>);</code></pre>
+<p>None of these check anything: they do what they are asked, on drive C, the disk&#x27;s first sectors, the flash, the settings and the SMBus alike. What could stop a console starting is the game&#x27;s or tool&#x27;s to ask about first, in its own words.</p>
+<h3 id="the-original-xbox-s-settings-and-what-it-is">The original Xbox&#x27;s settings, and what it is</h3>
+<p>The dashboard&#x27;s settings are raw by the system&#x27;s index (<code>Xbox::setting(7)</code> the language, <code>0xFFFF</code> all 256 bytes of the EEPROM) and saved with <code>Xbox::setSetting</code>. <code>#include &quot;engine:settings.as&quot;</code> reads and writes them by name:</p>
+<pre><code><span class="t">XboxSettings</span>@ s = xboxSettings();                   <span class="c">// language, video, audio, time zone, parental control, DVD region</span>
+s.hd720p = <span class="k">true</span>;
+saveXboxSettings(s);                                <span class="c">// only what changed is written</span>
+<span class="t">XboxNetwork</span>@ net = xboxNetwork();                   <span class="c">// as saved: DHCP or fixed, the addresses; saveXboxNetwork, then</span>
+<span class="t">Xbox</span>::restartNetwork();                             <span class="c">// ...the network starts again with them</span>
+<span class="k">string</span> what = xboxRevision() + <span class="s">&quot;, &quot;</span> + xboxEncoder();   <span class="c">// &quot;1.4 or 1.5, Focus&quot;</span>
+<span class="t">XboxClocks</span>@ clocks = xboxClocks();                  <span class="c">// the processor, its bus, memory and graphics, in MHz</span>
+<span class="t">XboxRefurb</span>@ r = xboxRefurb();                       <span class="c">// how many times it has been turned on, and since when</span></code></pre>
+<p>More of the console:</p>
+<pre><code><span class="t">Xbox</span>::formatMemoryUnit(<span class="n">0</span>, <span class="n">0</span>);                       <span class="c">// as the dashboard does: one that won&#x27;t mount too</span>
+<span class="k">array</span>&lt;<span class="k">int</span>&gt;@ now = <span class="t">Xbox</span>::universalTime();            <span class="c">// and Xbox::setClock(2026, 11, 30, 21, 0, 0)</span>
+<span class="t">Xbox</span>::launch(<span class="s">&quot;E:\\Games\\Other\\default.xbe&quot;</span>, data); <span class="c">// up to 3072 bytes, which it finds in Xbox::launchData</span>
+<span class="t">Xbox</span>::toDashboard(<span class="n">3</span>, <span class="n">8</span>);                            <span class="c">// at a page: the settings, at video</span>
+<span class="k">if</span> (<span class="t">Xbox</span>::shuttingDown) save();                     <span class="c">// the power button was pressed</span>
+<span class="k">int</span> kind = <span class="t">Xbox</span>::padKind(<span class="n">0</span>);                        <span class="c">// 1 a controller, 0x10 a wheel, 0x50 a light gun, 0x80 a dance pad</span>
+setXboxPicture(<span class="n">1.1f</span>, <span class="n">1.0f</span>, <span class="n">1.0f</span>);                   <span class="c">// brightness, contrast, gamma, through Xbox::setGamma</span>
+<span class="t">Xbox</span>::setTelevisionFilters(<span class="n">2</span>, <span class="k">true</span>);                <span class="c">// less flicker, softer</span>
+setXboxVideoMode(xboxVideoModes()[<span class="n">1</span>]);              <span class="c">// those the dashboard allows on the cable that is in: 720p, say</span></code></pre>
+<p><code>Xbox::memoryMegabytes</code>, <code>link</code> (the cable and its speed), <code>powerDownIn</code>, <code>pciRead</code>, <code>msr</code> and <code>refurb</code> are there for what</p>
+<p>these are made of. Sound follows the dashboard&#x27;s own speaker setting, as DirectSound does by itself. The <b>Console</b> showcase reads all of this and changes nothing.</p>
+<p><code>Xbox::portSteps</code> runs a list of port reads, writes and waits as one, with the disk&#x27;s interrupt held off, so that the system&#x27;s</p>
+<p>own driver doesn&#x27;t come between them: <code>engine:ata.as</code> is made of them. Talking to a drive this way goes round the driver all the same, so a command can arrive while the driver has one under way, which it then has to give up and try again: the <b>Disks</b> showcase reads only through the driver. Writing, formatting and raw commands have been tried on pictures of disks, not yet on a console.</p>
+<h3 id="the-xbox-360">The Xbox 360</h3>
+<p><code>Xbox360</code> has the 360&#x27;s own: its temperatures, tray and ring of light, as before, and now its drives, players, pads and</p>
+<p>the system&#x27;s boxes. Drives are mounted by name, and then their files are those of <code>XboxFile</code>, as on the original:</p>
+<pre><code><span class="t">Xbox360</span>::mount(<span class="s">&quot;hdd&quot;</span>, <span class="s">&quot;\\Device\\Harddisk0\\Partition1&quot;</span>);     <span class="c">// &quot;usb0&quot; for &quot;\\Device\\Mass0&quot;</span>
+<span class="k">uint</span> free = <span class="t">Xbox360</span>::driveFree(<span class="s">&quot;hdd&quot;</span>);
+<span class="k">array</span>&lt;<span class="k">string</span>&gt;@ folders = <span class="t">Xbox360</span>::folders(<span class="s">&quot;hdd:\\&quot;</span>);
+<span class="t">XboxFile</span>@ f = <span class="t">Xbox360</span>::open(<span class="s">&quot;hdd:\\Notes\\a.txt&quot;</span>, <span class="k">true</span>);
+<span class="k">if</span> (<span class="t">Xbox360</span>::guideOpen) pause();                    <span class="c">// the system&#x27;s guide is over the game</span>
+<span class="k">if</span> (<span class="t">Xbox360</span>::playerMusic) music.volume = <span class="n">0</span>;         <span class="c">// the player&#x27;s own music, from the guide</span>
+<span class="k">string</span> name = <span class="t">Xbox360</span>::playerName(<span class="n">1</span>);               <span class="c">// and signedIn, playerId, playerPicture: players 0 to 3</span>
+<span class="k">int</span> kind = <span class="t">Xbox360</span>::padKind(<span class="n">0</span>);                     <span class="c">// 1 a controller, 2 a wheel, 6 a guitar, 8 drums</span></code></pre>
+<p>The system&#x27;s own boxes go on while the game does: one is started, and then <code>asked</code> says when it is done.</p>
+<pre><code><span class="t">Xbox360</span>::askText(<span class="s">&quot;Your name&quot;</span>, <span class="s">&quot;As it will be shown&quot;</span>, <span class="s">&quot;Player&quot;</span>, <span class="n">24</span>);   <span class="c">// its keyboard</span>
+<span class="t">Xbox360</span>::askChoice(<span class="s">&quot;Save?&quot;</span>, <span class="s">&quot;Keep what you have?&quot;</span>, buttons);          <span class="c">// its message, up to three buttons</span>
+<span class="t">Xbox360</span>::askStorage(<span class="n">4</span>);                             <span class="c">// where to keep saves, with 4 MB free...</span>
+...
+<span class="k">if</span> (<span class="t">Xbox360</span>::asked == <span class="n">1</span>) name = <span class="t">Xbox360</span>::answer;    <span class="c">// ...or Xbox360::choice, Xbox360::storage</span>
+<span class="t">Xbox360</span>::useStorage(<span class="t">Xbox360</span>::storage);              <span class="c">// saves go there from now on</span></code></pre>
+<p>More of the 360&#x27;s own, raw:</p>
+<pre><code><span class="k">uint</span> kind;
+<span class="k">string</span> invert = <span class="t">Xbox360</span>::profileSetting(<span class="n">0</span>, id, kind);  <span class="c">// by the SDK&#x27;s own id (XPROFILE_...): bytes, and their kind</span>
+<span class="t">Xbox360</span>::setProfileSetting(<span class="n">0</span>, titleSpecific1, bytes);  <span class="c">// the title&#x27;s own, about 1 KB, which go with the profile</span>
+<span class="k">string</span> packed = <span class="t">Xbox360</span>::compress(bytes);           <span class="c">// LZX; decompress(packed, size) back</span>
+<span class="k">if</span> (<span class="t">Xbox360</span>::startKinect() &amp;&amp; <span class="t">Xbox360</span>::readKinect() != <span class="n">0</span>)
+    <span class="k">array</span>&lt;<span class="t">Vec3</span>&gt;@ body = <span class="t">Xbox360</span>::joints(<span class="n">0</span>);         <span class="c">// twenty joints, in metres from the sensor; jointsSure how sure</span>
+<span class="t">Xbox360</span>::showAvatar(<span class="n">0</span>, <span class="n">40</span>, <span class="n">40</span>, <span class="n">200</span>, <span class="n">400</span>);           <span class="c">// player 1&#x27;s avatar, by the system&#x27;s renderer, over this frame</span>
+<span class="t">Xbox360</span>::animateAvatar(<span class="n">0</span>, <span class="n">8</span>);                       <span class="c">// waving, one of the system&#x27;s own</span>
+<span class="k">if</span> (<span class="t">Xbox360</span>::startVoice())                          <span class="c">// chat voice through headsets</span>
+    send(<span class="t">Xbox360</span>::xuid(<span class="n">0</span>), <span class="t">Xbox360</span>::voiceData(<span class="n">0</span>));  <span class="c">// what was said, to send; the other console calls hearVoice(xuid, data)</span></code></pre>
+<p>An XMV or WMV film is opened as any other, with <code>Assets::video</code>, and its own player draws each frame into the picture; its sound goes out by itself. Avatars, chat voice and those films are written to the SDK and its samples but haven&#x27;t been seen working on a console: in Xenia, avatars and voice are left out, and a film stops after its first frames.</p>
+<p><code>Xbox360::smc(request)</code> sends sixteen bytes to the system controller and gives back its sixteen, checking nothing. The</p>
+<p>network is the same as everywhere else&#x27;s on the 360 too. The <b>Xbox 360</b> showcase reads all of this, and shows the keyboard and message box.</p>
 <h2 id="saving">Saving</h2>
 <pre><code><span class="t">Save</span>::<span class="k">set</span>(<span class="s">&quot;best&quot;</span>, formatInt(score));
 <span class="k">int</span> best = <span class="k">int</span>(parseInt(<span class="t">Save</span>::<span class="k">get</span>(<span class="s">&quot;best&quot;</span>, <span class="s">&quot;0&quot;</span>)));</code></pre>
+<p><code>Save</code> keeps short settings and scores. Longer text a game makes goes in <code>Files</code>, kept with the saves for all its screens, on</p>
+<p>consoles too: a log, a replay, a level the player made. Names are short and plain, as <code>log.txt</code>, and each holds up to a megabyte.</p>
+<pre><code><span class="t">Files</span>::append(<span class="s">&quot;log.txt&quot;</span>, <span class="s">&quot;reached level &quot;</span> + level + <span class="s">&quot;\n&quot;</span>);
+<span class="k">array</span>&lt;<span class="k">string</span>&gt;@ lines = <span class="t">Files</span>::lines(<span class="s">&quot;log.txt&quot;</span>);
+<span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; <span class="t">Files</span>::list().length(); i++) { <span class="c">/* every file the game has */</span> }
+double when = <span class="t">Files</span>::modified(<span class="s">&quot;log.txt&quot;</span>);           <span class="c">// seconds since 1970</span></code></pre>
 <h2 id="files-and-json">Files and JSON</h2>
 <p><code>Json</code> reads and makes JSON. What isn&#x27;t there is null, and can be asked things all the same:</p>
 <pre><code><span class="t">Json</span> j;
