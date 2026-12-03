@@ -54,7 +54,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </style>
 </head>
 <body>
-<header><a class="name" href="index.html">Nexgen Redux</a> <span class="version">1.0.3</span> <a href="index.html">Home</a> <a class="here" href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> </header>
+<header><a class="name" href="index.html">Nexgen Redux</a> <span class="version">1.0.4</span> <a href="index.html">Home</a> <a class="here" href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> </header>
 <div class="page"><nav><a href="#your-first-screen">Your first screen</a><a href="#screens">Screens</a><a href="#drawing">Drawing</a><a href="#scenes">Scenes</a><a href="#three-dimensions">Three dimensions</a><a href="#interfaces">Interfaces</a><a href="#shaders-bloom-and-grading">Shaders, bloom and grading</a><a href="#assets">Assets</a><a href="#sound">Sound</a><a href="#input">Input</a><a href="#paths-and-noise">Paths and noise</a><a href="#coroutines-and-tweens">Coroutines and tweens</a><a href="#threads">Threads</a><a href="#networking">Networking</a><a href="#the-window-and-the-system">The window and the system</a><a href="#what-only-an-xbox-can-do">What only an Xbox can do</a><a href="#saving">Saving</a><a href="#files-and-json">Files and JSON</a><a href="#on-the-original-xbox">On the original Xbox</a></nav><main><h1 id="guide">Guide</h1>
 <h2 id="your-first-screen">Your first screen</h2>
 <p>Download the showcase for your machine, or build it, and look in its <code>media/showcase</code> folder. Each folder there is a screen. Make a new one called <code>hello</code> with two files.</p>
@@ -1195,28 +1195,40 @@ room.host(<span class="s">&quot;my game&quot;</span>, <span class="s">&quot;Sam&
 <p>Only machines on the same network are answered. FTP hides nothing from them, so start it when it is wanted and then <code>Xbox::stopFtp()</code>.</p>
 <h3 id="files-drives-and-disks-on-the-original-xbox">Files, drives and disks on the original Xbox</h3>
 <p>Any drive&#x27;s files, by the system&#x27;s own handles:</p>
-<pre><code><span class="t">XboxFile</span>@ f = <span class="t">Xbox</span>::open(<span class="s">&quot;E:\\UDATA\\notes.txt&quot;</span>, <span class="k">true</span>);   <span class="c">// to write: made if it isn&#x27;t there</span>
+<pre><code><span class="t">Xbox</span>::<span class="t">File</span>@ f = <span class="t">Xbox</span>::open(<span class="s">&quot;E:\\UDATA\\notes.txt&quot;</span>, <span class="k">true</span>);   <span class="c">// to write: made if it isn&#x27;t there</span>
 f.seek(f.size);
 f.write(<span class="s">&quot;another line\n&quot;</span>);
 f.close();
 <span class="k">string</span> all = <span class="t">Xbox</span>::open(<span class="s">&quot;E:\\UDATA\\notes.txt&quot;</span>).read(<span class="n">65536</span>);
 <span class="t">Xbox</span>::makeFolder(<span class="s">&quot;E:\\Backups&quot;</span>);  <span class="t">Xbox</span>::rename(from, to);  <span class="t">Xbox</span>::remove(path);  <span class="t">Xbox</span>::removeFolder(path);
-<span class="k">bool</span> there = <span class="t">Xbox</span>::exists(path);  uint64 bytes = <span class="t">Xbox</span>::fileSize(path);</code></pre>
+<span class="k">bool</span> there = <span class="t">Xbox</span>::exists(path);  uint64 bytes = <span class="t">Xbox</span>::fileSize(path);
+f.flush();                                           <span class="c">// what was written goes to the disk now: before a save is &quot;done&quot;</span>
+<span class="k">array</span>&lt;<span class="k">int</span>&gt;@ when = <span class="t">Xbox</span>::fileTime(path);             <span class="c">// last written, universal time; 0 made, 2 last read</span>
+<span class="t">Xbox</span>::setFileTime(path, <span class="n">1</span>, <span class="n">2026</span>, <span class="n">12</span>, <span class="n">2</span>, <span class="n">21</span>, <span class="n">0</span>, <span class="n">0</span>);
+<span class="k">uint</span> attributes = <span class="t">Xbox</span>::attributes(path);            <span class="c">// 1 read-only, 2 hidden, 4 system, 16 a folder, 32 archive</span>
+<span class="t">Xbox</span>::setAttributes(path, attributes | <span class="n">1</span>);</code></pre>
+<p>FATX keeps times from 2000 on, to two seconds; an earlier one isn&#x27;t set.</p>
 <p>More drives: <code>Xbox::mount(&quot;H&quot;, &quot;\\Device\\Harddisk0\\Partition8&quot;)</code> gives a partition, or a second disk, a letter, and it is then a drive like any other; <code>unmount</code> takes it away. Memory units are mounted by the system: <code>Xbox::memoryUnits</code> has a bit for each that is in (port * 2 + slot), <code>mountMemoryUnit(port, slot)</code> gives one a letter and says which, and <code>unmountMemoryUnit</code> lets it go before it is taken out.</p>
 <p>A whole disk as sectors, through the system&#x27;s disk driver, and what is on it, in script: <code>#include &quot;engine:disk.as&quot;</code>.</p>
-<pre><code><span class="t">XboxDisk</span>@ disk = <span class="t">Xbox</span>::disk(<span class="n">0</span>);                     <span class="c">// sectors of the size the disk says: 512 for a hard disk</span>
+<pre><code><span class="t">Xbox</span>::<span class="t">Disk</span>@ disk = <span class="t">Xbox</span>::disk(<span class="n">0</span>);                     <span class="c">// sectors of the size the disk says: 512 for a hard disk</span>
 <span class="k">string</span> first = disk.read(<span class="n">0</span>);
 <span class="k">array</span>&lt;<span class="t">XboxPartition</span>@&gt;@ parts = xboxPartitions(disk);   <span class="c">// as the system has them</span>
 <span class="t">FatxInfo</span>@ fatx = fatxInfo(disk, parts[<span class="n">0</span>]);          <span class="c">// null if it isn&#x27;t FATX</span>
-<span class="k">string</span> model = <span class="t">Xbox</span>::text(<span class="t">XboxDiskModel</span>);           <span class="c">// and XboxDiskSerial, as the system read them</span></code></pre>
+<span class="k">string</span> model = <span class="t">Xbox</span>::text(<span class="t">Xbox</span>::<span class="t">Text</span>::<span class="t">DiskModel</span>);   <span class="c">// and DiskSerial, as the system read them</span></code></pre>
 <p>On the console&#x27;s own disk, <code>xboxPartitions</code> asks the system where each partition is (<code>Xbox::partition</code>), as its firmware set them up: some firmware keeps a table at the start of the disk, and some, as Cerbios does, decides by its own settings, leaving none there. <code>xboxPartitionsOnDisk</code> reads only what the disk says: its table, or the usual seven.</p>
-<p><code>XboxDisk(bytes, sectorSize)</code> is a picture of a disk in memory, on any machine: what the library reads on the console it reads</p>
+<p><code>Xbox::Disk(bytes, sectorSize)</code> is a picture of a disk in memory, on any machine: what the library reads on the console it reads</p>
 <p>there too, for tools and for tests. <code>engine:ata.as</code> asks a drive itself, by its registers over the ports: <code>ataIdentify()</code> its model, size and whether it is locked, <code>ataHealth()</code> and <code>ataTemperature()</code> its SMART, <code>ataStandby()</code> and <code>ataPowerMode()</code>.</p>
 <p>Ports and memory, as the console maps them:</p>
 <pre><code><span class="k">uint</span> id = <span class="t">Xbox</span>::portIn(0xEE);                       <span class="c">// ports of 1, 2 or 4 bytes; portOut to write</span>
 <span class="k">uint</span> word = <span class="t">Xbox</span>::peek(0xFF000000);                 <span class="c">// memory: the flash from 0xFF000000; poke to write</span>
-<span class="k">string</span> flash = <span class="t">Xbox</span>::peekBytes(0xFF000000, <span class="n">1048576</span>);</code></pre>
-<p>None of these check anything: they do what they are asked, on drive C, the disk&#x27;s first sectors, the flash, the settings and the SMBus alike. What could stop a console starting is the game&#x27;s or tool&#x27;s to ask about first, in its own words.</p>
+<span class="k">string</span> flash = <span class="t">Xbox</span>::peekBytes(0xFF000000, <span class="n">1048576</span>);
+<span class="k">if</span> (<span class="t">Xbox</span>::readable(address, <span class="n">4</span>)) ...                 <span class="c">// and writable: whether it is mapped, to read or to write</span>
+<span class="k">uint</span> at = <span class="t">Xbox</span>::mapPhysical(0xFED00000, <span class="n">4096</span>);       <span class="c">// physical memory or a chip&#x27;s registers, uncached, for peek and poke</span>
+<span class="t">Xbox</span>::unmapPhysical(at, <span class="n">4096</span>);
+<span class="k">uint</span> physical = <span class="t">Xbox</span>::physicalOf(at);</code></pre>
+<p>An address that isn&#x27;t mapped would stop the console, so <code>peek</code> gives 0 for it, <code>poke</code> writes nothing and says false, and</p>
+<p><code>peekBytes</code> stops where the mapping does. That is all they check: they do what they are asked, on drive C, the disk&#x27;s first</p>
+<p>sectors, the flash, the settings and the SMBus alike. What could stop a console starting is the game&#x27;s or tool&#x27;s to ask about first, in its own words.</p>
 <h3 id="the-original-xbox-s-settings-and-what-it-is">The original Xbox&#x27;s settings, and what it is</h3>
 <p>The dashboard&#x27;s settings are raw by the system&#x27;s index (<code>Xbox::setting(7)</code> the language, <code>0xFFFF</code> all 256 bytes of the EEPROM) and saved with <code>Xbox::setSetting</code>. <code>#include &quot;engine:settings.as&quot;</code> reads and writes them by name:</p>
 <pre><code><span class="t">XboxSettings</span>@ s = xboxSettings();                   <span class="c">// language, video, audio, time zone, parental control, DVD region</span>
@@ -1239,19 +1251,53 @@ setXboxPicture(<span class="n">1.1f</span>, <span class="n">1.0f</span>, <span c
 setXboxVideoMode(xboxVideoModes()[<span class="n">1</span>]);              <span class="c">// those the dashboard allows on the cable that is in: 720p, say</span></code></pre>
 <p><code>Xbox::memoryMegabytes</code>, <code>link</code> (the cable and its speed), <code>powerDownIn</code>, <code>pciRead</code>, <code>msr</code> and <code>refurb</code> are there for what</p>
 <p>these are made of. Sound follows the dashboard&#x27;s own speaker setting, as DirectSound does by itself. The <b>Console</b> showcase reads all of this and changes nothing.</p>
+<p>What the kernel itself has, as the 360 says it too:</p>
+<pre><code><span class="k">array</span>&lt;<span class="k">string</span>&gt;@ devices = <span class="t">Xbox</span>::devices();           <span class="c">// &quot;Harddisk0&quot;, &quot;CdRom0&quot;, &quot;MU_0&quot;...</span>
+<span class="k">array</span>&lt;<span class="k">string</span>&gt;@ letters = <span class="t">Xbox</span>::drives();            <span class="c">// the letters the kernel links, whoever mounted them</span>
+<span class="k">string</span> where = <span class="t">Xbox</span>::mounted(<span class="s">&quot;Z&quot;</span>);                  <span class="c">// &quot;\\Device\\Harddisk0\\Partition4&quot;</span>
+<span class="k">string</span> label, system;
+<span class="k">uint</span> serial;
+<span class="t">Xbox</span>::volume(<span class="s">&quot;E&quot;</span>, label, serial, system);           <span class="c">// &quot;FATX&quot;; &quot;GDFX&quot; for a game disc</span>
+uint64 free = <span class="t">Xbox</span>::memory(<span class="t">Xbox</span>::<span class="t">Memory</span>::<span class="t">Free</span>);     <span class="c">// and Total, Committed, Reserved, Pool, Stacks, Images, Cache</span>
+uint64 on = <span class="t">Xbox</span>::uptime;                           <span class="c">// milliseconds; and Xbox::threads, Xbox::handles</span>
+<span class="t">Xbox</span>::setFileCache(<span class="n">1024</span>);                           <span class="c">// kilobytes of files kept; Xbox::fileCache says</span>
+<span class="k">uint</span> kept = <span class="t">Xbox</span>::keepMemory(<span class="n">65536</span>);                <span class="c">// stays when another title is launched</span>
+<span class="t">Xbox</span>::launch(<span class="s">&quot;E:\\Games\\Next\\default.xbe&quot;</span>, formatUInt(<span class="t">Xbox</span>::physicalOf(kept)));   <span class="c">// which maps it with mapPhysical</span></code></pre>
+<p><code>Xbox::setScratch(bits)</code> sets the system controller&#x27;s scratch bits, raw, which the firmware reads when it starts again, and</p>
+<p><code>Xbox::secureTrayEject()</code> makes opening the tray restart the console. These were tried in xemu; memory kept across a</p>
+<p>launch has been read back through its physical address there, though not yet from another title.</p>
 <p><code>Xbox::portSteps</code> runs a list of port reads, writes and waits as one, with the disk&#x27;s interrupt held off, so that the system&#x27;s</p>
 <p>own driver doesn&#x27;t come between them: <code>engine:ata.as</code> is made of them. Talking to a drive this way goes round the driver all the same, so a command can arrive while the driver has one under way, which it then has to give up and try again: the <b>Disks</b> showcase reads only through the driver. Writing, formatting and raw commands have been tried on pictures of disks, not yet on a console.</p>
 <h3 id="the-xbox-360">The Xbox 360</h3>
 <p><code>Xbox360</code> has the 360&#x27;s own: its temperatures, tray and ring of light, as before, and now its drives, players, pads and</p>
-<p>the system&#x27;s boxes. Drives are mounted by name, and then their files are those of <code>XboxFile</code>, as on the original:</p>
+<p>the system&#x27;s boxes. Drives are mounted by name, and then their files are as on the original, in <code>Xbox360::File</code>, with the same flushing, times and attributes:</p>
 <pre><code><span class="t">Xbox360</span>::mount(<span class="s">&quot;hdd&quot;</span>, <span class="s">&quot;\\Device\\Harddisk0\\Partition1&quot;</span>);     <span class="c">// &quot;usb0&quot; for &quot;\\Device\\Mass0&quot;</span>
 <span class="k">uint</span> free = <span class="t">Xbox360</span>::driveFree(<span class="s">&quot;hdd&quot;</span>);
 <span class="k">array</span>&lt;<span class="k">string</span>&gt;@ folders = <span class="t">Xbox360</span>::folders(<span class="s">&quot;hdd:\\&quot;</span>);
-<span class="t">XboxFile</span>@ f = <span class="t">Xbox360</span>::open(<span class="s">&quot;hdd:\\Notes\\a.txt&quot;</span>, <span class="k">true</span>);
+<span class="t">Xbox360</span>::<span class="t">File</span>@ f = <span class="t">Xbox360</span>::open(<span class="s">&quot;hdd:\\Notes\\a.txt&quot;</span>, <span class="k">true</span>);
 <span class="k">if</span> (<span class="t">Xbox360</span>::guideOpen) pause();                    <span class="c">// the system&#x27;s guide is over the game</span>
 <span class="k">if</span> (<span class="t">Xbox360</span>::playerMusic) music.volume = <span class="n">0</span>;         <span class="c">// the player&#x27;s own music, from the guide</span>
 <span class="k">string</span> name = <span class="t">Xbox360</span>::playerName(<span class="n">1</span>);               <span class="c">// and signedIn, playerId, playerPicture: players 0 to 3</span>
 <span class="k">int</span> kind = <span class="t">Xbox360</span>::padKind(<span class="n">0</span>);                     <span class="c">// 1 a controller, 2 a wheel, 6 a guitar, 8 drums</span></code></pre>
+<p>The 360&#x27;s FATX keeps only one attribute, hidden: read-only, system and archive are taken and then lost.</p>
+<p>Its memory is looked at as the original&#x27;s is, with <code>Xbox360::peek</code>, <code>poke</code>, <code>peekBytes</code>, <code>readable</code>, <code>writable</code> and</p>
+<p><code>physicalOf</code>, in what the 360 maps for a title. Physical memory can&#x27;t be mapped there: the hypervisor keeps it.</p>
+<p>The console says what it is, what it is set to and what it has, as the original does:</p>
+<pre><code><span class="k">string</span> cable = <span class="t">Xbox360</span>::text(<span class="t">Xbox360</span>::<span class="t">Text</span>::<span class="t">Cable</span>);   <span class="c">// and Kernel, Region, Language, Video, Player, Ethernet, Graphics, Hardware</span>
+<span class="k">string</span> language = <span class="t">Xbox360</span>::setting(<span class="n">3</span>, <span class="n">9</span>);           <span class="c">// a setting, raw, by the kernel&#x27;s category and number</span>
+<span class="k">array</span>&lt;<span class="k">int</span>&gt;@ now = <span class="t">Xbox360</span>::universalTime();         <span class="c">// and setClock(year, month, day, hour, minute, second)</span>
+uint64 free = <span class="t">Xbox360</span>::memory(<span class="t">Xbox360</span>::<span class="t">Memory</span>::<span class="t">Free</span>);   <span class="c">// and Total, Physical, Virtual, Pool, Stacks, Images, Cache</span>
+uint64 on = <span class="t">Xbox360</span>::uptime;                        <span class="c">// milliseconds since it was turned on</span>
+<span class="t">Xbox360</span>::launch(<span class="s">&quot;game:\\Other\\default.xex&quot;</span>, data);   <span class="c">// the other title finds data in Xbox360::launchData</span>
+<span class="k">array</span>&lt;<span class="k">string</span>&gt;@ devices = <span class="t">Xbox360</span>::devices();        <span class="c">// &quot;Harddisk0&quot;, &quot;Mass0&quot;, &quot;CdRom0&quot;...: what mount takes</span>
+<span class="k">array</span>&lt;<span class="k">string</span>&gt;@ drives = <span class="t">Xbox360</span>::drives();          <span class="c">// the title&#x27;s drives by name; mounted(name) says where each goes</span>
+<span class="k">string</span> label, system;
+<span class="k">uint</span> serial;
+<span class="t">Xbox360</span>::volume(<span class="s">&quot;game&quot;</span>, label, serial, system);     <span class="c">// &quot;FATX&quot;; &quot;STFS&quot; for a save package</span>
+<span class="t">Xbox360</span>::<span class="t">Disk</span>@ disk = <span class="t">Xbox360</span>::disk(<span class="n">0</span>);             <span class="c">// the hard disk as sectors; 1 to 3 USB storage</span></code></pre>
+<p>The settings that are secrets aren&#x27;t given: the reset key, Live&#x27;s credentials, the parental code and its hint, and the media centre&#x27;s keys. The console&#x27;s serial number is kept with its keys, so there is none. All of this has been read on a 360 development kit, and launching with data tried there; setting the clock and USB disks haven&#x27;t been yet.</p>
+<p>What only one console has is in its own namespace, types too (<code>Xbox::Disk</code>, <code>Xbox::PortStep</code>, <code>Xbox::Text</code>); what both have is in each (<code>Xbox::File</code> and <code>Xbox360::File</code>, <code>Xbox::Tray</code> and <code>Xbox360::Tray</code>). Values are written with their type, as</p>
+<p><code>Xbox::Text::Kernel</code> or <code>Xbox360::Tray::Open</code>.</p>
 <p>The system&#x27;s own boxes go on while the game does: one is started, and then <code>asked</code> says when it is done.</p>
 <pre><code><span class="t">Xbox360</span>::askText(<span class="s">&quot;Your name&quot;</span>, <span class="s">&quot;As it will be shown&quot;</span>, <span class="s">&quot;Player&quot;</span>, <span class="n">24</span>);   <span class="c">// its keyboard</span>
 <span class="t">Xbox360</span>::askChoice(<span class="s">&quot;Save?&quot;</span>, <span class="s">&quot;Keep what you have?&quot;</span>, buttons);          <span class="c">// its message, up to three buttons</span>

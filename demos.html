@@ -54,7 +54,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </style>
 </head>
 <body>
-<header><a class="name" href="index.html">Nexgen Redux</a> <span class="version">1.0.3</span> <a href="index.html">Home</a> <a href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a class="here" href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> <input id="search" type="search" placeholder="Search (F4)" aria-label="Search"></header>
+<header><a class="name" href="index.html">Nexgen Redux</a> <span class="version">1.0.4</span> <a href="index.html">Home</a> <a href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a class="here" href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> <input id="search" type="search" placeholder="Search (F4)" aria-label="Search"></header>
 <div class="page"><nav><a href="#main-menu">Main menu</a><a href="#this-machine">This machine</a><a href="#drawing">Drawing</a><a href="#sprites">Sprites</a><a href="#sound">Sound</a><a href="#effects">Effects</a><a href="#interface">Interface</a><a href="#engine">Engine</a><a href="#games">Games</a><a href="#scene">Scene</a><a href="#3d">3D</a><a href="#network">Network</a></nav><main><h1>Demos</h1><p class="lead">Every screen of the showcase, with its whole script.</p><section id="main-menu" data-title="main menu"><h2>Main menu</h2>
 <div data-find="nexgen showcase everything the engine can do main"><h3 id="demo-main">Nexgen showcase</h3><p>Everything the engine can do</p>
 <div class="shots"><img loading="lazy" src="screenshots/main.png" alt="Nexgen showcase"></div>
@@ -202,7 +202,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 {
     <span class="k">void</span> onEnter()
     {
-        <span class="t">XboxDisk</span>@ disk = <span class="t">Xbox</span>::available ? <span class="t">Xbox</span>::disk(<span class="n">0</span>) : <span class="k">null</span>;
+        <span class="t">Xbox</span>::<span class="t">Disk</span>@ disk = <span class="t">Xbox</span>::available ? <span class="t">Xbox</span>::disk(<span class="n">0</span>) : <span class="k">null</span>;
         <span class="k">bool</span> real = disk !<span class="k">is</span> <span class="k">null</span>;
         <span class="k">if</span> (!real)
             @disk = pictureOfADisk();
@@ -211,9 +211,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
         <span class="c">// The disk itself</span>
         <span class="t">Widget</span>@ grid = machineSection(body, <span class="s">&quot;Hard disk&quot;</span>, <span class="t">White</span>, <span class="n">420</span>);
-        <span class="t">Widget</span>@ card = machineCard(grid, real ? <span class="t">Xbox</span>::text(<span class="t">XboxDiskModel</span>) : <span class="s">&quot;A picture of a disk&quot;</span>, <span class="t">Blue</span>);
+        <span class="t">Widget</span>@ card = machineCard(grid, real ? <span class="t">Xbox</span>::text(<span class="t">Xbox</span>::<span class="t">Text</span>::<span class="t">DiskModel</span>) : <span class="s">&quot;A picture of a disk&quot;</span>, <span class="t">Blue</span>);
         <span class="k">if</span> (real)
-            machineFact(card, <span class="s">&quot;Serial&quot;</span>, <span class="s">&quot;serial&quot;</span>, <span class="t">Xbox</span>::text(<span class="t">XboxDiskSerial</span>));
+            machineFact(card, <span class="s">&quot;Serial&quot;</span>, <span class="s">&quot;serial&quot;</span>, <span class="t">Xbox</span>::text(<span class="t">Xbox</span>::<span class="t">Text</span>::<span class="t">DiskSerial</span>));
         machineFact(card, <span class="s">&quot;Size&quot;</span>, <span class="s">&quot;size&quot;</span>, sizeOf(disk.sectors));
         <span class="k">string</span> first = disk.read(<span class="n">0</span>);
         <span class="k">bool</span> table = first.substr(<span class="n">0</span>, <span class="n">16</span>) == <span class="s">&quot;****PARTINFO****&quot;</span>;
@@ -273,9 +273,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 
     <span class="c">// A small disk in memory: a table of two partitions, each with a FATX header, as a formatter leaves them.</span>
-    <span class="t">XboxDisk</span>@ pictureOfADisk()
+    <span class="t">Xbox</span>::<span class="t">Disk</span>@ pictureOfADisk()
     {
-        <span class="t">XboxDisk</span>@ disk = <span class="t">XboxDisk</span>(diskZeros(<span class="n">64</span> * <span class="n">512</span>));
+        <span class="t">Xbox</span>::<span class="t">Disk</span>@ disk = <span class="t">Xbox</span>::<span class="t">Disk</span>(diskZeros(<span class="n">64</span> * <span class="n">512</span>));
         <span class="k">array</span>&lt;<span class="t">XboxPartition</span>@&gt; parts = { <span class="t">XboxPartition</span>(<span class="s">&quot;XBOX DATA E&quot;</span>, <span class="n">1</span>, <span class="n">4</span>, <span class="n">20</span>), <span class="t">XboxPartition</span>(<span class="s">&quot;DRIVE F&quot;</span>, <span class="n">6</span>, <span class="n">30</span>, <span class="n">30</span>) };
         writeXboxPartitions(disk, parts);
         <span class="k">array</span>&lt;<span class="k">uint</span>&gt; clusters = { <span class="n">32</span>, <span class="n">128</span> };
@@ -332,11 +332,11 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         @card = machineCard(grid, <span class="s">&quot;Board&quot;</span>, <span class="t">Blue</span>);
         machineFact(card, <span class="s">&quot;Revision&quot;</span>, <span class="s">&quot;&quot;</span>, xboxRevision());
         machineFact(card, <span class="s">&quot;Video by&quot;</span>, <span class="s">&quot;&quot;</span>, xboxEncoder());
-        machineFact(card, <span class="s">&quot;Kernel&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="t">Xbox</span>::text(<span class="t">XboxKernel</span>));
+        machineFact(card, <span class="s">&quot;Kernel&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="t">Xbox</span>::text(<span class="t">Xbox</span>::<span class="t">Text</span>::<span class="t">Kernel</span>));
         @card = machineCard(grid, <span class="s">&quot;Identity&quot;</span>, <span class="t">Blue</span>);
-        machineFact(card, <span class="s">&quot;Serial&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="t">Xbox</span>::text(<span class="t">XboxSerial</span>));
-        machineFact(card, <span class="s">&quot;Sold for&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="t">Xbox</span>::text(<span class="t">XboxRegion</span>));
-        machineFact(card, <span class="s">&quot;Video&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="t">Xbox</span>::text(<span class="t">XboxVideo</span>) + <span class="s">&quot; on &quot;</span> + <span class="t">Xbox</span>::text(<span class="t">XboxCable</span>));
+        machineFact(card, <span class="s">&quot;Serial&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="t">Xbox</span>::text(<span class="t">Xbox</span>::<span class="t">Text</span>::<span class="t">Serial</span>));
+        machineFact(card, <span class="s">&quot;Sold for&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="t">Xbox</span>::text(<span class="t">Xbox</span>::<span class="t">Text</span>::<span class="t">Region</span>));
+        machineFact(card, <span class="s">&quot;Video&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="t">Xbox</span>::text(<span class="t">Xbox</span>::<span class="t">Text</span>::<span class="t">Video</span>) + <span class="s">&quot; on &quot;</span> + <span class="t">Xbox</span>::text(<span class="t">Xbox</span>::<span class="t">Text</span>::<span class="t">Cable</span>));
         @card = machineCard(grid, <span class="s">&quot;Running&quot;</span>, <span class="t">Blue</span>);
         <span class="t">XboxRefurb</span>@ refurb = xboxRefurb();
         machineFact(card, <span class="s">&quot;Turned on&quot;</span>, <span class="s">&quot;&quot;</span>, refurb !<span class="k">is</span> <span class="k">null</span> ? refurb.powerOns + <span class="s">&quot; times&quot;</span> : <span class="s">&quot;unknown&quot;</span>);
@@ -489,7 +489,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 }
 </code></pre></details></div>
 <div data-find="xbox 360 players, pads, drives and the 360&#x27;s own boxes xbox360"><h3 id="demo-xbox360">Xbox 360</h3><p>Players, pads, drives and the 360&#x27;s own boxes</p>
-<details><summary><code>xbox360/main.as</code> <span class="tag">184 lines</span></summary><pre><code><span class="c">// The Xbox 360 as the system has it: who is signed in, their avatars (or pictures), what pads are in, its drives, the</span>
+<details><summary><code>xbox360/main.as</code> <span class="tag">186 lines</span></summary><pre><code><span class="c">// The Xbox 360 as the system has it: who is signed in, their avatars (or pictures), what pads are in, its drives, the</span>
 <span class="c">// guide, LZX, a profile setting, the Kinect and chat voice. Two cards open the system&#x27;s own keyboard and message box.</span>
 <span class="c">// Nothing is written. What can change is read again every second.</span>
 
@@ -537,9 +537,11 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
         @grid = machineSection(body, <span class="s">&quot;System&quot;</span>, <span class="t">Blue</span>);
         <span class="t">Widget</span>@ card = machineCard(grid, <span class="s">&quot;Console&quot;</span>, <span class="t">Blue</span>);
-        machineFact(card, <span class="s">&quot;Kernel&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="s">&quot;&quot;</span> + <span class="t">Xbox360</span>::kernel);
-        machineFact(card, <span class="s">&quot;Region&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="s">&quot;&quot;</span> + <span class="t">Xbox360</span>::region);
-        machineFact(card, <span class="s">&quot;Video&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="s">&quot;&quot;</span> + <span class="t">Xbox360</span>::video);
+        machineFact(card, <span class="s">&quot;Kernel&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="s">&quot;&quot;</span> + <span class="t">Xbox360</span>::text(<span class="t">Xbox360</span>::<span class="t">Text</span>::<span class="t">Kernel</span>));
+        machineFact(card, <span class="s">&quot;Region&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="s">&quot;&quot;</span> + <span class="t">Xbox360</span>::text(<span class="t">Xbox360</span>::<span class="t">Text</span>::<span class="t">Region</span>));
+        machineFact(card, <span class="s">&quot;Video&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="s">&quot;&quot;</span> + <span class="t">Xbox360</span>::text(<span class="t">Xbox360</span>::<span class="t">Text</span>::<span class="t">Video</span>));
+        machineFact(card, <span class="s">&quot;Cable&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="s">&quot;&quot;</span> + <span class="t">Xbox360</span>::text(<span class="t">Xbox360</span>::<span class="t">Text</span>::<span class="t">Cable</span>));
+        machineFact(card, <span class="s">&quot;Graphics&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="s">&quot;&quot;</span> + <span class="t">Xbox360</span>::text(<span class="t">Xbox360</span>::<span class="t">Text</span>::<span class="t">Graphics</span>));
         @card = machineCard(grid, <span class="s">&quot;Heat&quot;</span>, <span class="t">Red</span>);
         machineMeterFact(card, <span class="s">&quot;Processor&quot;</span>, <span class="s">&quot;cpu&quot;</span>);
         machineMeterFact(card, <span class="s">&quot;Graphics&quot;</span>, <span class="s">&quot;gpu&quot;</span>);
@@ -4518,7 +4520,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
                 <span class="k">if</span> (<span class="t">Xbox</span>::available)
                 {
                     names = { <span class="s">&quot;Kernel&quot;</span>, <span class="s">&quot;Processor&quot;</span>, <span class="s">&quot;Board&quot;</span>, <span class="s">&quot;Fan&quot;</span>, <span class="s">&quot;Drive E&quot;</span>, <span class="s">&quot;Network&quot;</span> };
-                    values = { <span class="t">Xbox</span>::text(<span class="t">XboxKernel</span>) + <span class="s">&quot;, &quot;</span> + <span class="t">Xbox</span>::text(<span class="t">XboxHardware</span>), degrees(readings[<span class="n">0</span>]), degrees(readings[<span class="n">1</span>]), readings[<span class="n">2</span>] &lt; <span class="n">0</span> ? <span class="s">&quot;-&quot;</span> : formatInt(readings[<span class="n">2</span>]) + <span class="s">&quot;%&quot;</span>,
+                    values = { <span class="t">Xbox</span>::text(<span class="t">Xbox</span>::<span class="t">Text</span>::<span class="t">Kernel</span>) + <span class="s">&quot;, &quot;</span> + <span class="t">Xbox</span>::text(<span class="t">Xbox</span>::<span class="t">Text</span>::<span class="t">Hardware</span>), degrees(readings[<span class="n">0</span>]), degrees(readings[<span class="n">1</span>]), readings[<span class="n">2</span>] &lt; <span class="n">0</span> ? <span class="s">&quot;-&quot;</span> : formatInt(readings[<span class="n">2</span>]) + <span class="s">&quot;%&quot;</span>,
                         formatInt(<span class="k">int</span>(driveFree)) + <span class="s">&quot; of &quot;</span> + formatInt(<span class="k">int</span>(driveSize)) + <span class="s">&quot; MB free&quot;</span>, <span class="t">Net</span>::address == <span class="s">&quot;&quot;</span> ? <span class="s">&quot;Not connected&quot;</span> : <span class="t">Net</span>::address };
                 }
             }
@@ -18508,8 +18510,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             <span class="k">uint</span> size = <span class="t">Xbox</span>::available ? <span class="t">Xbox</span>::driveSize(drives[i]) : <span class="n">0</span>, free = <span class="t">Xbox</span>::available ? <span class="t">Xbox</span>::driveFree(drives[i]) : <span class="n">0</span>;
             meter(c, <span class="n">276</span> + <span class="k">float</span>(i) * <span class="n">68</span>, <span class="s">&quot;Drive &quot;</span> + drives[i], size == <span class="n">0</span> ? <span class="s">&quot;-&quot;</span> : formatInt(<span class="k">int</span>(free)) + <span class="s">&quot; MB free&quot;</span>, size == <span class="n">0</span> ? <span class="n">0.0f</span> : <span class="n">1</span> - <span class="k">float</span>(free) / <span class="k">float</span>(size), <span class="t">Yellow</span>);
         }
-        c.text(font, <span class="t">Xbox</span>::available ? <span class="s">&quot;Kernel &quot;</span> + <span class="t">Xbox</span>::text(<span class="t">XboxKernel</span>) : <span class="t">App</span>::platform, <span class="n">860</span>, <span class="n">560</span>, <span class="t">Color</span>(<span class="n">0.65f</span>, <span class="n">0.75f</span>, <span class="n">0.65f</span>));
-        c.text(font, <span class="t">Xbox</span>::available ? <span class="t">Xbox</span>::text(<span class="t">XboxHardware</span>) : <span class="s">&quot;&quot;</span>, <span class="n">860</span>, <span class="n">594</span>, <span class="t">Color</span>(<span class="n">0.65f</span>, <span class="n">0.75f</span>, <span class="n">0.65f</span>));
+        c.text(font, <span class="t">Xbox</span>::available ? <span class="s">&quot;Kernel &quot;</span> + <span class="t">Xbox</span>::text(<span class="t">Xbox</span>::<span class="t">Text</span>::<span class="t">Kernel</span>) : <span class="t">App</span>::platform, <span class="n">860</span>, <span class="n">560</span>, <span class="t">Color</span>(<span class="n">0.65f</span>, <span class="n">0.75f</span>, <span class="n">0.65f</span>));
+        c.text(font, <span class="t">Xbox</span>::available ? <span class="t">Xbox</span>::text(<span class="t">Xbox</span>::<span class="t">Text</span>::<span class="t">Hardware</span>) : <span class="s">&quot;&quot;</span>, <span class="n">860</span>, <span class="n">594</span>, <span class="t">Color</span>(<span class="n">0.65f</span>, <span class="n">0.75f</span>, <span class="n">0.65f</span>));
         c.text(font, <span class="t">Xbox</span>::available ? <span class="s">&quot;Up, down: choose     Left, right: drives     Accept: run&quot;</span> : <span class="s">&quot;Up, down: choose     Accept: open&quot;</span>, <span class="n">640</span>, <span class="n">672</span>, <span class="t">Color</span>(<span class="n">0.6f</span>, <span class="n">0.75f</span>, <span class="n">0.6f</span>), <span class="t">AlignCenter</span>);
     }
 }
