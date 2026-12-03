@@ -4105,8 +4105,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </code></pre></details></div>
 <div data-find="settings volumes and controls, remembered next time settings"><h3 id="demo-settings">Settings</h3><p>Volumes and controls, remembered next time</p>
 <div class="shots"><img loading="lazy" src="screenshots/settings.png" alt="Settings"></div>
-<details><summary><code>settings/main.as</code> <span class="tag">156 lines</span></summary><pre><code><span class="c">// Volumes, bindings, whether the stick can move a pointer, whether pads rumble, and where rooms meet on the internet. The engine keeps</span>
-<span class="c">// them between runs.</span>
+<details><summary><code>settings/main.as</code> <span class="tag">193 lines</span></summary><pre><code><span class="c">// Volumes, bindings, whether the stick can move a pointer, whether pads rumble, and where rooms meet on the internet; on a</span>
+<span class="c">// touch device the on-screen pad&#x27;s size, how much of it shows, and its clicks too. The engine keeps them between runs.</span>
 
 <span class="k">class</span> <span class="t">SettingsScreen</span> : <span class="t">Screen</span>
 {
@@ -4122,7 +4122,11 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
     <span class="t">Widget</span>@ placeField;
 
-    <span class="k">uint</span> rows() { <span class="k">return</span> <span class="n">3</span> + actions.length() + <span class="n">4</span>; }
+    <span class="c">// The on-screen pad&#x27;s rows, after the volumes, only where there is one.</span>
+    <span class="k">uint</span> touchRows() { <span class="k">return</span> <span class="t">Input</span>::touchDevice ? <span class="n">3</span> : <span class="n">0</span>; }
+    <span class="k">uint</span> firstAction() { <span class="k">return</span> <span class="n">3</span> + touchRows(); }
+    <span class="k">uint</span> rows() { <span class="k">return</span> firstAction() + actions.length() + <span class="n">4</span>; }
+    <span class="k">float</span> rowHeight() { <span class="k">return</span> touchRows() &gt; <span class="n">0</span> ? <span class="n">31.0f</span> : <span class="n">40.0f</span>; }
     <span class="k">uint</span> pointerRow() { <span class="k">return</span> rows() - <span class="n">4</span>; }
     <span class="k">uint</span> rumbleRow() { <span class="k">return</span> rows() - <span class="n">3</span>; }
     <span class="k">uint</span> meetingRow() { <span class="k">return</span> rows() - <span class="n">2</span>; }
@@ -4196,13 +4200,29 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;left&quot;</span>)) setVolume(chosen, volume(chosen) - <span class="n">0.05f</span>);
             <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;right&quot;</span>)) setVolume(chosen, volume(chosen) + <span class="n">0.05f</span>);
         }
+        <span class="k">else</span> <span class="k">if</span> (touchRows() &gt; <span class="n">0</span> &amp;&amp; (chosen == <span class="n">3</span> || chosen == <span class="n">4</span>))
+        {
+            <span class="c">// Size, 0.75 to 1.5, or how much shows, 0.2 to 1: seen as it changes.</span>
+            <span class="k">float</span> step = <span class="t">Input</span>::repeated(<span class="s">&quot;left&quot;</span>) ? -<span class="n">0.05f</span> : <span class="t">Input</span>::repeated(<span class="s">&quot;right&quot;</span>) ? <span class="n">0.05f</span> : <span class="n">0</span>;
+            <span class="k">if</span> (step != <span class="n">0</span>)
+            {
+                <span class="k">if</span> (chosen == <span class="n">3</span>) <span class="t">Input</span>::touchPadSize = <span class="t">Input</span>::touchPadSize + step;
+                <span class="k">else</span> <span class="t">Input</span>::touchPadOpacity = <span class="t">Input</span>::touchPadOpacity + step;
+                move.play(<span class="n">0.5f</span>);
+            }
+        }
+        <span class="k">else</span> <span class="k">if</span> (chosen == <span class="n">5</span> &amp;&amp; touchRows() &gt; <span class="n">0</span> &amp;&amp; (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>) || <span class="t">Input</span>::pressed(<span class="s">&quot;left&quot;</span>) || <span class="t">Input</span>::pressed(<span class="s">&quot;right&quot;</span>)))
+        {
+            <span class="t">Input</span>::touchClicks = !<span class="t">Input</span>::touchClicks;
+            accept.play(<span class="n">0.7f</span>);
+        }
         <span class="k">else</span> <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
         {
             <span class="k">if</span> (chosen == rows() - <span class="n">1</span>)
                 <span class="t">Input</span>::resetBindings();
             <span class="k">else</span>
             {
-                <span class="t">Input</span>::listen(actions[chosen - <span class="n">3</span>]);
+                <span class="t">Input</span>::listen(actions[chosen - firstAction()]);
                 waiting = <span class="k">true</span>;
             }
             accept.play(<span class="n">0.7f</span>);
@@ -4216,8 +4236,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         c.text(big, <span class="s">&quot;Settings&quot;</span>, <span class="n">80</span>, <span class="n">26</span>);
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; rows(); i++)
         {
-            <span class="k">float</span> y = <span class="n">90</span> + <span class="k">float</span>(i) * <span class="n">40</span> + (i &gt;= <span class="n">3</span> ? <span class="n">12.0f</span> : <span class="n">0.0f</span>);
-            <span class="k">if</span> (i == chosen) c.roundRect(<span class="n">60</span>, y - <span class="n">3</span>, <span class="n">1160</span>, <span class="n">37</span>, <span class="n">10</span>, <span class="t">Color</span>(<span class="n">0.2f</span>, <span class="n">0.28f</span>, <span class="n">0.44f</span>));
+            <span class="k">float</span> y = <span class="n">90</span> + <span class="k">float</span>(i) * rowHeight() + (i &gt;= <span class="n">3</span> ? <span class="n">12.0f</span> : <span class="n">0.0f</span>) + (i &gt;= firstAction() &amp;&amp; touchRows() &gt; <span class="n">0</span> ? <span class="n">12.0f</span> : <span class="n">0.0f</span>);
+            <span class="k">if</span> (i == chosen) c.roundRect(<span class="n">60</span>, y - <span class="n">3</span>, <span class="n">1160</span>, rowHeight() - <span class="n">3</span>, <span class="n">10</span>, <span class="t">Color</span>(<span class="n">0.2f</span>, <span class="n">0.28f</span>, <span class="n">0.44f</span>));
             <span class="k">if</span> (i &lt; <span class="n">3</span>)
             {
                 c.text(font, volumes[i], <span class="n">80</span>, y);
@@ -4226,6 +4246,23 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
                 c.roundRect(<span class="n">420</span>, y + <span class="n">10</span>, w &lt; <span class="n">12</span> ? <span class="n">12</span> : w, <span class="n">12</span>, <span class="n">6</span>, <span class="t">Orange</span>);
                 c.circle(<span class="n">420</span> + w, y + <span class="n">16</span>, <span class="n">12</span>, <span class="t">White</span>);
                 c.text(font, formatInt(<span class="k">int</span>(volume(i) * <span class="n">100</span> + <span class="n">0.5f</span>)) + <span class="s">&quot;%&quot;</span>, <span class="n">1190</span>, y, <span class="t">White</span>, <span class="t">AlignRight</span>);
+            }
+            <span class="k">else</span> <span class="k">if</span> (i &lt; firstAction())
+            {
+                <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;Touch pad size&quot;</span>, <span class="s">&quot;Touch pad shows&quot;</span>, <span class="s">&quot;Clicks&quot;</span> };
+                c.text(font, names[i - <span class="n">3</span>], <span class="n">80</span>, y);
+                <span class="k">if</span> (i == <span class="n">5</span>)
+                    c.text(font, <span class="t">Input</span>::touchClicks ? <span class="s">&quot;Felt as the pad is pressed, or something tapped&quot;</span> : <span class="s">&quot;Off&quot;</span>, <span class="n">420</span>, y, <span class="t">Color</span>(<span class="n">0.75f</span>, <span class="n">0.85f</span>, <span class="n">1</span>));
+                <span class="k">else</span>
+                {
+                    <span class="k">float</span> v = i == <span class="n">3</span> ? (<span class="t">Input</span>::touchPadSize - <span class="n">0.75f</span>) / <span class="n">0.75f</span> : (<span class="t">Input</span>::touchPadOpacity - <span class="n">0.2f</span>) / <span class="n">0.8f</span>;
+                    c.roundRect(<span class="n">420</span>, y + <span class="n">10</span>, <span class="n">600</span>, <span class="n">12</span>, <span class="n">6</span>, <span class="t">Color</span>(<span class="n">0.17f</span>, <span class="n">0.19f</span>, <span class="n">0.27f</span>));
+                    <span class="k">float</span> w = <span class="n">600</span> * v;
+                    c.roundRect(<span class="n">420</span>, y + <span class="n">10</span>, w &lt; <span class="n">12</span> ? <span class="n">12</span> : w, <span class="n">12</span>, <span class="n">6</span>, <span class="t">Orange</span>);
+                    c.circle(<span class="n">420</span> + w, y + <span class="n">16</span>, <span class="n">12</span>, <span class="t">White</span>);
+                    <span class="k">float</span> shown = i == <span class="n">3</span> ? <span class="t">Input</span>::touchPadSize : <span class="t">Input</span>::touchPadOpacity;
+                    c.text(font, formatInt(<span class="k">int</span>(shown * <span class="n">100</span> + <span class="n">0.5f</span>)) + <span class="s">&quot;%&quot;</span>, <span class="n">1190</span>, y, <span class="t">White</span>, <span class="t">AlignRight</span>);
+                }
             }
             <span class="k">else</span> <span class="k">if</span> (i == rows() - <span class="n">1</span>)
                 c.text(font, <span class="s">&quot;Put the controls back&quot;</span>, <span class="n">80</span>, y, <span class="t">Yellow</span>);
@@ -4246,7 +4283,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             }
             <span class="k">else</span>
             {
-                <span class="k">string</span> action = actions[i - <span class="n">3</span>];
+                <span class="k">string</span> action = actions[i - firstAction()];
                 c.text(font, action, <span class="n">80</span>, y);
                 <span class="k">if</span> (waiting &amp;&amp; i == chosen)
                     c.text(font, <span class="s">&quot;press a key or button...&quot;</span>, <span class="n">420</span>, y, fade(<span class="t">Yellow</span>, <span class="n">0.6f</span> + <span class="n">0.4f</span> * sin(<span class="t">App</span>::time * <span class="n">8</span>)));
