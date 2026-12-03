@@ -65,6 +65,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
   <span class="s">&quot;category&quot;</span>: <span class="s">&quot;Games&quot;</span>,
   <span class="s">&quot;order&quot;</span>: <span class="n">200</span>
 }</code></pre>
+<p><code>&quot;needs&quot;: &quot;rays&quot;</code> says what a screen is made to show off that some machines lack; <code>Screens::needs(i)</code> gives it, so a menu</p>
+<p>can say so where it is missing (the showcase&#x27;s does, with <code>Space::canTrace</code>). The screen still opens, drawn the way it can be.</p>
 <p><code>main.as</code> is the screen:</p>
 <pre><code><span class="k">class</span> <span class="t">Hello</span> : <span class="t">Screen</span>
 {
@@ -890,7 +892,7 @@ heard.save(<span class="s">&quot;saved:voice.wav&quot;</span>);                 
     <span class="k">if</span> (heard !<span class="k">is</span> <span class="k">null</span>) heard.play(<span class="n">1</span>, <span class="n">0</span>, <span class="n">1.5f</span>);   <span class="c">// played back, higher</span>
 }
 <span class="t">Microphone</span>::stop();</code></pre>
-<p>It hears 48,000 samples a second on a computer and 16,000 on the original Xbox, one channel, and keeps its last ten seconds for <code>heard()</code> to take. On macOS the player is asked first.</p>
+<p>It hears 48,000 samples a second on a computer and 16,000 on the original Xbox, one channel, and keeps its last ten seconds for <code>heard()</code> to take. On macOS the player is asked first. On a phone too: the first <code>listen()</code> asks them, and is false until they say yes, so a game tries again now and then, as the showcase does each second.</p>
 <p>On Windows, Linux and macOS, <code>Audio::devices()</code> and <code>Microphone::devices()</code> name what there is to play on and listen to, and <code>Audio::device = name</code> and <code>Microphone::device = name</code> choose one, empty for the system&#x27;s own. The engine doesn&#x27;t remember the choice, nor antialias: a game that lets the player choose keeps it itself, with <code>Save::set</code>, and sets it again as it starts. The <b>Microphone</b> showcase shows how loud it is, keeps a few seconds while Accept is held, plays them back high or low, and chooses among the microphones.</p>
 <h3 id="sounds-from-a-line">Sounds from a line</h3>
 <p>A game made by <code>cook new</code> has <code>shared/sfx.as</code>, which makes a sound from a line that says how it goes:</p>

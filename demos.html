@@ -58,7 +58,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <div class="page"><nav><a href="#main-menu">Main menu</a><a href="#this-machine">This machine</a><a href="#drawing">Drawing</a><a href="#sprites">Sprites</a><a href="#sound">Sound</a><a href="#effects">Effects</a><a href="#interface">Interface</a><a href="#engine">Engine</a><a href="#games">Games</a><a href="#scene">Scene</a><a href="#3d">3D</a><a href="#network">Network</a></nav><main><h1>Demos</h1><p class="lead">Every screen of the showcase, with its whole script.</p><section id="main-menu" data-title="main menu"><h2>Main menu</h2>
 <div data-find="nexgen showcase everything the engine can do main"><h3 id="demo-main">Nexgen showcase</h3><p>Everything the engine can do</p>
 <div class="shots"><img loading="lazy" src="screenshots/main.png" alt="Nexgen showcase"></div>
-<details><summary><code>main/main.as</code> <span class="tag">166 lines</span></summary><pre><code><span class="c">// The home screen: a tile for every other screen that was found.</span>
+<details><summary><code>main/main.as</code> <span class="tag">172 lines</span></summary><pre><code><span class="c">// The home screen: a tile for every other screen that was found.</span>
 
 <span class="k">class</span> <span class="t">MainScreen</span> : <span class="t">Screen</span>
 {
@@ -146,6 +146,12 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         underHelp.visible = <span class="t">Input</span>::touchPadShown;
     }
 
+    <span class="c">// Whether this machine lacks what a screen is made to show off: it still opens, drawn the way it can be.</span>
+    <span class="k">bool</span> missing(<span class="k">uint</span> screen)
+    {
+        <span class="k">return</span> <span class="t">Screens</span>::needs(screen) == <span class="s">&quot;rays&quot;</span> &amp;&amp; !<span class="t">Space</span>::canTrace;
+    }
+
     <span class="k">void</span> tile(<span class="t">Widget</span>@ grid, <span class="k">uint</span> screen)
     {
         <span class="t">Widget</span>@ row = grid.button(<span class="s">&quot;&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onOpen)).row(<span class="n">12</span>);
@@ -160,7 +166,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="t">Widget</span>@ text = row.column(<span class="n">6</span>);
         text.grow = <span class="n">1</span>;
         text.label(<span class="t">Screens</span>::title(screen), <span class="s">&quot;tile&quot;</span>);
-        text.paragraph(<span class="t">Screens</span>::description(screen), <span class="s">&quot;small&quot;</span>);
+        text.paragraph(missing(screen) ? <span class="s">&quot;No ray tracing on this GPU: shown without it&quot;</span> : <span class="t">Screens</span>::description(screen), <span class="s">&quot;small&quot;</span>);
     }
 
     <span class="c">// A category&#x27;s heading: its name in bold, and a line in its colour on to the edge.</span>
@@ -2120,7 +2126,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </section>
 <section id="sound" data-title="sound"><h2>Sound</h2>
 <div data-find="microphone how loud it is, what it hears, and playing it back microphone"><h3 id="demo-microphone">Microphone</h3><p>How loud it is, what it hears, and playing it back</p>
-<details><summary><code>microphone/main.as</code> <span class="tag">117 lines</span></summary><pre><code><span class="c">// The microphone: how loud it is now, what it has heard as a line going by, and, holding Accept, a few seconds kept</span>
+<details><summary><code>microphone/main.as</code> <span class="tag">125 lines</span></summary><pre><code><span class="c">// The microphone: how loud it is now, what it has heard as a line going by, and, holding Accept, a few seconds kept</span>
 <span class="c">// and played back as they were, high or low. Up and down choose which microphone, as a game&#x27;s own settings might.</span>
 
 <span class="k">class</span> <span class="t">MicrophoneScreen</span> : <span class="t">Screen</span>
@@ -2153,8 +2159,16 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="t">Microphone</span>::stop();
     }
 
+    <span class="k">float</span> retry = <span class="n">0</span>;
+
     <span class="k">void</span> update(<span class="k">float</span> dt)
     {
+        <span class="c">// Where the player is asked first (a phone), it is heard once they say yes.</span>
+        <span class="k">if</span> (!there &amp;&amp; (retry += dt) &gt; <span class="n">1</span>)
+        {
+            retry = <span class="n">0</span>;
+            there = <span class="t">Microphone</span>::listen();
+        }
         <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;left&quot;</span>)) voice = (voice + voices.length() - <span class="n">1</span>) % voices.length();
         <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;right&quot;</span>)) voice = (voice + <span class="n">1</span>) % voices.length();
         <span class="c">// Which microphone: the system&#x27;s own, then each there is, round and round.</span>
@@ -17967,14 +17981,14 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         c.roundRect(<span class="n">20</span>, <span class="n">20</span>, <span class="n">980</span>, <span class="n">136</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.5f</span>));
         <span class="k">string</span> how;
         <span class="k">if</span> (!<span class="t">Space</span>::canTrace)
-            how = <span class="s">&quot;This GPU can&#x27;t trace rays: shadow maps and the sky, as before. Rays need Vulkan, Direct3D 12 or Metal.&quot;</span>;
+            how = <span class="s">&quot;No ray tracing on this GPU: shadow maps, and the sky in what shines, instead&quot;</span>;
         <span class="k">else</span> <span class="k">if</span> (<span class="t">Space</span>::traced)
             how = <span class="t">Space</span>::rayReflections ? <span class="s">&quot;Ray traced: every light&#x27;s shadow, and real reflections&quot;</span> : <span class="s">&quot;Ray traced: every light&#x27;s shadow; reflections of the sky only&quot;</span>;
         <span class="k">else</span>
             how = <span class="s">&quot;Rasterised: shadow maps for the sun, one spotlight and one lantern; the sky in what shines&quot;</span>;
         c.text(big, <span class="s">&quot;Ray Tracing&quot;</span>, <span class="n">40</span>, <span class="n">30</span>);
         c.text(font, how, <span class="n">40</span>, <span class="n">76</span>);
-        <span class="k">string</span> keys = <span class="t">Space</span>::canTrace ? <span class="s">&quot;Accept: rays &quot;</span> + (<span class="t">Space</span>::rayTracing ? <span class="s">&quot;off&quot;</span> : <span class="s">&quot;on&quot;</span>) + <span class="s">&quot;    Up, down: reflections &quot;</span> + (<span class="t">Space</span>::rayReflections ? <span class="s">&quot;off&quot;</span> : <span class="s">&quot;on&quot;</span>) : <span class="s">&quot;Another GPU may: --gpu, or the gpu setting&quot;</span>;
+        <span class="k">string</span> keys = <span class="t">Space</span>::canTrace ? <span class="s">&quot;Accept: rays &quot;</span> + (<span class="t">Space</span>::rayTracing ? <span class="s">&quot;off&quot;</span> : <span class="s">&quot;on&quot;</span>) + <span class="s">&quot;    Up, down: reflections &quot;</span> + (<span class="t">Space</span>::rayReflections ? <span class="s">&quot;off&quot;</span> : <span class="s">&quot;on&quot;</span>) : <span class="s">&quot;Rays need a GPU that can trace them&quot;</span>;
         c.text(font, keys + <span class="s">&quot;    &quot;</span> + <span class="t">App</span>::gpu + <span class="s">&quot;  &quot;</span> + formatInt(<span class="k">int</span>(<span class="t">App</span>::fps + <span class="n">0.5f</span>)) + <span class="s">&quot; fps&quot;</span>, <span class="n">40</span>, <span class="n">112</span>);
     }
 }
@@ -18074,14 +18088,14 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         c.roundRect(<span class="n">20</span>, <span class="n">20</span>, <span class="n">1000</span>, <span class="n">136</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.5f</span>));
         <span class="k">string</span> how;
         <span class="k">if</span> (!<span class="t">Space</span>::canTrace)
-            how = <span class="s">&quot;This GPU can&#x27;t trace rays: shadow maps, as before. Rays need Vulkan, Direct3D 12 or Metal.&quot;</span>;
+            how = <span class="s">&quot;No ray tracing on this GPU: shadow maps instead&quot;</span>;
         <span class="k">else</span> <span class="k">if</span> (<span class="t">Space</span>::traced)
             how = <span class="s">&quot;Traced: the sun &quot;</span> + formatFloat(suns[sun], <span class="s">&quot;&quot;</span>, <span class="n">0</span>, <span class="n">1</span>) + <span class="s">&quot; degrees wide&quot;</span> + (occlusion ? <span class="s">&quot;, corners darkened&quot;</span> : <span class="s">&quot;, corners not darkened&quot;</span>);
         <span class="k">else</span>
             how = <span class="s">&quot;Rasterised: shadow maps, as sharp near as far&quot;</span>;
         c.text(big, <span class="s">&quot;Traced Hills&quot;</span>, <span class="n">40</span>, <span class="n">30</span>);
         c.text(font, how, <span class="n">40</span>, <span class="n">76</span>);
-        <span class="k">string</span> keys = <span class="t">Space</span>::canTrace ? <span class="s">&quot;Accept: rays &quot;</span> + (<span class="t">Space</span>::rayTracing ? <span class="s">&quot;off&quot;</span> : <span class="s">&quot;on&quot;</span>) + <span class="s">&quot;    Up, down: the sun&#x27;s width    Left, right: corners&quot;</span> : <span class="s">&quot;Another GPU may: --gpu, or the gpu setting&quot;</span>;
+        <span class="k">string</span> keys = <span class="t">Space</span>::canTrace ? <span class="s">&quot;Accept: rays &quot;</span> + (<span class="t">Space</span>::rayTracing ? <span class="s">&quot;off&quot;</span> : <span class="s">&quot;on&quot;</span>) + <span class="s">&quot;    Up, down: the sun&#x27;s width    Left, right: corners&quot;</span> : <span class="s">&quot;Rays need a GPU that can trace them&quot;</span>;
         c.text(font, keys + <span class="s">&quot;    &quot;</span> + <span class="t">App</span>::gpu + <span class="s">&quot;  &quot;</span> + formatInt(<span class="k">int</span>(<span class="t">App</span>::fps + <span class="n">0.5f</span>)) + <span class="s">&quot; fps&quot;</span>, <span class="n">40</span>, <span class="n">112</span>);
     }
 }
