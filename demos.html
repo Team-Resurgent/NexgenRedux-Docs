@@ -4105,7 +4105,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </code></pre></details></div>
 <div data-find="settings volumes and controls, remembered next time settings"><h3 id="demo-settings">Settings</h3><p>Volumes and controls, remembered next time</p>
 <div class="shots"><img loading="lazy" src="screenshots/settings.png" alt="Settings"></div>
-<details><summary><code>settings/main.as</code> <span class="tag">193 lines</span></summary><pre><code><span class="c">// Volumes, bindings, whether the stick can move a pointer, whether pads rumble, and where rooms meet on the internet; on a</span>
+<details><summary><code>settings/main.as</code> <span class="tag">195 lines</span></summary><pre><code><span class="c">// Volumes, bindings, whether the stick can move a pointer, whether pads rumble, and where rooms meet on the internet; on a</span>
 <span class="c">// touch device the on-screen pad&#x27;s size, how much of it shows, and its clicks too. The engine keeps them between runs.</span>
 
 <span class="k">class</span> <span class="t">SettingsScreen</span> : <span class="t">Screen</span>
@@ -4237,7 +4237,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; rows(); i++)
         {
             <span class="k">float</span> y = <span class="n">90</span> + <span class="k">float</span>(i) * rowHeight() + (i &gt;= <span class="n">3</span> ? <span class="n">12.0f</span> : <span class="n">0.0f</span>) + (i &gt;= firstAction() &amp;&amp; touchRows() &gt; <span class="n">0</span> ? <span class="n">12.0f</span> : <span class="n">0.0f</span>);
-            <span class="k">if</span> (i == chosen) c.roundRect(<span class="n">60</span>, y - <span class="n">3</span>, <span class="n">1160</span>, rowHeight() - <span class="n">3</span>, <span class="n">10</span>, <span class="t">Color</span>(<span class="n">0.2f</span>, <span class="n">0.28f</span>, <span class="n">0.44f</span>));
+            <span class="c">// Centred on the text&#x27;s capitals, which are about 14.5 below where its line starts.</span>
+            <span class="k">float</span> bar = touchRows() &gt; <span class="n">0</span> ? rowHeight() - <span class="n">1</span> : <span class="n">37.0f</span>;
+            <span class="k">if</span> (i == chosen) c.roundRect(<span class="n">60</span>, y + <span class="n">14.5f</span> - bar * <span class="n">0.5f</span>, <span class="n">1160</span>, bar, <span class="n">10</span>, <span class="t">Color</span>(<span class="n">0.2f</span>, <span class="n">0.28f</span>, <span class="n">0.44f</span>));
             <span class="k">if</span> (i &lt; <span class="n">3</span>)
             {
                 c.text(font, volumes[i], <span class="n">80</span>, y);
