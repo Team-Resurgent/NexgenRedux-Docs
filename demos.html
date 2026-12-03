@@ -2126,7 +2126,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </section>
 <section id="sound" data-title="sound"><h2>Sound</h2>
 <div data-find="microphone how loud it is, what it hears, and playing it back microphone"><h3 id="demo-microphone">Microphone</h3><p>How loud it is, what it hears, and playing it back</p>
-<details><summary><code>microphone/main.as</code> <span class="tag">125 lines</span></summary><pre><code><span class="c">// The microphone: how loud it is now, what it has heard as a line going by, and, holding Accept, a few seconds kept</span>
+<details><summary><code>microphone/main.as</code> <span class="tag">128 lines</span></summary><pre><code><span class="c">// The microphone: how loud it is now, what it has heard as a line going by, and, holding Accept, a few seconds kept</span>
 <span class="c">// and played back as they were, high or low. Up and down choose which microphone, as a game&#x27;s own settings might.</span>
 
 <span class="k">class</span> <span class="t">MicrophoneScreen</span> : <span class="t">Screen</span>
@@ -2231,24 +2231,27 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         c.text(big, <span class="s">&quot;Microphone&quot;</span>, <span class="n">60</span>, <span class="n">50</span>, <span class="t">White</span>);
         <span class="k">if</span> (!there)
         {
-            c.text(font, <span class="s">&quot;There is no microphone here: on a computer, one plugged in; on the original Xbox, a Communicator.&quot;</span>, <span class="n">60</span>, <span class="n">140</span>, <span class="t">Gray</span>);
+            c.text(font, <span class="s">&quot;No microphone, or not allowed: plug one in, allow it on a phone, or a Communicator on an original Xbox.&quot;</span>, <span class="n">60</span>, <span class="n">140</span>, <span class="t">Gray</span>);
             <span class="k">return</span>;
         }
         <span class="k">float</span> level = <span class="t">Microphone</span>::level;
         c.roundRect(<span class="n">60</span>, <span class="n">140</span>, <span class="n">1160</span>, <span class="n">36</span>, <span class="n">18</span>, <span class="t">Color</span>(<span class="n">0.12f</span>, <span class="n">0.15f</span>, <span class="n">0.22f</span>));
         c.roundRect(<span class="n">60</span>, <span class="n">140</span>, max(<span class="n">36</span>, <span class="n">1160</span> * min(level * <span class="n">2</span>, <span class="n">1</span>)), <span class="n">36</span>, <span class="n">18</span>, level &gt; <span class="n">0.4f</span> ? <span class="t">Red</span> : level &gt; <span class="n">0.15f</span> ? <span class="t">Yellow</span> : <span class="t">Green</span>);
         c.text(font, <span class="s">&quot;How loud it is now&quot;</span>, <span class="n">60</span>, <span class="n">190</span>, <span class="t">Gray</span>);
-        <span class="c">// What it heard, the last few seconds, the newest at the right.</span>
-        c.roundRect(<span class="n">60</span>, <span class="n">240</span>, <span class="n">1160</span>, <span class="n">300</span>, <span class="n">16</span>, <span class="t">Color</span>(<span class="n">0.08f</span>, <span class="n">0.1f</span>, <span class="n">0.16f</span>));
+        <span class="c">// What it heard, the last few seconds, the newest at the right. With a pad drawn on the screen, shorter, and the</span>
+        <span class="c">// words above its Back and Start and clear of its d-pad.</span>
+        <span class="k">bool</span> pad = <span class="t">Input</span>::touchPadShown;
+        <span class="k">float</span> high = pad ? <span class="n">230</span> : <span class="n">300</span>, below = pad ? <span class="n">70</span> : <span class="n">0</span>, left = pad ? <span class="n">210</span> : <span class="n">60</span>;
+        c.roundRect(<span class="n">60</span>, <span class="n">240</span>, <span class="n">1160</span>, high, <span class="n">16</span>, <span class="t">Color</span>(<span class="n">0.08f</span>, <span class="n">0.1f</span>, <span class="n">0.16f</span>));
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; line.length(); i++)
         {
             <span class="k">float</span> v = line[(lineAt + i) % line.length()];
-            <span class="k">float</span> h = max(<span class="n">2</span>, v * <span class="n">280</span>);
-            c.rect(<span class="n">70</span> + <span class="k">float</span>(i) * <span class="n">2.85f</span>, <span class="n">390</span> - h / <span class="n">2</span>, <span class="n">2</span>, h, keeping ? <span class="t">Red</span> : <span class="t">Color</span>(<span class="n">0.4f</span>, <span class="n">0.8f</span>, <span class="n">1</span>));
+            <span class="k">float</span> h = max(<span class="n">2</span>, v * (high - <span class="n">20</span>));
+            c.rect(<span class="n">70</span> + <span class="k">float</span>(i) * <span class="n">2.85f</span>, <span class="n">240</span> + high / <span class="n">2</span> - h / <span class="n">2</span>, <span class="n">2</span>, h, keeping ? <span class="t">Red</span> : <span class="t">Color</span>(<span class="n">0.4f</span>, <span class="n">0.8f</span>, <span class="n">1</span>));
         }
-        c.text(font, said, <span class="n">60</span>, <span class="n">570</span>, keeping ? <span class="t">Red</span> : <span class="t">White</span>);
-        c.text(font, <span class="s">&quot;Played back: &quot;</span> + voices[voice] + <span class="s">&quot;     Left, right: another&quot;</span>, <span class="n">60</span>, <span class="n">620</span>, <span class="t">Gray</span>);
-        c.text(font, <span class="s">&quot;Listening to: &quot;</span> + (which &lt; <span class="n">0</span> ? <span class="s">&quot;the system&#x27;s own&quot;</span> : microphones[which]) + (microphones.length() &gt; <span class="n">0</span> ? <span class="s">&quot;     Up, down: another&quot;</span> : <span class="s">&quot;&quot;</span>), <span class="n">60</span>, <span class="n">660</span>, <span class="t">Gray</span>);
+        c.text(font, said, left, <span class="n">570</span> - below, keeping ? <span class="t">Red</span> : <span class="t">White</span>);
+        c.text(font, <span class="s">&quot;Played back: &quot;</span> + voices[voice] + <span class="s">&quot;     Left, right: another&quot;</span>, left, <span class="n">615</span> - below - (pad ? <span class="n">5</span> : <span class="n">0</span>), <span class="t">Gray</span>);
+        c.text(font, <span class="s">&quot;Listening to: &quot;</span> + (which &lt; <span class="n">0</span> ? <span class="s">&quot;the system&#x27;s own&quot;</span> : microphones[which]) + (microphones.length() &gt; <span class="n">0</span> ? <span class="s">&quot;     Up, down: another&quot;</span> : <span class="s">&quot;&quot;</span>), left, <span class="n">660</span> - below - (pad ? <span class="n">10</span> : <span class="n">0</span>), <span class="t">Gray</span>);
     }
 }
 </code></pre></details></div>
