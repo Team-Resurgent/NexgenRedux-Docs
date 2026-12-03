@@ -58,15 +58,16 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <div class="page"><nav><a href="#main-menu">Main menu</a><a href="#this-machine">This machine</a><a href="#drawing">Drawing</a><a href="#sprites">Sprites</a><a href="#sound">Sound</a><a href="#effects">Effects</a><a href="#interface">Interface</a><a href="#engine">Engine</a><a href="#games">Games</a><a href="#scene">Scene</a><a href="#3d">3D</a><a href="#network">Network</a></nav><main><h1>Demos</h1><p class="lead">Every screen of the showcase, with its whole script.</p><section id="main-menu" data-title="main menu"><h2>Main menu</h2>
 <div data-find="nexgen showcase everything the engine can do main"><h3 id="demo-main">Nexgen showcase</h3><p>Everything the engine can do</p>
 <div class="shots"><img loading="lazy" src="screenshots/main.png" alt="Nexgen showcase"></div>
-<details><summary><code>main/main.as</code> <span class="tag">148 lines</span></summary><pre><code><span class="c">// The home screen: a tile for every other screen that was found.</span>
+<details><summary><code>main/main.as</code> <span class="tag">166 lines</span></summary><pre><code><span class="c">// The home screen: a tile for every other screen that was found.</span>
 
 <span class="k">class</span> <span class="t">MainScreen</span> : <span class="t">Screen</span>
 {
     <span class="t">Widget</span>@ list;
     <span class="t">Widget</span>@ status;
+    <span class="t">Widget</span>@ menuRoom;   <span class="c">// room for the menu button a touch screen has in the corner</span>
     <span class="t">Widget</span>@ help;
     <span class="t">Widget</span>@ underHelp;   <span class="c">// room for the on-screen pad&#x27;s Back and Start, while it shows</span>
-    <span class="k">bool</span> helpForPad = <span class="k">false</span>;
+    <span class="k">int</span> helpFor = <span class="n">0</span>;   <span class="c">// 0 keys, 1 a pad, 2 a finger</span>
     <span class="k">array</span>&lt;<span class="k">uint</span>&gt; tiles;      <span class="c">// indices of the screens on offer, in their order</span>
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; headings; <span class="c">// each category&#x27;s heading, as it is written, and the category it is for</span>
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; headingFor;
@@ -88,6 +89,10 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
     <span class="k">void</span> onEnter()
     {
+        <span class="c">// On a touch device with no pad, the demos are played with one drawn on the screen; the tiles here are tapped.</span>
+        <span class="t">Input</span>::touchPadStart = <span class="t">TouchPadFull</span>;
+        <span class="t">Input</span>::touchPad = <span class="t">TouchPadOff</span>;
+
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; <span class="t">Screens</span>::count; i++)
             <span class="k">if</span> (<span class="t">Screens</span>::id(i) != <span class="s">&quot;main&quot;</span>)
                 tiles.insertLast(i);
@@ -103,6 +108,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         names.label(<span class="s">&quot;A showcase of the engine, &quot;</span> + <span class="t">App</span>::version + <span class="s">&quot;. Every tile is one script.&quot;</span>, <span class="s">&quot;small&quot;</span>);
         @status = top.label(<span class="s">&quot;&quot;</span>, <span class="s">&quot;small&quot;</span>);
         status.self = <span class="t">PlaceStart</span>;
+        @menuRoom = top.space(<span class="n">64</span>);
+        menuRoom.visible = <span class="t">Input</span>::touchMenuShown;
         <span class="c">// One list, broken by a heading where each category starts: what only this machine has comes first, to test it.</span>
         <span class="k">array</span>&lt;<span class="k">string</span>&gt; categories = { <span class="s">&quot;This machine&quot;</span> };
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; tiles.length(); i++)
@@ -132,7 +139,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             }
         }
         list.focus();
-        helpForPad = <span class="t">Input</span>::usingPad || <span class="t">Input</span>::touchPadShown;
+        helpFor = helpNow();
         @help = page.label(helpText(), <span class="s">&quot;small&quot;</span>);
         help.self = <span class="t">PlaceCenter</span>;
         @underHelp = page.space(<span class="n">84</span>);
@@ -177,18 +184,29 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
     <span class="k">string</span> helpText()
     {
-        <span class="k">return</span> helpForPad ? <span class="s">&quot;A  open     Start  menu     Hold Back  menu from anywhere&quot;</span> : <span class="s">&quot;Enter  open     Arrows  move     Escape  menu from anywhere&quot;</span>;
+        <span class="k">if</span> (helpFor == <span class="n">1</span>) <span class="k">return</span> <span class="s">&quot;A  open     Start  menu     Hold Back  menu from anywhere&quot;</span>;
+        <span class="k">if</span> (helpFor == <span class="n">2</span>) <span class="k">return</span> <span class="s">&quot;Tap a tile to open it     The button in the corner is the menu&quot;</span>;
+        <span class="k">return</span> <span class="s">&quot;Enter  open     Arrows  move     Escape  menu from anywhere&quot;</span>;
+    }
+
+    <span class="c">// A pad&#x27;s buttons once one is used, or drawn on the screen; a finger&#x27;s where only the menu button is; the keys&#x27; again</span>
+    <span class="c">// once they are used.</span>
+    <span class="k">int</span> helpNow()
+    {
+        <span class="k">if</span> (<span class="t">Input</span>::usingPad || <span class="t">Input</span>::touchPadShown) <span class="k">return</span> <span class="n">1</span>;
+        <span class="k">return</span> <span class="t">Input</span>::touchMenuShown ? <span class="n">2</span> : <span class="n">0</span>;
     }
 
     <span class="k">void</span> update(<span class="k">float</span> dt)
     {
-        <span class="c">// A pad&#x27;s buttons once one is used, or drawn on the screen; the keys&#x27; again once they are used.</span>
-        <span class="k">bool</span> forPad = <span class="t">Input</span>::usingPad || <span class="t">Input</span>::touchPadShown;
-        <span class="k">if</span> (forPad != helpForPad)
+        <span class="k">int</span> now = helpNow();
+        <span class="k">if</span> (now != helpFor)
         {
-            helpForPad = forPad;
+            helpFor = now;
             help.text = helpText();
         }
+        <span class="k">if</span> (menuRoom.visible != <span class="t">Input</span>::touchMenuShown)
+            menuRoom.visible = <span class="t">Input</span>::touchMenuShown;
         <span class="k">if</span> (underHelp.visible != <span class="t">Input</span>::touchPadShown)
             underHelp.visible = <span class="t">Input</span>::touchPadShown;
         status.text = <span class="t">App</span>::platform + <span class="s">&quot;  |  &quot;</span> + <span class="t">App</span>::gpu + <span class="s">&quot;  |  &quot;</span> + formatInt(<span class="k">int</span>(<span class="t">App</span>::fps + <span class="n">0.5f</span>)) + <span class="s">&quot; fps&quot;</span>;
@@ -3917,7 +3935,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </code></pre></details></div>
 <div data-find="input everything you press, live, on every device input"><h3 id="demo-input">Input</h3><p>Everything you press, live, on every device</p>
 <div class="shots"><img loading="lazy" src="screenshots/input.png" alt="Input"></div>
-<details><summary><code>input/main.as</code> <span class="tag">147 lines</span></summary><pre><code><span class="c">// Everything that is pressed, on every device: actions, pads, the mouse&#x27;s five buttons and its wheel both ways, keys as</span>
+<details><summary><code>input/main.as</code> <span class="tag">150 lines</span></summary><pre><code><span class="c">// Everything that is pressed, on every device: actions, pads, the mouse&#x27;s five buttons and its wheel both ways, keys as</span>
 <span class="c">// they go down and up, gestures on a touch screen, the original Xbox&#x27;s DVD remote; and all of it recorded and replayed.</span>
 
 <span class="k">class</span> <span class="t">InputScreen</span> : <span class="t">Screen</span>
@@ -3938,6 +3956,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="k">float</span> across = <span class="n">0</span>;
     <span class="k">string</span> recording = <span class="s">&quot;&quot;</span>;
     <span class="k">string</span> status = <span class="s">&quot;R records, S stops, P plays it back&quot;</span>;
+
+    <span class="c">// The touches are shown here as they are, not taken by a pad drawn over them.</span>
+    <span class="k">void</span> onEnter() { <span class="t">Input</span>::touchPad = <span class="t">TouchPadOff</span>; }
 
     <span class="k">void</span> update(<span class="k">float</span> dt)
     {
