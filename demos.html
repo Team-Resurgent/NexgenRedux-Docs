@@ -489,7 +489,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 }
 </code></pre></details></div>
 <div data-find="xbox 360 players, pads, drives and the 360&#x27;s own boxes xbox360"><h3 id="demo-xbox360">Xbox 360</h3><p>Players, pads, drives and the 360&#x27;s own boxes</p>
-<details><summary><code>xbox360/main.as</code> <span class="tag">186 lines</span></summary><pre><code><span class="c">// The Xbox 360 as the system has it: who is signed in, their avatars (or pictures), what pads are in, its drives, the</span>
+<details><summary><code>xbox360/main.as</code> <span class="tag">189 lines</span></summary><pre><code><span class="c">// The Xbox 360 as the system has it: who is signed in, their avatars (or pictures), what pads are in, its drives, the</span>
 <span class="c">// guide, LZX, a profile setting, the Kinect and chat voice. Two cards open the system&#x27;s own keyboard and message box.</span>
 <span class="c">// Nothing is written. What can change is read again every second.</span>
 
@@ -615,7 +615,10 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             <span class="k">bool</span> here = <span class="t">Xbox360</span>::signedIn(p);
             machinePut(<span class="s">&quot;who&quot;</span> + p, here ? <span class="t">Xbox360</span>::playerName(p) : <span class="s">&quot;Not signed in&quot;</span>);
             <span class="k">int</span> kind = <span class="t">Xbox360</span>::padKind(p);
-            machinePut(<span class="s">&quot;pad&quot;</span> + p, kind &lt; <span class="n">0</span> ? <span class="s">&quot;No pad&quot;</span> : <span class="k">uint</span>(kind) &lt; kinds.length() &amp;&amp; kinds[kind] != <span class="s">&quot;&quot;</span> ? kinds[kind] : <span class="s">&quot;Pad kind &quot;</span> + kind);
+            <span class="k">string</span> pad = kind &lt; <span class="n">0</span> ? <span class="s">&quot;No pad&quot;</span> : <span class="k">uint</span>(kind) &lt; kinds.length() &amp;&amp; kinds[kind] != <span class="s">&quot;&quot;</span> ? kinds[kind] : <span class="s">&quot;Pad kind &quot;</span> + kind;
+            <span class="k">if</span> (kind &gt;= <span class="n">0</span>)
+                pad += (<span class="t">Xbox360</span>::padFlags(p) &amp; 0x2) != <span class="n">0</span> ? <span class="s">&quot;, wireless&quot;</span> : <span class="s">&quot;, wired&quot;</span>;
+            machinePut(<span class="s">&quot;pad&quot;</span> + p, pad);
             <span class="k">if</span> (pictures[p] <span class="k">is</span> <span class="k">null</span> &amp;&amp; here)
             {
                 <span class="t">Pixels</span>@ face = <span class="t">Xbox360</span>::playerPicture(p);
