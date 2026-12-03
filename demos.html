@@ -613,7 +613,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="k">for</span> (<span class="k">uint</span> p = <span class="n">0</span>; p &lt; <span class="n">4</span>; p++)
         {
             <span class="k">bool</span> here = <span class="t">Xbox360</span>::signedIn(p);
-            machinePut(<span class="s">&quot;who&quot;</span> + p, here ? <span class="t">Xbox360</span>::playerName(p) : <span class="s">&quot;Nobody signed in&quot;</span>);
+            machinePut(<span class="s">&quot;who&quot;</span> + p, here ? <span class="t">Xbox360</span>::playerName(p) : <span class="s">&quot;Not signed in&quot;</span>);
             <span class="k">int</span> kind = <span class="t">Xbox360</span>::padKind(p);
             machinePut(<span class="s">&quot;pad&quot;</span> + p, kind &lt; <span class="n">0</span> ? <span class="s">&quot;No pad&quot;</span> : <span class="k">uint</span>(kind) &lt; kinds.length() &amp;&amp; kinds[kind] != <span class="s">&quot;&quot;</span> ? kinds[kind] : <span class="s">&quot;Pad kind &quot;</span> + kind);
             <span class="k">if</span> (pictures[p] <span class="k">is</span> <span class="k">null</span> &amp;&amp; here)
