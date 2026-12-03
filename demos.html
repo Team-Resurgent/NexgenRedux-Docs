@@ -58,12 +58,15 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 <div class="page"><nav><a href="#main-menu">Main menu</a><a href="#this-machine">This machine</a><a href="#drawing">Drawing</a><a href="#sprites">Sprites</a><a href="#sound">Sound</a><a href="#effects">Effects</a><a href="#interface">Interface</a><a href="#engine">Engine</a><a href="#games">Games</a><a href="#scene">Scene</a><a href="#3d">3D</a><a href="#network">Network</a></nav><main><h1>Demos</h1><p class="lead">Every screen of the showcase, with its whole script.</p><section id="main-menu" data-title="main menu"><h2>Main menu</h2>
 <div data-find="nexgen showcase everything the engine can do main"><h3 id="demo-main">Nexgen showcase</h3><p>Everything the engine can do</p>
 <div class="shots"><img loading="lazy" src="screenshots/main.png" alt="Nexgen showcase"></div>
-<details><summary><code>main/main.as</code> <span class="tag">128 lines</span></summary><pre><code><span class="c">// The home screen: a tile for every other screen that was found.</span>
+<details><summary><code>main/main.as</code> <span class="tag">148 lines</span></summary><pre><code><span class="c">// The home screen: a tile for every other screen that was found.</span>
 
 <span class="k">class</span> <span class="t">MainScreen</span> : <span class="t">Screen</span>
 {
     <span class="t">Widget</span>@ list;
     <span class="t">Widget</span>@ status;
+    <span class="t">Widget</span>@ help;
+    <span class="t">Widget</span>@ underHelp;   <span class="c">// room for the on-screen pad&#x27;s Back and Start, while it shows</span>
+    <span class="k">bool</span> helpForPad = <span class="k">false</span>;
     <span class="k">array</span>&lt;<span class="k">uint</span>&gt; tiles;      <span class="c">// indices of the screens on offer, in their order</span>
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; headings; <span class="c">// each category&#x27;s heading, as it is written, and the category it is for</span>
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; headingFor;
@@ -129,8 +132,11 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             }
         }
         list.focus();
-        <span class="t">Widget</span>@ help = page.label(<span class="t">Input</span>::usingPad ? <span class="s">&quot;A  open     Start  menu     Hold Back  menu from anywhere&quot;</span> : <span class="s">&quot;Enter  open     Arrows  move     Escape  menu from anywhere&quot;</span>, <span class="s">&quot;small&quot;</span>);
+        helpForPad = <span class="t">Input</span>::usingPad || <span class="t">Input</span>::touchPadShown;
+        @help = page.label(helpText(), <span class="s">&quot;small&quot;</span>);
         help.self = <span class="t">PlaceCenter</span>;
+        @underHelp = page.space(<span class="n">84</span>);
+        underHelp.visible = <span class="t">Input</span>::touchPadShown;
     }
 
     <span class="k">void</span> tile(<span class="t">Widget</span>@ grid, <span class="k">uint</span> screen)
@@ -169,8 +175,22 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
     <span class="k">void</span> onOpen(<span class="t">Widget</span>@ w) { <span class="t">Screens</span>::push(<span class="t">Screens</span>::id(<span class="k">uint</span>(w.tag))); }
 
+    <span class="k">string</span> helpText()
+    {
+        <span class="k">return</span> helpForPad ? <span class="s">&quot;A  open     Start  menu     Hold Back  menu from anywhere&quot;</span> : <span class="s">&quot;Enter  open     Arrows  move     Escape  menu from anywhere&quot;</span>;
+    }
+
     <span class="k">void</span> update(<span class="k">float</span> dt)
     {
+        <span class="c">// A pad&#x27;s buttons once one is used, or drawn on the screen; the keys&#x27; again once they are used.</span>
+        <span class="k">bool</span> forPad = <span class="t">Input</span>::usingPad || <span class="t">Input</span>::touchPadShown;
+        <span class="k">if</span> (forPad != helpForPad)
+        {
+            helpForPad = forPad;
+            help.text = helpText();
+        }
+        <span class="k">if</span> (underHelp.visible != <span class="t">Input</span>::touchPadShown)
+            underHelp.visible = <span class="t">Input</span>::touchPadShown;
         status.text = <span class="t">App</span>::platform + <span class="s">&quot;  |  &quot;</span> + <span class="t">App</span>::gpu + <span class="s">&quot;  |  &quot;</span> + formatInt(<span class="k">int</span>(<span class="t">App</span>::fps + <span class="n">0.5f</span>)) + <span class="s">&quot; fps&quot;</span>;
     }
 
@@ -2081,7 +2101,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </code></pre></details></div>
 </section>
 <section id="sound" data-title="sound"><h2>Sound</h2>
-<div data-find="microphone how loud it is, what it hears, and what it heard played back microphone"><h3 id="demo-microphone">Microphone</h3><p>How loud it is, what it hears, and what it heard played back</p>
+<div data-find="microphone how loud it is, what it hears, and playing it back microphone"><h3 id="demo-microphone">Microphone</h3><p>How loud it is, what it hears, and playing it back</p>
 <details><summary><code>microphone/main.as</code> <span class="tag">117 lines</span></summary><pre><code><span class="c">// The microphone: how loud it is now, what it has heard as a line going by, and, holding Accept, a few seconds kept</span>
 <span class="c">// and played back as they were, high or low. Up and down choose which microphone, as a game&#x27;s own settings might.</span>
 
