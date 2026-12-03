@@ -1118,7 +1118,7 @@ room.host(<span class="s">&quot;my game&quot;</span>, <span class="s">&quot;Sam&
 <p><code>Input::touchMenuShown</code> says whether it is drawn now, to leave the corner free. The engine&#x27;s menu is chosen by a tap.</p>
 <p>How the pad looks is the player&#x27;s, kept with the other settings: <code>Input::touchPadSize</code> (0.75 to 1.5 of how it starts) and</p>
 <p><code>Input::touchPadOpacity</code> (0.2 to 1, how much of it shows), and <code>Input::touchClicks</code>, a click felt under the thumb as one</p>
-<p>of its controls is pressed, a thing on the page is chosen by a tap, or the engine&#x27;s menu is, where the phone&#x27;s own touch feedback is on. The <b>Settings</b> showcase has them, on a touch device.</p>
+<p>of its controls is pressed, a thing on the page is chosen by a tap, or the engine&#x27;s menu is. The <b>Settings</b> showcase has them, on a touch device.</p>
 <pre><code><span class="t">Input</span>::touchPadStart = <span class="t">TouchPadFull</span>;    <span class="c">// every screen from now on, once for the whole game</span>
 <span class="t">Input</span>::touchPad = <span class="t">TouchPadTwinSticks</span>;   <span class="c">// this screen: or TouchPadDpad, TouchPadStick, TouchPadFull, TouchPadOff</span>
 <span class="k">if</span> (<span class="t">Input</span>::touchPadShown) hudBottom = <span class="n">0.7f</span>;   <span class="c">// keep what matters out from under it</span></code></pre>
