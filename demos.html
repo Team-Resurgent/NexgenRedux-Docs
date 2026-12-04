@@ -19473,6 +19473,158 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
+<div data-find="jelly soft bodies: jellies, a soft pile, a poke, a bounce jelly"><h3 id="demo-jelly">Jelly</h3><p>Soft bodies: jellies, a soft pile, a poke, a bounce</p>
+<details><summary><code>jelly/main.as</code> <span class="tag">150 lines</span></summary><pre><code><span class="c">// Jelly: entities made soft with softBody(), a skin of points held by springs and kept full, pulled back to their own</span>
+<span class="c">// shape as they turn. Four jellies from wobbly to firm with balls dropped on them, a pile of soft things in a tray,</span>
+<span class="c">// and a big jelly poked now and then beside a water balloon that keeps bouncing.</span>
+
+<span class="k">class</span> <span class="t">JellyScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">54</span>);
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;Jellies&quot;</span>, <span class="s">&quot;A pile&quot;</span>, <span class="s">&quot;Poked&quot;</span> };
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; notes = { <span class="s">&quot;Stiffness 0.15, 0.35, 0.6 and 0.9: a ball dropped on each in turn&quot;</span>, <span class="s">&quot;Balls and boxes, soft, resting on one another&quot;</span>,
+                            <span class="s">&quot;Poked with softPoke; a water balloon, pushed up now and then&quot;</span> };
+    <span class="k">uint</span> scene = <span class="n">0</span>;
+    <span class="k">float</span> shownFor = <span class="n">0</span>, since = <span class="n">0</span>, turn = <span class="n">0</span>, hop = <span class="n">0</span>;
+    <span class="k">uint</span> dropped = <span class="n">0</span>;
+    <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; things;
+    <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; softs;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Mesh</span>@ floor = <span class="t">Mesh</span>();
+        <span class="k">for</span> (<span class="k">int</span> z = -<span class="n">6</span>; z &lt; <span class="n">6</span>; z++)
+            <span class="k">for</span> (<span class="k">int</span> x = -<span class="n">6</span>; x &lt; <span class="n">6</span>; x++)
+            {
+                <span class="k">float</span> a = <span class="k">float</span>(x) * <span class="n">2</span>, b = <span class="k">float</span>(z) * <span class="n">2</span>;
+                floor.quad(<span class="t">Vec3</span>(a, <span class="n">0</span>, b + <span class="n">2</span>), <span class="t">Vec3</span>(a + <span class="n">2</span>, <span class="n">0</span>, b + <span class="n">2</span>), <span class="t">Vec3</span>(a + <span class="n">2</span>, <span class="n">0</span>, b), <span class="t">Vec3</span>(a, <span class="n">0</span>, b), (x + z) % <span class="n">2</span> == <span class="n">0</span> ? <span class="t">Color</span>(<span class="n">0.46f</span>, <span class="n">0.44f</span>, <span class="n">0.5f</span>) : <span class="t">Color</span>(<span class="n">0.4f</span>, <span class="n">0.38f</span>, <span class="n">0.44f</span>));
+            }
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>)).mesh(floor);
+        <span class="t">Space</span>::ground(<span class="n">0</span>);
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.16f</span>, <span class="n">0.2f</span>, <span class="n">0.36f</span>), <span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.45f</span>, <span class="n">0.56f</span>));
+        <span class="t">Space</span>::fog(<span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.45f</span>, <span class="n">0.56f</span>), <span class="n">18</span>, <span class="n">45</span>);
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.85f</span>, <span class="n">0.5f</span>), <span class="t">Color</span>(<span class="n">1.0f</span>, <span class="n">0.95f</span>, <span class="n">0.88f</span>));
+        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.55f</span>, <span class="n">0.55f</span>, <span class="n">0.62f</span>), <span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.26f</span>, <span class="n">0.24f</span>));
+        <span class="t">Space</span>::shadows(<span class="n">0.55f</span>, <span class="n">12</span>);
+        use(<span class="n">0</span>);
+    }
+
+    <span class="t">Entity</span>@ thing(<span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> at, <span class="t">Solid</span> solid, <span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> size, <span class="k">const</span> <span class="t">Color</span> &amp;<span class="k">in</span> color)
+    {
+        <span class="t">Entity</span>@ e = <span class="t">Space</span>::spawn(at);
+        e.shape(solid, color);
+        e.size = size;
+        things.insertLast(e);
+        <span class="k">return</span> e;
+    }
+
+    <span class="t">Entity</span>@ soft(<span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> at, <span class="k">bool</span> ball, <span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> size, <span class="k">const</span> <span class="t">Color</span> &amp;<span class="k">in</span> color, <span class="k">float</span> stiffness, <span class="k">float</span> pressure = <span class="n">1</span>, <span class="k">float</span> mass = <span class="n">1</span>, <span class="k">uint</span> detail = <span class="n">6</span>)
+    {
+        <span class="t">Entity</span>@ e = <span class="t">Space</span>::spawn(at);
+        e.shape(ball ? <span class="t">SolidSphere</span> : <span class="t">SolidBox</span>, color);
+        e.softBody(ball ? <span class="s">&quot;ball&quot;</span> : <span class="s">&quot;box&quot;</span>, size, mass, stiffness, pressure, detail);
+        e.shine = <span class="n">0.8f</span>;
+        things.insertLast(e);
+        softs.insertLast(e);
+        <span class="k">return</span> e;
+    }
+
+    <span class="k">void</span> use(<span class="k">uint</span> n)
+    {
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; things.length(); i++)
+            things[i].destroy();
+        things.resize(<span class="n">0</span>);
+        softs.resize(<span class="n">0</span>);
+        scene = n;
+        shownFor = since = <span class="n">0</span>;
+        dropped = <span class="n">0</span>;
+        <span class="k">if</span> (n == <span class="n">0</span>)
+        {
+            <span class="k">array</span>&lt;<span class="t">Color</span>&gt; colors = { <span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.2f</span>, <span class="n">0.25f</span>), <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.6f</span>, <span class="n">0.15f</span>), <span class="t">Color</span>(<span class="n">0.35f</span>, <span class="n">0.85f</span>, <span class="n">0.3f</span>), <span class="t">Color</span>(<span class="n">0.55f</span>, <span class="n">0.3f</span>, <span class="n">0.9f</span>) };
+            <span class="k">array</span>&lt;<span class="k">float</span>&gt; stiff = { <span class="n">0.15f</span>, <span class="n">0.35f</span>, <span class="n">0.6f</span>, <span class="n">0.9f</span> };
+            <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; <span class="n">4</span>; i++)
+                soft(<span class="t">Vec3</span>(<span class="k">float</span>(i) * <span class="n">1.5f</span> - <span class="n">2.25f</span>, <span class="n">1.2f</span>, <span class="n">0</span>), <span class="k">false</span>, <span class="t">Vec3</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>), colors[i], stiff[i], <span class="n">1</span>, <span class="n">2</span>, <span class="n">7</span>);
+        }
+        <span class="k">else</span> <span class="k">if</span> (n == <span class="n">1</span>)
+        {
+            <span class="t">Color</span> wood = <span class="t">Color</span>(<span class="n">0.55f</span>, <span class="n">0.38f</span>, <span class="n">0.24f</span>);
+            thing(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.4f</span>, -<span class="n">1.6f</span>), <span class="t">SolidBox</span>, <span class="t">Vec3</span>(<span class="n">3.4f</span>, <span class="n">0.8f</span>, <span class="n">0.2f</span>), wood).cube(<span class="t">Vec3</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>));
+            thing(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.4f</span>, <span class="n">1.6f</span>), <span class="t">SolidBox</span>, <span class="t">Vec3</span>(<span class="n">3.4f</span>, <span class="n">0.8f</span>, <span class="n">0.2f</span>), wood).cube(<span class="t">Vec3</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>));
+            thing(<span class="t">Vec3</span>(-<span class="n">1.6f</span>, <span class="n">0.4f</span>, <span class="n">0</span>), <span class="t">SolidBox</span>, <span class="t">Vec3</span>(<span class="n">0.2f</span>, <span class="n">0.8f</span>, <span class="n">3.0f</span>), wood).cube(<span class="t">Vec3</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>));
+            thing(<span class="t">Vec3</span>(<span class="n">1.6f</span>, <span class="n">0.4f</span>, <span class="n">0</span>), <span class="t">SolidBox</span>, <span class="t">Vec3</span>(<span class="n">0.2f</span>, <span class="n">0.8f</span>, <span class="n">3.0f</span>), wood).cube(<span class="t">Vec3</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>));
+            <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; things.length(); i++)
+                things[i].wall = <span class="k">true</span>;
+        }
+        <span class="k">else</span>
+        {
+            thing(<span class="t">Vec3</span>(-<span class="n">0.6f</span>, <span class="n">0.1f</span>, <span class="n">0</span>), <span class="t">SolidCylinder</span>, <span class="t">Vec3</span>(<span class="n">2.6f</span>, <span class="n">0.2f</span>, <span class="n">2.6f</span>), <span class="t">Color</span>(<span class="n">0.92f</span>, <span class="n">0.94f</span>, <span class="n">0.96f</span>)).cube(<span class="t">Vec3</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>));
+            things[things.length() - <span class="n">1</span>].wall = <span class="k">true</span>;
+            soft(<span class="t">Vec3</span>(-<span class="n">0.6f</span>, <span class="n">0.95f</span>, <span class="n">0</span>), <span class="k">false</span>, <span class="t">Vec3</span>(<span class="n">1.5f</span>, <span class="n">1.4f</span>, <span class="n">1.5f</span>), <span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.75f</span>, <span class="n">0.95f</span>), <span class="n">0.2f</span>, <span class="n">1</span>, <span class="n">4</span>, <span class="n">10</span>);
+            soft(<span class="t">Vec3</span>(<span class="n">1.8f</span>, <span class="n">1.5f</span>, <span class="n">0.3f</span>), <span class="k">true</span>, <span class="t">Vec3</span>(<span class="n">0.9f</span>, <span class="n">0.9f</span>, <span class="n">0.9f</span>), <span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.45f</span>, <span class="n">0.7f</span>), <span class="n">0.06f</span>, <span class="n">1.1f</span>, <span class="n">1.5f</span>, <span class="n">8</span>);
+        }
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        shownFor += dt;
+        since += dt;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;right&quot;</span>) || (shownFor &gt; <span class="n">9</span> &amp;&amp; !<span class="t">Input</span>::usingPad &amp;&amp; !<span class="t">Input</span>::hasMouse))
+            use((scene + <span class="n">1</span>) % <span class="n">3</span>);
+        <span class="k">else</span> <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;left&quot;</span>))
+            use((scene + <span class="n">2</span>) % <span class="n">3</span>);
+        <span class="k">if</span> (scene == <span class="n">0</span> &amp;&amp; since &gt; <span class="n">1.6f</span> &amp;&amp; shownFor &gt; <span class="n">1.5f</span>)
+        {
+            since = <span class="n">0</span>;
+            <span class="t">Entity</span>@ ball = thing(<span class="t">Vec3</span>(<span class="k">float</span>(dropped % <span class="n">4</span>) * <span class="n">1.5f</span> - <span class="n">2.25f</span>, <span class="n">3.2f</span>, <span class="n">0</span>), <span class="t">SolidSphere</span>, <span class="t">Vec3</span>(<span class="n">0.45f</span>, <span class="n">0.45f</span>, <span class="n">0.45f</span>), <span class="t">Color</span>(<span class="n">0.25f</span>, <span class="n">0.25f</span>, <span class="n">0.28f</span>));
+            ball.sphere(<span class="n">0.5f</span>);
+            ball.mass = <span class="n">3</span>;
+            ball.gravity = <span class="n">1</span>;
+            ball.bounce = <span class="n">0.1f</span>;
+            ball.lifetime = <span class="n">5</span>;
+            ball.shine = <span class="n">0.9f</span>;
+            dropped++;
+        }
+        <span class="k">if</span> (scene == <span class="n">1</span> &amp;&amp; since &gt; <span class="n">0.7f</span> &amp;&amp; dropped &lt; <span class="n">14</span>)
+        {
+            since = <span class="n">0</span>;
+            <span class="k">bool</span> ball = dropped % <span class="n">3</span> != <span class="n">1</span>;
+            <span class="k">float</span> s = random(<span class="n">0.55f</span>, <span class="n">0.8f</span>);
+            soft(<span class="t">Vec3</span>(random(-<span class="n">0.8f</span>, <span class="n">0.8f</span>), <span class="n">2.6f</span>, random(-<span class="n">0.7f</span>, <span class="n">0.7f</span>)), ball, ball ? <span class="t">Vec3</span>(s, s, s) : <span class="t">Vec3</span>(s, s * <span class="n">0.8f</span>, s), hsv(random(<span class="n">0</span>, <span class="n">1</span>), <span class="n">0.65f</span>, <span class="n">1</span>), random(<span class="n">0.25f</span>, <span class="n">0.6f</span>), <span class="n">1</span>, <span class="n">1</span>, <span class="n">6</span>);
+            dropped++;
+        }
+        <span class="k">if</span> (scene == <span class="n">2</span> &amp;&amp; softs.length() == <span class="n">2</span>)
+        {
+            <span class="k">if</span> (since &gt; <span class="n">1.4f</span>)
+            {
+                since = <span class="n">0</span>;
+                <span class="t">Vec3</span> side = softs[<span class="n">0</span>].place + <span class="t">Vec3</span>(-<span class="n">0.2f</span>, <span class="n">0.3f</span>, <span class="n">0.75f</span>);
+                softs[<span class="n">0</span>].softPoke(side, <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, -<span class="n">9</span>), <span class="n">0.7f</span>);
+            }
+            hop += dt;
+            <span class="k">if</span> (hop &gt; <span class="n">2.3f</span> &amp;&amp; softs[<span class="n">1</span>].place.y &lt; <span class="n">0.6f</span>)
+            {
+                hop = <span class="n">0</span>;
+                softs[<span class="n">1</span>].softPush(<span class="t">Vec3</span>(random(-<span class="n">0.6f</span>, <span class="n">0.2f</span>), <span class="n">4.5f</span>, random(-<span class="n">0.3f</span>, <span class="n">0.3f</span>)));
+            }
+        }
+        turn += dt * <span class="n">0.15f</span>;
+        <span class="t">Vec3</span> look = scene == <span class="n">0</span> ? <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.7f</span>, <span class="n">0</span>) : scene == <span class="n">1</span> ? <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.5f</span>, <span class="n">0</span>) : <span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.8f</span>, <span class="n">0</span>);
+        <span class="k">float</span> away = scene == <span class="n">0</span> ? <span class="n">6.2f</span> : scene == <span class="n">1</span> ? <span class="n">5.2f</span> : <span class="n">5.2f</span>;
+        <span class="k">float</span> a = scene == <span class="n">0</span> ? sin(turn) * <span class="n">0.35f</span> : turn;
+        <span class="t">Space</span>::camera(look + <span class="t">Vec3</span>(sin(a) * away, <span class="n">2.0f</span>, cos(a) * away), look, <span class="n">50</span>);
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="t">Space</span>::draw(c);
+        <span class="k">float</span> a = clamp(shownFor * <span class="n">3</span>, <span class="n">0</span>, <span class="n">1</span>) * clamp((<span class="n">8.8f</span> - shownFor) * <span class="n">2</span> + <span class="n">1</span>, <span class="n">0.35f</span>, <span class="n">1</span>);
+        c.text(big, names[scene], <span class="n">60</span>, <span class="n">40</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, a));
+        c.text(font, notes[scene] + (<span class="t">Input</span>::usingPad ? <span class="s">&quot;&quot;</span> : <span class="s">&quot;.   Left and right: another&quot;</span>), <span class="n">62</span>, <span class="n">104</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.98f</span>, <span class="n">0.95f</span>, <span class="n">0.9f</span> * a));
+    }
+}
+</code></pre></details></div>
 </section>
 <section id="network" data-title="network"><h2>Network</h2>
 <div data-find="together draw with others on the same network together"><h3 id="demo-together">Together</h3><p>Draw with others on the same network</p>
