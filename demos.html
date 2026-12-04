@@ -16936,6 +16936,108 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
+<div data-find="ocean open sea from the wind, by fft, with boats riding it ocean"><h3 id="demo-ocean">Ocean</h3><p>Open sea from the wind, by FFT, with boats riding it</p>
+<details><summary><code>ocean/main.as</code> <span class="tag">100 lines</span></summary><pre><code><span class="c">// An open ocean: waves of every length a wind makes, worked out together each frame (a Tessendorf spectrum through an</span>
+<span class="c">// FFT, on the CPU, so it is the same everywhere), crests sharpened by pushing the surface along, and foam where they</span>
+<span class="c">// fold over. Boats ride it: each asks the water&#x27;s height at its bow, stern and sides, and sits and tips to match.</span>
+
+<span class="k">class</span> <span class="t">OceanScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">54</span>);
+    <span class="k">array</span>&lt;<span class="k">float</span>&gt; winds = { <span class="n">6</span>, <span class="n">11</span>, <span class="n">17</span> };
+    <span class="k">array</span>&lt;<span class="k">float</span>&gt; chop = { <span class="n">0.7f</span>, <span class="n">1.1f</span>, <span class="n">1.6f</span> };   <span class="c">// a stronger wind&#x27;s crests sharper, so more of them break</span>
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;A breeze&quot;</span>, <span class="s">&quot;A fresh wind&quot;</span>, <span class="s">&quot;A gale&quot;</span> };
+    <span class="k">uint</span> wind = <span class="n">1</span>;
+    <span class="k">float</span> shownFor = <span class="n">0</span>, turn = <span class="n">0.4f</span>;
+    <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; boats;
+    <span class="k">array</span>&lt;<span class="k">float</span>&gt; headings, speeds;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Space</span>::water(<span class="n">0</span>, <span class="t">Color</span>(<span class="n">0.06f</span>, <span class="n">0.22f</span>, <span class="n">0.32f</span>, <span class="n">1</span>));
+        <span class="t">Space</span>::waterColors(<span class="t">Color</span>(<span class="n">0.1f</span>, <span class="n">0.3f</span>, <span class="n">0.38f</span>, <span class="n">1</span>), <span class="t">Color</span>(<span class="n">0.03f</span>, <span class="n">0.13f</span>, <span class="n">0.2f</span>, <span class="n">1</span>));
+        <span class="t">Space</span>::farthest(<span class="n">900</span>);
+        <span class="t">Space</span>::shadows(<span class="n">0.5f</span>, <span class="n">60</span>);
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.32f</span>, <span class="n">0.46f</span>, <span class="n">0.7f</span>), <span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.78f</span>, <span class="n">0.6f</span>));
+        <span class="t">Space</span>::fog(<span class="t">Color</span>(<span class="n">0.86f</span>, <span class="n">0.78f</span>, <span class="n">0.7f</span>), <span class="n">250</span>, <span class="n">900</span>);
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(-<span class="n">0.4f</span>, <span class="n">0.28f</span>, -<span class="n">0.9f</span>), <span class="t">Color</span>(<span class="n">1.25f</span>, <span class="n">1.0f</span>, <span class="n">0.78f</span>));
+        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.42f</span>, <span class="n">0.48f</span>, <span class="n">0.6f</span>), <span class="t">Color</span>(<span class="n">0.12f</span>, <span class="n">0.16f</span>, <span class="n">0.2f</span>));
+        <span class="t">Model</span>@ boat = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/boat.glb&quot;</span>);
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; <span class="n">5</span>; i++)
+        {
+            <span class="k">float</span> a = i * <span class="n">1.26f</span>;
+            <span class="t">Entity</span>@ e = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(sin(a) * (<span class="n">14</span> + i * <span class="n">9</span>), <span class="n">0</span>, cos(a) * (<span class="n">14</span> + i * <span class="n">9</span>)));
+            e.model(boat);
+            boats.insertLast(e);
+            headings.insertLast(a * <span class="n">57.3f</span> + <span class="n">70</span>);
+            speeds.insertLast(<span class="n">1.2f</span> + i * <span class="n">0.35f</span>);
+        }
+        use(<span class="n">1</span>);
+    }
+
+    <span class="k">void</span> use(<span class="k">uint</span> n)
+    {
+        wind = n;
+        shownFor = <span class="n">0</span>;
+        <span class="t">Space</span>::waterOcean(winds[n], <span class="n">25</span>, chop[n]);
+        <span class="t">Space</span>::waterFoam(<span class="n">0</span>, <span class="n">1.5f</span>);
+        <span class="t">Space</span>::wind = <span class="t">Vec3</span>(sin(<span class="n">0.44f</span>), <span class="n">0</span>, cos(<span class="n">0.44f</span>)) * winds[n] * <span class="n">0.3f</span>;
+    }
+
+    <span class="c">// Sits a boat on the water: as high as the water under it, tipped as the line from stern to bow and from side to</span>
+    <span class="c">// side are.</span>
+    <span class="k">void</span> ride(<span class="t">Entity</span>@ e, <span class="k">float</span> heading, <span class="k">float</span> dt)
+    {
+        <span class="t">Vec3</span> ahead(sin(heading / <span class="n">57.3f</span>), <span class="n">0</span>, cos(heading / <span class="n">57.3f</span>));
+        <span class="t">Vec3</span> across(ahead.z, <span class="n">0</span>, -ahead.x);
+        <span class="t">Vec3</span> at = e.place;
+        at += ahead * dt * speeds[boats.findByRef(e)];
+        <span class="k">float</span> bow = <span class="t">Space</span>::waterHeight(at.x + ahead.x * <span class="n">2.4f</span>, at.z + ahead.z * <span class="n">2.4f</span>);
+        <span class="k">float</span> stern = <span class="t">Space</span>::waterHeight(at.x - ahead.x * <span class="n">2.4f</span>, at.z - ahead.z * <span class="n">2.4f</span>);
+        <span class="k">float</span> port = <span class="t">Space</span>::waterHeight(at.x - across.x, at.z - across.z);
+        <span class="k">float</span> starboard = <span class="t">Space</span>::waterHeight(at.x + across.x, at.z + across.z);
+        <span class="t">Vec3</span> along = ahead * <span class="n">4.8f</span> + <span class="t">Vec3</span>(<span class="n">0</span>, bow - stern, <span class="n">0</span>);
+        <span class="t">Vec3</span> side = across * <span class="n">2</span> + <span class="t">Vec3</span>(<span class="n">0</span>, starboard - port, <span class="n">0</span>);
+        <span class="t">Vec3</span> up = along.cross(side).normalized();
+        <span class="c">// Settled toward where the water puts it, as a boat&#x27;s weight is slow to follow.</span>
+        <span class="k">float</span> y = (bow + stern + port + starboard) * <span class="n">0.25f</span> + <span class="n">0.08f</span>;
+        at.y += (y - at.y) * min(<span class="n">1.0f</span>, dt * <span class="n">6</span>);
+        e.place = at;
+        e.orientation = e.orientation.slerp(lookRotation(along.normalized(), up), min(<span class="n">1.0f</span>, dt * <span class="n">5</span>));
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        shownFor += dt;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;right&quot;</span>) || (shownFor &gt; <span class="n">5.5f</span> &amp;&amp; !<span class="t">Input</span>::usingPad &amp;&amp; !<span class="t">Input</span>::hasMouse))
+            use((wind + <span class="n">1</span>) % winds.length());
+        <span class="k">else</span> <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;left&quot;</span>))
+            use((wind + winds.length() - <span class="n">1</span>) % winds.length());
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; boats.length(); i++)
+        {
+            headings[i] += dt * <span class="n">2.5f</span>;
+            ride(boats[i], headings[i], dt);
+        }
+        <span class="c">// Round the nearest boat, low over the waves.</span>
+        turn += dt * <span class="n">0.12f</span>;
+        <span class="t">Vec3</span> middle = boats[<span class="n">0</span>].place;
+        <span class="t">Vec3</span> eye = middle + <span class="t">Vec3</span>(sin(turn) * <span class="n">16</span>, <span class="n">0</span>, cos(turn) * <span class="n">16</span>);
+        eye.y = max(<span class="t">Space</span>::waterHeight(eye.x, eye.z), <span class="n">0</span>) + <span class="n">3.5f</span> + wind * <span class="n">1.2f</span>;
+        <span class="t">Space</span>::camera(eye, middle + <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.5f</span>, <span class="n">0</span>), <span class="n">60</span>);
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="t">Space</span>::draw(c);
+        c.bloom(<span class="n">0.25f</span>, <span class="n">0.85f</span>);
+        <span class="k">float</span> a = clamp(shownFor * <span class="n">3</span>, <span class="n">0</span>, <span class="n">1</span>) * clamp((<span class="n">5.3f</span> - shownFor) * <span class="n">2</span> + <span class="n">1</span>, <span class="n">0.35f</span>, <span class="n">1</span>);
+        c.text(big, names[wind], <span class="n">60</span>, <span class="n">40</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, a));
+        c.text(font, <span class="k">int</span>(winds[wind]) + <span class="s">&quot; metres a second.   &quot;</span> + (<span class="t">Input</span>::usingPad ? <span class="s">&quot;Left and right: another&quot;</span> : <span class="s">&quot;Left and right: another wind&quot;</span>), <span class="n">62</span>, <span class="n">104</span>, <span class="t">Color</span>(<span class="n">0.85f</span>, <span class="n">0.9f</span>, <span class="n">1</span>, <span class="n">0.8f</span> * a));
+    }
+}
+</code></pre></details></div>
 <div data-find="blocks a world of blocks to dig and build in, made from a number blocks"><h3 id="demo-blocks">Blocks</h3><p>A world of blocks to dig and build in, made from a number</p>
 <div class="shots"><img loading="lazy" src="screenshots/blocks.png" alt="Blocks"></div>
 <details><summary><code>blocks/main.as</code> <span class="tag">293 lines</span></summary><pre><code><span class="c">// A world of blocks to dig and build in: hills of grass, earth and stone with hollows under them, sand by the sea,</span>
