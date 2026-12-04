@@ -18235,17 +18235,16 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 }
 </code></pre></details></div>
 <div data-find="face a head that blinks, looks, emotes and talks as you do face"><h3 id="demo-face">Face</h3><p>A head that blinks, looks, emotes and talks as you do</p>
-<details><summary><code>face/main.as</code> <span class="tag">247 lines</span></summary><pre><code><span class="c">// A face made of morph targets, named as capture apps name them (ARKit&#x27;s 52), so any head with those shapes can be</span>
-<span class="c">// driven the same way. It lives on its own: it breathes, blinks, glances about and follows the pointer with its eyes.</span>
-<span class="c">// Then it plays expressions from its file, or moves its mouth with what the microphone hears, or wears a mood you mix.</span>
+<details><summary><code>face/main.as</code> <span class="tag">230 lines</span></summary><pre><code><span class="c">// A face from Microsoft&#x27;s Rocketbox people (MIT), with morph targets named as capture apps name them (ARKit&#x27;s 52), so</span>
+<span class="c">// any head with those shapes can be driven the same way. It lives on its own: it breathes, blinks, glances about and</span>
+<span class="c">// follows the pointer with its eyes. Then it plays expressions from its file, or moves its mouth with what the</span>
+<span class="c">// microphone hears, or wears a mood you mix.</span>
 
 <span class="k">class</span> <span class="t">FaceScreen</span> : <span class="t">Screen</span>
 {
     <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
     <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">30</span>);
     <span class="t">Entity</span>@ head;
-    <span class="k">array</span>&lt;<span class="k">string</span>&gt; heads = { <span class="s">&quot;shared:model/head.glb&quot;</span> };
-    <span class="k">uint</span> which = <span class="n">0</span>;
     <span class="k">int</span> mode = <span class="n">0</span>;            <span class="c">// 0 expressions, 1 your voice, 2 moods</span>
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; modes = { <span class="s">&quot;Expressions from its file&quot;</span>, <span class="s">&quot;Talking with your voice&quot;</span>, <span class="s">&quot;A mood you mix&quot;</span> };
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; moods = { <span class="s">&quot;happy&quot;</span>, <span class="s">&quot;surprised&quot;</span>, <span class="s">&quot;angry&quot;</span>, <span class="s">&quot;sad&quot;</span> };
@@ -18264,12 +18263,6 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
     <span class="k">void</span> onEnter()
     {
-        <span class="c">// A head of your own beside it, if there is one: facecap, kept out of the repository, has the full 52.</span>
-        <span class="k">array</span>&lt;<span class="k">string</span>&gt;@ own = <span class="t">Assets</span>::list(<span class="s">&quot;asset:model&quot;</span>);
-        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; own.length(); i++)
-            <span class="k">if</span> (own[i].findFirst(<span class="s">&quot;.glb&quot;</span>) &gt; <span class="n">0</span>)
-                heads.insertLast(<span class="s">&quot;asset:model/&quot;</span> + own[i]);
-
         <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.08f</span>, <span class="n">0.09f</span>, <span class="n">0.12f</span>), <span class="t">Color</span>(<span class="n">0.16f</span>, <span class="n">0.15f</span>, <span class="n">0.17f</span>));
         <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.34f</span>, <span class="n">0.36f</span>, <span class="n">0.42f</span>), <span class="t">Color</span>(<span class="n">0.18f</span>, <span class="n">0.15f</span>, <span class="n">0.14f</span>));
         <span class="t">Space</span>::sun(<span class="t">Vec3</span>(-<span class="n">0.6f</span>, <span class="n">0.5f</span>, <span class="n">0.8f</span>), <span class="t">Color</span>(<span class="n">0.55f</span>, <span class="n">0.52f</span>, <span class="n">0.5f</span>));
@@ -18289,19 +18282,12 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 
     <span class="k">void</span> place()
     {
-        <span class="k">if</span> (head !<span class="k">is</span> <span class="k">null</span>)
-            head.destroy();
         @head = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>));
-        head.model(<span class="t">Assets</span>::model(heads[which]));
+        head.model(<span class="t">Assets</span>::model(<span class="s">&quot;shared:model/face.glb&quot;</span>));
     }
 
     <span class="k">void</span> update(<span class="k">float</span> dt)
     {
-        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;alternate&quot;</span>) &amp;&amp; heads.length() &gt; <span class="n">1</span>)
-        {
-            which = (which + <span class="n">1</span>) % heads.length();
-            place();
-        }
         <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
         {
             mode = (mode + <span class="n">1</span>) % <span class="n">3</span>;
@@ -18315,9 +18301,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             <span class="k">return</span>;
 
         <span class="c">// What drives the face.</span>
-        <span class="c">// Its file&#x27;s own animation: ours is &quot;expressions&quot;; facecap&#x27;s is a captured performance.</span>
-        <span class="k">if</span> (!head.animate(<span class="s">&quot;expressions&quot;</span>))
-            head.animate(<span class="s">&quot;Key|Take 001|BaseLayer&quot;</span>);
+        <span class="c">// Its file&#x27;s own animation, &quot;expressions&quot;.</span>
+        head.animate(<span class="s">&quot;expressions&quot;</span>);
         <span class="k">if</span> (mode == <span class="n">0</span>)
             head.animationSpeed = <span class="n">1</span>;
         <span class="k">else</span>
@@ -18477,8 +18462,6 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="k">string</span> help = <span class="s">&quot;Accept: what drives it   Its eyes follow the pointer&quot;</span>;
         <span class="k">if</span> (mode == <span class="n">2</span>)
             help += <span class="s">&quot;   Up, down, left, right: the mood&quot;</span>;
-        <span class="k">if</span> (heads.length() &gt; <span class="n">1</span>)
-            help += <span class="s">&quot;   Alternate: another head&quot;</span>;
         c.text(font, help, <span class="n">40</span>, <span class="n">668</span>);
     }
 }
