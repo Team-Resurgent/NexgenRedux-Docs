@@ -19363,6 +19363,116 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
+<div data-find="planet a whole world: from orbit down to its mountains planet"><h3 id="demo-planet">Planet</h3><p>A whole world: from orbit down to its mountains</p>
+<details><summary><code>planet/main.as</code> <span class="tag">108 lines</span></summary><pre><code><span class="c">// A planet: land and sea over a ball 60 kilometres round, air and clouds about it. From orbit, turning in the sun; down</span>
+<span class="c">// through the clouds to a range of mountains; along over them toward the sunset, 800 metres up. Accept goes to the next.</span>
+<span class="c">// It is all the same land, finer where the camera is near.</span>
+
+<span class="k">class</span> <span class="t">PlanetScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="k">float</span> radius = <span class="n">60000</span>;
+    <span class="k">int</span> stage = <span class="n">0</span>;
+    <span class="k">float</span> t = <span class="n">0</span>, along = <span class="n">0</span>;
+    <span class="t">Vec3</span> home, ahead;   <span class="c">// a place on land, and the way toward the sun along the ground from it</span>
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>), <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>));
+        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.12f</span>, <span class="n">0.14f</span>, <span class="n">0.18f</span>), <span class="t">Color</span>(<span class="n">0.12f</span>, <span class="n">0.14f</span>, <span class="n">0.18f</span>));   <span class="c">// the same all round: up is a different way all over a planet</span>
+        <span class="t">Space</span>::planet(<span class="n">7</span>, radius, <span class="n">2500</span>, <span class="n">0</span>);
+        <span class="t">Space</span>::planetAir(<span class="n">30000</span>);
+        <span class="t">Space</span>::planetClouds(<span class="n">0.5f</span>, <span class="n">2600</span>, <span class="n">40</span>);
+        <span class="c">// Somewhere on land, high: of a few hundred directions, the highest.</span>
+        <span class="k">float</span> best = -1e9f;
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">400</span>; i++)
+        {
+            <span class="k">float</span> a = <span class="k">float</span>(i) * <span class="n">2.39996f</span>, y = <span class="n">1</span> - (<span class="k">float</span>(i) + <span class="n">0.5f</span>) / <span class="n">200</span>;
+            <span class="k">if</span> (abs(y) &gt; <span class="n">0.7f</span>)
+                <span class="k">continue</span>;
+            <span class="k">float</span> r = sqrt(<span class="n">1</span> - y * y);
+            <span class="t">Vec3</span> d(cos(a) * r, y, sin(a) * r);
+            <span class="k">float</span> h = <span class="t">Space</span>::planetHeight(d);
+            <span class="k">if</span> (h &gt; best)
+            {
+                best = h;
+                home = d;
+            }
+        }
+        <span class="t">Vec3</span> side = home.cross(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>)).normalized();
+        ahead = side;
+        <span class="c">// The sun low, ahead and to the right of it, so that flying on is flying into the evening.</span>
+        <span class="t">Space</span>::sun((ahead * <span class="n">0.6f</span> + home.cross(ahead) * <span class="n">0.8f</span> + home * <span class="n">0.16f</span>).normalized(), <span class="t">Color</span>(<span class="n">1.6f</span>, <span class="n">1.5f</span>, <span class="n">1.35f</span>));
+    }
+
+    <span class="c">// The planet turns in orbit only: below, it keeps still under the camera.</span>
+    <span class="t">Vec3</span> onPlanet(<span class="t">Vec3</span> local)
+    {
+        <span class="k">return</span> <span class="t">Space</span>::planetTurn * local;
+    }
+
+    <span class="c">// A place a way round from home, toward the sun.</span>
+    <span class="t">Vec3</span> round(<span class="k">float</span> metres)
+    {
+        <span class="k">float</span> a = metres / radius;
+        <span class="k">return</span> (home * cos(a) + ahead * sin(a)).normalized();
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        t += dt;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
+        {
+            stage = (stage + <span class="n">1</span>) % <span class="n">3</span>;
+            t = <span class="n">0</span>;
+            along = <span class="n">0</span>;
+        }
+        <span class="k">if</span> (stage == <span class="n">0</span>)
+        {
+            <span class="c">// From orbit, the planet turning beneath, the edge of its air against space.</span>
+            <span class="t">Space</span>::planetTurn = <span class="t">Quat</span>(<span class="t">Vec3</span>(<span class="n">0.2f</span>, <span class="n">1</span>, <span class="n">0</span>).normalized(), t * <span class="n">1.5f</span>);
+            <span class="t">Space</span>::cameraUp = <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>);
+            <span class="t">Vec3</span> at = (home * <span class="n">0.7f</span> + ahead * <span class="n">0.5f</span> + <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.35f</span>, <span class="n">0</span>)).normalized() * radius * <span class="n">2.8f</span>;
+            <span class="t">Space</span>::camera(at, -ahead * radius * <span class="n">0.25f</span>, <span class="n">50</span>);
+        }
+        <span class="k">else</span> <span class="k">if</span> (stage == <span class="n">1</span>)
+        {
+            <span class="c">// Down through the clouds, onto the mountains.</span>
+            <span class="t">Space</span>::planetTurn = <span class="t">Quat</span>();
+            <span class="k">float</span> k = min(t / <span class="n">22.0f</span>, <span class="n">1.0f</span>);
+            k = k * k * (<span class="n">3</span> - <span class="n">2</span> * k);
+            <span class="k">float</span> up = lerp(radius * <span class="n">1.2f</span>, <span class="n">1400</span>, k);
+            <span class="t">Vec3</span> d = round(lerp(-<span class="n">60000</span>, -<span class="n">8000</span>, k));
+            <span class="t">Vec3</span> at = d * (radius + <span class="t">Space</span>::planetHeight(d) * k + up);
+            <span class="t">Vec3</span> to = round(lerp(<span class="n">0</span>, <span class="n">6000</span>, k)) * (radius + <span class="n">600</span> * k);
+            <span class="t">Space</span>::cameraUp = onPlanet(d);
+            <span class="t">Space</span>::camera(onPlanet(at), onPlanet(to), <span class="n">60</span>);
+        }
+        <span class="k">else</span>
+        {
+            <span class="c">// Along over them, into the sunset, keeping 800 metres over whatever is under.</span>
+            <span class="t">Space</span>::planetTurn = <span class="t">Quat</span>();
+            along += dt * <span class="n">250</span>;
+            <span class="t">Vec3</span> d = round(along - <span class="n">8000</span>);
+            <span class="k">float</span> ground = max(<span class="t">Space</span>::planetHeight(d), <span class="n">0.0f</span>);
+            <span class="t">Vec3</span> at = d * (radius + ground + <span class="n">800</span>);
+            <span class="t">Vec3</span> to = round(along - <span class="n">5000</span>) * (radius + ground + <span class="n">500</span>);
+            <span class="t">Space</span>::cameraUp = onPlanet(d);
+            <span class="t">Space</span>::camera(onPlanet(at), onPlanet(to), <span class="n">60</span>);
+        }
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="t">Space</span>::draw(c);
+        <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;From orbit: the planet turning in the sun&quot;</span>, <span class="s">&quot;Down through the clouds&quot;</span>, <span class="s">&quot;Over the mountains, into the evening&quot;</span> };
+        c.roundRect(<span class="n">20</span>, <span class="n">20</span>, <span class="n">780</span>, <span class="n">96</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.text(font, names[stage], <span class="n">40</span>, <span class="n">32</span>);
+        c.text(font, <span class="s">&quot;Accept: next    &quot;</span> + <span class="k">int</span>(<span class="t">Space</span>::planetPieces) + <span class="s">&quot; pieces, &quot;</span> + <span class="k">int</span>(<span class="t">Space</span>::planetWaiting) + <span class="s">&quot; being made&quot;</span>, <span class="n">40</span>, <span class="n">72</span>);
+    }
+}
+</code></pre></details></div>
 </section>
 <section id="network" data-title="network"><h2>Network</h2>
 <div data-find="together draw with others on the same network together"><h3 id="demo-together">Together</h3><p>Draw with others on the same network</p>
