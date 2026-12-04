@@ -18967,6 +18967,104 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
+<div data-find="crowds hundreds of people about a square, a few models posed crowds"><h3 id="demo-crowds">Crowds</h3><p>Hundreds of people about a square, a few models posed</p>
+<details><summary><code>crowds/main.as</code> <span class="tag">96 lines</span></summary><pre><code><span class="c">// Crowds: engine:people.as&#x27;s People walks hundreds about a square, each a copy of one of a few posed models, so they cost</span>
+<span class="c">// little more than copies do. They go somewhere, stand a while, keep out of each other&#x27;s way, and run from the boulder</span>
+<span class="c">// that rolls through now and then.</span>
+
+#include <span class="s">&quot;engine:people.as&quot;</span>
+
+<span class="k">class</span> <span class="t">CrowdsScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">54</span>);
+    <span class="t">People</span>@ town;
+    <span class="t">Entity</span>@ boulder;
+    <span class="k">float</span> time = <span class="n">0</span>, rollAt = <span class="n">3</span>;
+    <span class="t">Vec3</span> rollFrom, rollTo;
+    <span class="k">uint</span> many;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Mesh</span>@ floor = <span class="t">Mesh</span>();
+        <span class="k">for</span> (<span class="k">int</span> z = -<span class="n">14</span>; z &lt; <span class="n">14</span>; z++)
+            <span class="k">for</span> (<span class="k">int</span> x = -<span class="n">14</span>; x &lt; <span class="n">14</span>; x++)
+            {
+                <span class="k">float</span> a = <span class="k">float</span>(x) * <span class="n">2</span>, b = <span class="k">float</span>(z) * <span class="n">2</span>;
+                <span class="k">float</span> shade = ((x + z) % <span class="n">2</span> == <span class="n">0</span> ? <span class="n">0.6f</span> : <span class="n">0.55f</span>) + random(-<span class="n">0.03f</span>, <span class="n">0.03f</span>);
+                floor.quad(<span class="t">Vec3</span>(a, <span class="n">0</span>, b + <span class="n">2</span>), <span class="t">Vec3</span>(a + <span class="n">2</span>, <span class="n">0</span>, b + <span class="n">2</span>), <span class="t">Vec3</span>(a + <span class="n">2</span>, <span class="n">0</span>, b), <span class="t">Vec3</span>(a, <span class="n">0</span>, b), <span class="t">Color</span>(shade, shade * <span class="n">0.95f</span>, shade * <span class="n">0.88f</span>));
+            }
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>()).mesh(floor);
+        <span class="t">Space</span>::ground(<span class="n">0</span>);
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.48f</span>, <span class="n">0.75f</span>), <span class="t">Color</span>(<span class="n">0.86f</span>, <span class="n">0.86f</span>, <span class="n">0.84f</span>));
+        <span class="t">Space</span>::fog(<span class="t">Color</span>(<span class="n">0.86f</span>, <span class="n">0.86f</span>, <span class="n">0.84f</span>), <span class="n">30</span>, <span class="n">80</span>);
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.75f</span>, <span class="n">0.5f</span>), <span class="t">Color</span>(<span class="n">1.0f</span>, <span class="n">0.95f</span>, <span class="n">0.85f</span>));
+        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.45f</span>, <span class="n">0.5f</span>, <span class="n">0.6f</span>), <span class="t">Color</span>(<span class="n">0.22f</span>, <span class="n">0.2f</span>, <span class="n">0.18f</span>));
+        <span class="c">// The original Xbox draws as many again without shadows.</span>
+        <span class="t">Space</span>::shadows(<span class="t">App</span>::platform == <span class="s">&quot;Original Xbox&quot;</span> ? <span class="n">0.0f</span> : <span class="n">0.55f</span>, <span class="n">30</span>);
+        <span class="t">Space</span>::copyDetail = <span class="k">true</span>;
+        <span class="t">Model</span>@ house = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/house.glb&quot;</span>);
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">12</span>; i++)
+        {
+            <span class="k">float</span> a = <span class="k">float</span>(i) / <span class="n">12</span> * <span class="n">6.283f</span>;
+            <span class="t">Entity</span>@ h = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(sin(a) * <span class="n">27</span>, <span class="n">0</span>, cos(a) * <span class="n">27</span>));
+            h.model(house);
+            h.angles = <span class="t">Vec3</span>(<span class="n">0</span>, a * <span class="n">57.3f</span> + <span class="n">180</span>, <span class="n">0</span>);
+            h.size = <span class="t">Vec3</span>(<span class="n">1.6f</span>, <span class="n">1.6f</span>, <span class="n">1.6f</span>);
+        }
+
+        @town = <span class="t">People</span>(<span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>), <span class="t">Vec3</span>(-<span class="n">20</span>, <span class="n">0</span>, -<span class="n">20</span>), <span class="t">Vec3</span>(<span class="n">20</span>, <span class="n">0</span>, <span class="n">20</span>));
+        town.farModel(<span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot-far.glb&quot;</span>), <span class="t">App</span>::platform == <span class="s">&quot;Original Xbox&quot;</span> ? <span class="n">16</span> : <span class="n">24</span>);
+        <span class="c">// Fewer on the original Xbox.</span>
+        many = <span class="t">App</span>::platform == <span class="s">&quot;Original Xbox&quot;</span> ? <span class="n">100</span> : <span class="n">400</span>;
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; many; i++)
+            town.add(<span class="t">Vec3</span>(random(-<span class="n">20</span>, <span class="n">20</span>), <span class="n">0</span>, random(-<span class="n">20</span>, <span class="n">20</span>)), hsv(random(<span class="n">0</span>, <span class="n">1</span>), random(<span class="n">0.2f</span>, <span class="n">0.6f</span>), random(<span class="n">0.75f</span>, <span class="n">1</span>)), random(<span class="n">0.85f</span>, <span class="n">1.1f</span>));
+
+        @boulder = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, -<span class="n">10</span>, <span class="n">0</span>));
+        boulder.shape(<span class="t">SolidSphere</span>, <span class="t">Color</span>(<span class="n">0.45f</span>, <span class="n">0.42f</span>, <span class="n">0.4f</span>));
+        boulder.size = <span class="t">Vec3</span>(<span class="n">2.4f</span>, <span class="n">2.4f</span>, <span class="n">2.4f</span>);
+        boulder.visible = <span class="k">false</span>;
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        time += dt;
+        <span class="k">if</span> (time &gt; rollAt)
+        {
+            <span class="k">float</span> a = random(<span class="n">0</span>, <span class="n">6.283f</span>);
+            rollFrom = <span class="t">Vec3</span>(sin(a) * <span class="n">24</span>, <span class="n">1.2f</span>, cos(a) * <span class="n">24</span>);
+            rollTo = <span class="t">Vec3</span>(-sin(a + random(-<span class="n">0.5f</span>, <span class="n">0.5f</span>)) * <span class="n">24</span>, <span class="n">1.2f</span>, -cos(a + random(-<span class="n">0.5f</span>, <span class="n">0.5f</span>)) * <span class="n">24</span>);
+            rollAt = time + <span class="n">14</span>;
+            boulder.visible = <span class="k">true</span>;
+        }
+        <span class="k">float</span> t = (time - (rollAt - <span class="n">14</span>)) / <span class="n">6</span>;
+        <span class="k">if</span> (boulder.visible &amp;&amp; t &lt;= <span class="n">1</span>)
+        {
+            <span class="t">Vec3</span> was = boulder.place;
+            boulder.place = rollFrom + (rollTo - rollFrom) * t;
+            <span class="t">Vec3</span> way = boulder.place - was;
+            <span class="k">if</span> (way.lengthSquared() &gt; 1e-<span class="n">6f</span>)
+                boulder.orientation = <span class="t">Quat</span>(way.cross(<span class="t">Vec3</span>(<span class="n">0</span>, -<span class="n">1</span>, <span class="n">0</span>)).normalized(), way.length() / <span class="n">1.2f</span> * <span class="n">57.3f</span>) * boulder.orientation;
+            town.fear(boulder.place, <span class="n">6</span>);
+        }
+        <span class="k">else</span>
+            boulder.visible = <span class="k">false</span>;
+        town.update(dt);
+
+        <span class="k">float</span> a = time * <span class="n">0.08f</span>;
+        <span class="t">Space</span>::camera(<span class="t">Vec3</span>(sin(a) * <span class="n">26</span>, <span class="n">13</span>, cos(a) * <span class="n">26</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>), <span class="n">55</span>);
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="t">Space</span>::draw(c);
+        <span class="k">float</span> a = clamp(time * <span class="n">3</span>, <span class="n">0</span>, <span class="n">1</span>) * clamp((<span class="n">5.3f</span> - time) * <span class="n">2</span> + <span class="n">1</span>, <span class="n">0.35f</span>, <span class="n">1</span>);
+        c.text(big, many + <span class="s">&quot; people&quot;</span>, <span class="n">60</span>, <span class="n">40</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, a));
+        c.text(font, <span class="s">&quot;Each a copy of one of a few posed models, plainer ones further away&quot;</span>, <span class="n">62</span>, <span class="n">104</span>, <span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.97f</span>, <span class="n">1</span>, <span class="n">0.85f</span> * a));
+    }
+}
+</code></pre></details></div>
 </section>
 <section id="network" data-title="network"><h2>Network</h2>
 <div data-find="together draw with others on the same network together"><h3 id="demo-together">Together</h3><p>Draw with others on the same network</p>
