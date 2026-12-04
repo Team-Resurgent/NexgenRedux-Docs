@@ -54,7 +54,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </style>
 </head>
 <body>
-<header><a class="name" href="index.html">Nexgen Redux</a> <span class="version">1.0.4</span> <a href="index.html">Home</a> <a class="here" href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> </header>
+<header><a class="name" href="index.html">Nexgen Redux</a> <span class="version">1.0.5</span> <a href="index.html">Home</a> <a class="here" href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> </header>
 <div class="page"><nav><a href="#your-first-screen">Your first screen</a><a href="#screens">Screens</a><a href="#drawing">Drawing</a><a href="#scenes">Scenes</a><a href="#three-dimensions">Three dimensions</a><a href="#interfaces">Interfaces</a><a href="#shaders-bloom-and-grading">Shaders, bloom and grading</a><a href="#assets">Assets</a><a href="#sound">Sound</a><a href="#input">Input</a><a href="#paths-and-noise">Paths and noise</a><a href="#coroutines-and-tweens">Coroutines and tweens</a><a href="#threads">Threads</a><a href="#networking">Networking</a><a href="#the-window-and-the-system">The window and the system</a><a href="#what-only-an-xbox-can-do">What only an Xbox can do</a><a href="#saving">Saving</a><a href="#files-and-json">Files and JSON</a><a href="#on-the-original-xbox">On the original Xbox</a></nav><main><h1 id="guide">Guide</h1>
 <h2 id="your-first-screen">Your first screen</h2>
 <p>Download the showcase for your machine, or build it, and look in its <code>media/showcase</code> folder. Each folder there is a screen. Make a new one called <code>hello</code> with two files.</p>
@@ -424,6 +424,7 @@ hero.place += cam.flatRight() * <span class="t">Input</span>::move.x * dt * <spa
 <p>where the land casts none.</p>
 <h3 id="materials">Materials</h3>
 <p>A model is lit as its glTF materials say, physically: its colour, how metal and how rough it is, and its maps of normals, of metal and roughness, of light of its own, and of how much light reaches it. A polished metal shows the sky, its picture (<code>Space::skyPicture</code>) or its colours, blurred the rougher it is; a plastic shows a little of it at a slant. The sun and the lights near it make highlights that spread as it roughens. Shapes and meshes of your own are lit as <code>shine</code> and <code>glowing</code> say.</p>
+<p>A material whose name begins with <code>skin</code> is lit as skin: light goes in and comes out further round, red furthest, so the edge between lit and dark is soft and warm rather than a plastic&#x27;s sharp line. Its highlight is as any other&#x27;s. The <b>Face</b> screen&#x27;s head is so lit.</p>
 <p>It is on Windows, Linux, macOS and the Xbox 360. The original Xbox has no shaders for it, nor room for the maps: its models are lit as before, and a part with light of its own glows. The <b>Materials</b> showcase has plastics and metals from polished to rough, and each of the maps.</p>
 <h3 id="lights-and-shadows">Lights and shadows</h3>
 <p><code>light(color, range)</code> lights all round, out to so many metres; <code>spotlight(color, range, angle, softness)</code> lights a cone</p>
@@ -471,6 +472,23 @@ moves.start(<span class="s">&quot;idle&quot;</span>);
 <span class="c">// each update:</span>
 moves.update(dt);
 moves.travel(jumping ? <span class="s">&quot;leap&quot;</span> : speed &gt; <span class="n">0.1f</span> ? <span class="s">&quot;walk&quot;</span> : <span class="s">&quot;idle&quot;</span>);</code></pre>
+<h3 id="morph-targets">Morph targets</h3>
+<p>A glTF model can carry shapes of itself, morph targets or blend shapes: a smile, a blink, a squash. Each vertex is pulled toward each shape by its weight, before the bones move it, so a face can talk while its head is carried by an animation. Its animations can set the weights over time, as they move bones, and they are mixed as bones are: changes, blends and layers (a layer sets only the shapes its animation moves).</p>
+<pre><code><span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; head.morphs; i++)
+    print(head.morphName(i));                   <span class="c">// &quot;jawOpen&quot;, &quot;eyeBlink_L&quot;, ...</span>
+head.morph(<span class="s">&quot;jawOpen&quot;</span>, <span class="n">0.6f</span>);                   <span class="c">// held there, over whatever its animations do</span>
+<span class="k">float</span> open = head.morph(<span class="s">&quot;jawOpen&quot;</span>);            <span class="c">// what it is now</span>
+head.unmorph(<span class="s">&quot;jawOpen&quot;</span>);                       <span class="c">// back to the animations; unmorph() lets all go</span></code></pre>
+<p>Only the vertices a shape moves are kept, whether the file has every vertex or only those (sparse). It works on every GPU, the original Xbox too, as bending does: on the CPU, for each model near enough to see. Shapes named as capture apps name them (ARKit&#x27;s 52) drive any face the same way. The <b>Morphs</b> screen mixes a blob&#x27;s shapes by hand and plays its own animation of weights; the <b>Face</b> screen has a head of 41 such shapes that blinks, glances, follows the pointer, plays expressions from its file, wears a mood you mix and talks with what the microphone hears.</p>
+<h3 id="tessellation">Tessellation</h3>
+<p>Where the GPU has a tessellation stage, a model can be cut into more triangles as it is drawn: many near the eye, none far off, so a close look costs more only where it is close. Cut finely, a few flat faces can be bulged round between their corners&#x27; directions, and a height map can push them out, which makes stones stand up out of a street, not just look as if they do.</p>
+<pre><code><span class="k">if</span> (space.tessellates)
+{
+    street.tessellate(<span class="n">32</span>, cobblesHeight, <span class="n">0.1f</span>);   <span class="c">// up to 32 pieces an edge, pushed out up to 10 cm at white</span>
+    ball.tessellate(<span class="n">16</span>, <span class="k">null</span>, <span class="n">0</span>, <span class="n">1</span>);               <span class="c">// no heights: just rounded between its corners</span>
+}
+street.tessellate(<span class="n">0</span>);                              <span class="c">// back to as it was made</span></code></pre>
+<p>The cut goes from <code>most</code> pieces an edge nearer than <code>near</code> metres down to none at <code>far</code>. The height map&#x27;s red pushes outward only, so it never sinks below its shadow, which is cast as the model was made. Where there is no tessellation stage the model is drawn as it is, so the call is safe everywhere. It works on Direct3D 11 and 12, Vulkan (where the GPU has <code>tessellationShader</code>), OpenGL 4 (Linux, and macOS&#x27;s 4.1), Metal and the Xbox 360, whose own tessellator (Xenos&#x27;s) cuts a whole draw evenly, as finely as its nearest point needs, up to 15 pieces an edge; not on WebGL or the original Xbox. Metal has no stage that chooses how finely each triangle is cut, so there the CPU works it out from the mesh as it is drawn. The <b>Tessellation</b> screen has a cobbled street and a ball with six sides; Alternate shows the lines and Left and Right change how finely it is cut.</p>
 <h3 id="ragdolls">Ragdolls</h3>
 <p><code>ragdoll(true)</code> makes a model go limp. It gets a body for each bone that moves some of its skin, sized from that skin and pinned</p>
 <p>where the bones meet, and each swings no more than about 57 degrees from how it sits on the one above. It falls from the pose it was in, carried on as it was moving, plus whatever push you give it:</p>

@@ -54,7 +54,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 </style>
 </head>
 <body>
-<header><a class="name" href="index.html">Nexgen Redux</a> <span class="version">1.0.4</span> <a href="index.html">Home</a> <a href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a class="here" href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> <input id="search" type="search" placeholder="Search (F4)" aria-label="Search"></header>
+<header><a class="name" href="index.html">Nexgen Redux</a> <span class="version">1.0.5</span> <a href="index.html">Home</a> <a href="guide.html">Guide</a> <a href="reference.html">Script reference</a> <a class="here" href="demos.html">Demos</a> <a href="https://github.com/Team-Resurgent/NexgenRedux">GitHub</a> <input id="search" type="search" placeholder="Search (F4)" aria-label="Search"></header>
 <div class="page"><nav><a href="#main-menu">Main menu</a><a href="#this-machine">This machine</a><a href="#drawing">Drawing</a><a href="#sprites">Sprites</a><a href="#sound">Sound</a><a href="#effects">Effects</a><a href="#interface">Interface</a><a href="#engine">Engine</a><a href="#games">Games</a><a href="#scene">Scene</a><a href="#3d">3D</a><a href="#network">Network</a></nav><main><h1>Demos</h1><p class="lead">Every screen of the showcase, with its whole script.</p><section id="main-menu" data-title="main menu"><h2>Main menu</h2>
 <div data-find="nexgen showcase everything the engine can do main"><h3 id="demo-main">Nexgen showcase</h3><p>Everything the engine can do</p>
 <div class="shots"><img loading="lazy" src="screenshots/main.png" alt="Nexgen showcase"></div>
@@ -18139,6 +18139,447 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         c.text(font, how, <span class="n">40</span>, <span class="n">76</span>);
         <span class="k">string</span> keys = <span class="t">Space</span>::canTrace ? <span class="s">&quot;Accept: rays &quot;</span> + (<span class="t">Space</span>::rayTracing ? <span class="s">&quot;off&quot;</span> : <span class="s">&quot;on&quot;</span>) + <span class="s">&quot;    Up, down: the sun&#x27;s width    Left, right: corners&quot;</span> : <span class="s">&quot;Rays need a GPU that can trace them&quot;</span>;
         c.text(font, keys + <span class="s">&quot;    &quot;</span> + <span class="t">App</span>::gpu + <span class="s">&quot;  &quot;</span> + formatInt(<span class="k">int</span>(<span class="t">App</span>::fps + <span class="n">0.5f</span>)) + <span class="s">&quot; fps&quot;</span>, <span class="n">40</span>, <span class="n">112</span>);
+    }
+}
+</code></pre></details></div>
+<div data-find="morphs shapes a model is pulled toward by weights morphs"><h3 id="demo-morphs">Morphs</h3><p>Shapes a model is pulled toward by weights</p>
+<details><summary><code>morphs/main.as</code> <span class="tag">90 lines</span></summary><pre><code><span class="c">// Morph targets, or blend shapes: a model carries shapes of itself, and each vertex is pulled toward them by a</span>
+<span class="c">// weight. A blob squashes, stretches, twists and grows spikes as you mix them; one plays its own wobble, which is an</span>
+<span class="c">// animation of weights in the file, with a held shape mixed in over it.</span>
+
+<span class="k">class</span> <span class="t">MorphsScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Model</span>@ blob = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/blob.glb&quot;</span>);
+    <span class="t">Entity</span>@ mixed;
+    <span class="t">Entity</span>@ wobbler;
+    <span class="k">array</span>&lt;<span class="k">float</span>&gt; weights;
+    <span class="k">uint</span> chosen = <span class="n">0</span>;
+    <span class="k">bool</span> wobbling = <span class="k">true</span>;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.16f</span>, <span class="n">0.2f</span>, <span class="n">0.3f</span>), <span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.52f</span>, <span class="n">0.6f</span>));
+        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.45f</span>, <span class="n">0.5f</span>, <span class="n">0.6f</span>), <span class="t">Color</span>(<span class="n">0.2f</span>, <span class="n">0.18f</span>, <span class="n">0.16f</span>));
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.9f</span>, <span class="n">0.6f</span>), <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.95f</span>, <span class="n">0.88f</span>));
+        <span class="t">Space</span>::shadows(<span class="n">0.6f</span>, <span class="n">10</span>);
+        <span class="t">Mesh</span>@ floor = <span class="t">Mesh</span>();
+        floor.quad(<span class="t">Vec3</span>(-<span class="n">20</span>, <span class="n">0</span>, <span class="n">20</span>), <span class="t">Vec3</span>(<span class="n">20</span>, <span class="n">0</span>, <span class="n">20</span>), <span class="t">Vec3</span>(<span class="n">20</span>, <span class="n">0</span>, -<span class="n">20</span>), <span class="t">Vec3</span>(-<span class="n">20</span>, <span class="n">0</span>, -<span class="n">20</span>), <span class="t">Color</span>(<span class="n">0.32f</span>, <span class="n">0.34f</span>, <span class="n">0.4f</span>));
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>()).mesh(floor);
+        @mixed = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">1.8f</span>, <span class="n">1.2f</span>, <span class="n">0</span>));
+        mixed.model(blob);
+        @wobbler = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">1.8f</span>, <span class="n">1.2f</span>, <span class="n">0</span>));
+        wobbler.model(blob);
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        <span class="k">if</span> (mixed.morphs == <span class="n">0</span>)
+            <span class="k">return</span>;   <span class="c">// the model hasn&#x27;t come yet</span>
+        <span class="k">if</span> (weights.length() != mixed.morphs)
+            weights.resize(mixed.morphs);
+        <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;down&quot;</span>))
+            chosen = (chosen + <span class="n">1</span>) % weights.length();
+        <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;up&quot;</span>))
+            chosen = (chosen + weights.length() - <span class="n">1</span>) % weights.length();
+        <span class="k">float</span> by = <span class="t">Input</span>::move.x;
+        <span class="k">if</span> (abs(by) &gt; <span class="n">0.2f</span>)
+            weights[chosen] = clamp(weights[chosen] + by * dt, <span class="n">0</span>, <span class="n">1</span>);
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;alternate&quot;</span>))
+            <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; weights.length(); i++)
+                weights[i] = <span class="n">0</span>;
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; weights.length(); i++)
+            mixed.morph(mixed.morphName(i), weights[i]);
+        mixed.orientation = <span class="t">Quat</span>(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="t">App</span>::time * <span class="n">17</span>);
+
+        <span class="c">// The file&#x27;s own animation of weights, and a twist held over it.</span>
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
+            wobbling = !wobbling;
+        wobbler.animate(<span class="s">&quot;wobble&quot;</span>);
+        wobbler.animationSpeed = <span class="n">0.8f</span>;
+        <span class="k">if</span> (wobbling)
+            wobbler.unmorph(<span class="s">&quot;twist&quot;</span>);
+        <span class="k">else</span>
+            wobbler.morph(<span class="s">&quot;twist&quot;</span>, <span class="n">0.5f</span> + <span class="n">0.5f</span> * sin(<span class="t">App</span>::time * <span class="n">2</span>));
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="t">Space</span>::camera(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">2.4f</span>, <span class="n">7.5f</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.1f</span>, <span class="n">0</span>), <span class="n">45</span>);
+        <span class="t">Space</span>::draw(c);
+        c.roundRect(<span class="n">24</span>, <span class="n">22</span>, <span class="n">330</span>, <span class="n">40</span> + <span class="n">30</span> * <span class="k">float</span>(weights.length()), <span class="n">16</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; weights.length(); i++)
+        {
+            <span class="k">float</span> y = <span class="n">38</span> + <span class="n">30</span> * <span class="k">float</span>(i);
+            <span class="t">Color</span> tint = i == chosen ? <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.85f</span>, <span class="n">0.4f</span>) : <span class="t">Color</span>(<span class="n">0.9f</span>, <span class="n">0.9f</span>, <span class="n">0.9f</span>);
+            c.text(font, mixed.morphName(i), <span class="n">44</span>, y - <span class="n">4</span>, tint);
+            c.roundRect(<span class="n">150</span>, y + <span class="n">4</span>, <span class="n">180</span>, <span class="n">10</span>, <span class="n">4</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.15f</span>));
+            c.roundRect(<span class="n">150</span>, y + <span class="n">4</span>, <span class="n">4</span> + <span class="n">176</span> * weights[i], <span class="n">10</span>, <span class="n">4</span>, tint);
+        }
+        <span class="t">Vec2</span> p;
+        <span class="k">if</span> (<span class="t">Space</span>::toScreen(mixed.worldPlace + <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.7f</span>, <span class="n">0</span>), p))
+            label(c, <span class="s">&quot;mixed by hand&quot;</span>, p);
+        <span class="k">if</span> (<span class="t">Space</span>::toScreen(wobbler.worldPlace + <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.7f</span>, <span class="n">0</span>), p))
+            label(c, wobbling ? <span class="s">&quot;its own animation&quot;</span> : <span class="s">&quot;animation, twist held over it&quot;</span>, p);
+        c.roundRect(<span class="n">20</span>, <span class="n">660</span>, c.width - <span class="n">40</span>, <span class="n">42</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.text(font, <span class="s">&quot;Up, down: a shape   Left, right: its weight   Alternate: none   Accept: &quot;</span> + (wobbling ? <span class="s">&quot;hold a twist&quot;</span> : <span class="s">&quot;let it go&quot;</span>), <span class="n">40</span>, <span class="n">668</span>);
+    }
+
+    <span class="k">void</span> label(<span class="t">Canvas</span>@ c, <span class="k">const</span> <span class="k">string</span> &amp;<span class="k">in</span> text, <span class="k">const</span> <span class="t">Vec2</span> &amp;<span class="k">in</span> at)
+    {
+        <span class="k">float</span> w = font.measure(text).x;
+        c.roundRect(at.x - w / <span class="n">2</span> - <span class="n">10</span>, at.y - <span class="n">30</span>, w + <span class="n">20</span>, <span class="n">32</span>, <span class="n">10</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.text(font, text, at.x - w / <span class="n">2</span>, at.y - <span class="n">27</span>);
+    }
+}
+</code></pre></details></div>
+<div data-find="face a head that blinks, looks, emotes and talks as you do face"><h3 id="demo-face">Face</h3><p>A head that blinks, looks, emotes and talks as you do</p>
+<details><summary><code>face/main.as</code> <span class="tag">247 lines</span></summary><pre><code><span class="c">// A face made of morph targets, named as capture apps name them (ARKit&#x27;s 52), so any head with those shapes can be</span>
+<span class="c">// driven the same way. It lives on its own: it breathes, blinks, glances about and follows the pointer with its eyes.</span>
+<span class="c">// Then it plays expressions from its file, or moves its mouth with what the microphone hears, or wears a mood you mix.</span>
+
+<span class="k">class</span> <span class="t">FaceScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">30</span>);
+    <span class="t">Entity</span>@ head;
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; heads = { <span class="s">&quot;shared:model/head.glb&quot;</span> };
+    <span class="k">uint</span> which = <span class="n">0</span>;
+    <span class="k">int</span> mode = <span class="n">0</span>;            <span class="c">// 0 expressions, 1 your voice, 2 moods</span>
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; modes = { <span class="s">&quot;Expressions from its file&quot;</span>, <span class="s">&quot;Talking with your voice&quot;</span>, <span class="s">&quot;A mood you mix&quot;</span> };
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; moods = { <span class="s">&quot;happy&quot;</span>, <span class="s">&quot;surprised&quot;</span>, <span class="s">&quot;angry&quot;</span>, <span class="s">&quot;sad&quot;</span> };
+    <span class="k">array</span>&lt;<span class="k">float</span>&gt; mood(<span class="n">4</span>);
+    <span class="k">uint</span> chosen = <span class="n">0</span>;
+    <span class="k">bool</span> hearing = <span class="k">false</span>;
+
+    <span class="c">// Life: when it next blinks, where its eyes rest, how its head sways.</span>
+    <span class="k">float</span> blinkIn = <span class="n">1.5f</span>, blink = <span class="n">0</span>;
+    <span class="t">Vec2</span> glance, glanceTo;
+    <span class="k">float</span> glanceIn = <span class="n">0.8f</span>;
+    <span class="k">float</span> sway = <span class="n">0</span>;
+    <span class="c">// The voice: how open, how wide and how round, smoothed.</span>
+    <span class="k">float</span> open = <span class="n">0</span>, wide = <span class="n">0</span>, round = <span class="n">0</span>;
+    <span class="k">float</span> zeros = <span class="n">0</span>, energy = <span class="n">0</span>;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="c">// A head of your own beside it, if there is one: facecap, kept out of the repository, has the full 52.</span>
+        <span class="k">array</span>&lt;<span class="k">string</span>&gt;@ own = <span class="t">Assets</span>::list(<span class="s">&quot;asset:model&quot;</span>);
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; own.length(); i++)
+            <span class="k">if</span> (own[i].findFirst(<span class="s">&quot;.glb&quot;</span>) &gt; <span class="n">0</span>)
+                heads.insertLast(<span class="s">&quot;asset:model/&quot;</span> + own[i]);
+
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.08f</span>, <span class="n">0.09f</span>, <span class="n">0.12f</span>), <span class="t">Color</span>(<span class="n">0.16f</span>, <span class="n">0.15f</span>, <span class="n">0.17f</span>));
+        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.34f</span>, <span class="n">0.36f</span>, <span class="n">0.42f</span>), <span class="t">Color</span>(<span class="n">0.18f</span>, <span class="n">0.15f</span>, <span class="n">0.14f</span>));
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(-<span class="n">0.6f</span>, <span class="n">0.5f</span>, <span class="n">0.8f</span>), <span class="t">Color</span>(<span class="n">0.55f</span>, <span class="n">0.52f</span>, <span class="n">0.5f</span>));
+        <span class="c">// A portrait&#x27;s lights: a warm key from one side, a cool rim from behind the other.</span>
+        <span class="t">Entity</span>@ key = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0.55f</span>, <span class="n">0.35f</span>, <span class="n">0.75f</span>));
+        key.face(<span class="t">Vec3</span>(-<span class="n">0.55f</span>, -<span class="n">0.35f</span>, -<span class="n">0.75f</span>));
+        key.spotlight(<span class="t">Color</span>(<span class="n">1.6f</span>, <span class="n">1.45f</span>, <span class="n">1.25f</span>), <span class="n">4</span>, <span class="n">40</span>, <span class="n">0.6f</span>, <span class="k">true</span>);
+        <span class="t">Entity</span>@ rim = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">0.6f</span>, <span class="n">0.4f</span>, -<span class="n">0.5f</span>));
+        rim.light(<span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.7f</span>, <span class="n">1.1f</span>), <span class="n">2</span>);
+        place();
+    }
+
+    <span class="k">void</span> onLeave()
+    {
+        <span class="t">Microphone</span>::stop();
+    }
+
+    <span class="k">void</span> place()
+    {
+        <span class="k">if</span> (head !<span class="k">is</span> <span class="k">null</span>)
+            head.destroy();
+        @head = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>));
+        head.model(<span class="t">Assets</span>::model(heads[which]));
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;alternate&quot;</span>) &amp;&amp; heads.length() &gt; <span class="n">1</span>)
+        {
+            which = (which + <span class="n">1</span>) % heads.length();
+            place();
+        }
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
+        {
+            mode = (mode + <span class="n">1</span>) % <span class="n">3</span>;
+            <span class="k">if</span> (mode == <span class="n">1</span>)
+                hearing = <span class="t">Microphone</span>::listen();
+            <span class="k">else</span>
+                <span class="t">Microphone</span>::stop();
+            head.unmorph();
+        }
+        <span class="k">if</span> (head.morphs == <span class="n">0</span>)
+            <span class="k">return</span>;
+
+        <span class="c">// What drives the face.</span>
+        <span class="c">// Its file&#x27;s own animation: ours is &quot;expressions&quot;; facecap&#x27;s is a captured performance.</span>
+        <span class="k">if</span> (!head.animate(<span class="s">&quot;expressions&quot;</span>))
+            head.animate(<span class="s">&quot;Key|Take 001|BaseLayer&quot;</span>);
+        <span class="k">if</span> (mode == <span class="n">0</span>)
+            head.animationSpeed = <span class="n">1</span>;
+        <span class="k">else</span>
+        {
+            <span class="c">// Held at its start, which is at rest, while script moves it.</span>
+            head.animationSpeed = <span class="n">0</span>;
+            head.animationTime = <span class="n">0</span>;
+            <span class="k">if</span> (mode == <span class="n">1</span>)
+                voice(dt);
+            <span class="k">else</span>
+                moodMix(dt);
+        }
+        life(dt);
+    }
+
+    <span class="c">// The mouth from the microphone: loudness opens it; many crossings of zero (s, f, sh) spread it thin; few with</span>
+    <span class="c">// much energy (o, u) round it.</span>
+    <span class="k">void</span> voice(<span class="k">float</span> dt)
+    {
+        <span class="t">Samples</span>@ s = <span class="t">Microphone</span>::heard();
+        <span class="k">if</span> (s !<span class="k">is</span> <span class="k">null</span> &amp;&amp; s.frames &gt; <span class="n">16</span>)
+        {
+            <span class="k">float</span> e = <span class="n">0</span>, z = <span class="n">0</span>, last = <span class="n">0</span>;
+            <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; s.frames; i++)
+            {
+                <span class="k">float</span> v = s.<span class="k">get</span>(i);
+                e += v * v;
+                <span class="k">if</span> ((v &gt; <span class="n">0</span>) != (last &gt; <span class="n">0</span>))
+                    z += <span class="n">1</span>;
+                last = v;
+            }
+            energy = sqrt(e / <span class="k">float</span>(s.frames));
+            zeros = z / <span class="k">float</span>(s.frames) * <span class="k">float</span>(s.rate);   <span class="c">// crossings a second</span>
+        }
+        <span class="k">else</span> <span class="k">if</span> (!hearing)
+        {
+            <span class="c">// No microphone: babble, so it still shows.</span>
+            energy = max(<span class="n">0.0f</span>, sin(<span class="t">App</span>::time * <span class="n">9</span>) * sin(<span class="t">App</span>::time * <span class="n">2.3f</span>)) * <span class="n">0.12f</span>;
+            zeros = <span class="n">1500</span> + <span class="n">2500</span> * sin(<span class="t">App</span>::time * <span class="n">1.7f</span>);
+        }
+        <span class="k">float</span> loud = clamp((energy - <span class="n">0.01f</span>) * <span class="n">9</span>, <span class="n">0</span>, <span class="n">1</span>);
+        <span class="k">float</span> hiss = clamp((zeros - <span class="n">2500</span>) / <span class="n">3000</span>, <span class="n">0</span>, <span class="n">1</span>);
+        <span class="k">float</span> low = clamp((<span class="n">1200</span> - zeros) / <span class="n">900</span>, <span class="n">0</span>, <span class="n">1</span>);
+        <span class="k">float</span> k = clamp(dt * <span class="n">18</span>, <span class="n">0</span>, <span class="n">1</span>);
+        open += (loud * (<span class="n">1</span> - <span class="n">0.7f</span> * hiss) - open) * k;
+        wide += (loud * hiss - wide) * k;
+        round += (loud * low - round) * k;
+        head.morph(<span class="s">&quot;jawOpen&quot;</span>, open * <span class="n">0.8f</span>);
+        head.morph(<span class="s">&quot;mouthClose&quot;</span>, <span class="n">0</span>);
+        head.morph(<span class="s">&quot;mouthStretch_L&quot;</span>, wide * <span class="n">0.8f</span>);
+        head.morph(<span class="s">&quot;mouthStretch_R&quot;</span>, wide * <span class="n">0.8f</span>);
+        head.morph(<span class="s">&quot;mouthFunnel&quot;</span>, round * <span class="n">0.8f</span>);
+        head.morph(<span class="s">&quot;mouthPucker&quot;</span>, round * <span class="n">0.4f</span>);
+        head.morph(<span class="s">&quot;browInnerUp&quot;</span>, open * <span class="n">0.3f</span>);
+    }
+
+    <span class="k">void</span> moodMix(<span class="k">float</span> dt)
+    {
+        <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;down&quot;</span>))
+            chosen = (chosen + <span class="n">1</span>) % moods.length();
+        <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;up&quot;</span>))
+            chosen = (chosen + moods.length() - <span class="n">1</span>) % moods.length();
+        <span class="k">if</span> (abs(<span class="t">Input</span>::move.x) &gt; <span class="n">0.2f</span>)
+            mood[chosen] = clamp(mood[chosen] + <span class="t">Input</span>::move.x * dt * <span class="n">1.5f</span>, <span class="n">0</span>, <span class="n">1</span>);
+        <span class="k">float</span> h = mood[<span class="n">0</span>], s = mood[<span class="n">1</span>], a = mood[<span class="n">2</span>], d = mood[<span class="n">3</span>];
+        head.morph(<span class="s">&quot;mouthSmile_L&quot;</span>, h);
+        head.morph(<span class="s">&quot;mouthSmile_R&quot;</span>, h);
+        head.morph(<span class="s">&quot;cheekSquint_L&quot;</span>, h * <span class="n">0.5f</span>);
+        head.morph(<span class="s">&quot;cheekSquint_R&quot;</span>, h * <span class="n">0.5f</span>);
+        head.morph(<span class="s">&quot;jawOpen&quot;</span>, s * <span class="n">0.5f</span>);
+        head.morph(<span class="s">&quot;eyeWide_L&quot;</span>, s);
+        head.morph(<span class="s">&quot;eyeWide_R&quot;</span>, s);
+        head.morph(<span class="s">&quot;browOuterUp_L&quot;</span>, s);
+        head.morph(<span class="s">&quot;browOuterUp_R&quot;</span>, s);
+        head.morph(<span class="s">&quot;browInnerUp&quot;</span>, max(s, d * <span class="n">0.9f</span>));
+        head.morph(<span class="s">&quot;browDown_L&quot;</span>, a);
+        head.morph(<span class="s">&quot;browDown_R&quot;</span>, a);
+        head.morph(<span class="s">&quot;noseSneer_L&quot;</span>, a * <span class="n">0.6f</span>);
+        head.morph(<span class="s">&quot;noseSneer_R&quot;</span>, a * <span class="n">0.6f</span>);
+        head.morph(<span class="s">&quot;eyeSquint_L&quot;</span>, max(a, h) * <span class="n">0.4f</span>);
+        head.morph(<span class="s">&quot;eyeSquint_R&quot;</span>, max(a, h) * <span class="n">0.4f</span>);
+        head.morph(<span class="s">&quot;mouthFrown_L&quot;</span>, max(a * <span class="n">0.5f</span>, d * <span class="n">0.8f</span>));
+        head.morph(<span class="s">&quot;mouthFrown_R&quot;</span>, max(a * <span class="n">0.5f</span>, d * <span class="n">0.8f</span>));
+    }
+
+    <span class="c">// Blinks every few seconds, quickly; eyes that glance about, or follow the pointer; a head that breathes.</span>
+    <span class="k">void</span> life(<span class="k">float</span> dt)
+    {
+        blinkIn -= dt;
+        <span class="k">if</span> (blinkIn &lt;= <span class="n">0</span>)
+        {
+            blink = <span class="n">0.16f</span>;
+            blinkIn = <span class="n">2</span> + random() * <span class="n">3.5f</span>;
+        }
+        <span class="k">float</span> lid = blink &gt; <span class="n">0</span> ? sin((<span class="n">0.16f</span> - blink) / <span class="n">0.16f</span> * <span class="n">3.14159f</span>) : <span class="n">0</span>;
+        blink = max(<span class="n">0.0f</span>, blink - dt);
+        <span class="k">if</span> (mode != <span class="n">2</span> || lid &gt; <span class="n">0</span>)
+        {
+            head.morph(<span class="s">&quot;eyeBlink_L&quot;</span>, lid);
+            head.morph(<span class="s">&quot;eyeBlink_R&quot;</span>, lid);
+        }
+
+        glanceIn -= dt;
+        <span class="k">if</span> (glanceIn &lt;= <span class="n">0</span>)
+        {
+            glanceTo = <span class="t">Vec2</span>(random() * <span class="n">2</span> - <span class="n">1</span>, random() * <span class="n">1.4f</span> - <span class="n">0.7f</span>) * <span class="n">0.6f</span>;
+            glanceIn = <span class="n">0.6f</span> + random() * <span class="n">2</span>;
+        }
+        <span class="t">Vec2</span> want = glanceTo;
+        <span class="k">if</span> (<span class="t">Input</span>::hasMouse)
+            want = <span class="t">Vec2</span>(clamp((<span class="t">Input</span>::mouse.x - <span class="n">640</span>) / <span class="n">500</span>, -<span class="n">1</span>, <span class="n">1</span>), clamp((<span class="t">Input</span>::mouse.y - <span class="n">330</span>) / <span class="n">300</span>, -<span class="n">1</span>, <span class="n">1</span>));
+        glance += (want - glance) * clamp(dt * <span class="n">14</span>, <span class="n">0</span>, <span class="n">1</span>);
+        <span class="c">// Its left is our right: looking to our right is out for the left eye and in for the right.</span>
+        head.morph(<span class="s">&quot;eyeLookOut_L&quot;</span>, max(<span class="n">0.0f</span>, glance.x));
+        head.morph(<span class="s">&quot;eyeLookIn_R&quot;</span>, max(<span class="n">0.0f</span>, glance.x));
+        head.morph(<span class="s">&quot;eyeLookIn_L&quot;</span>, max(<span class="n">0.0f</span>, -glance.x));
+        head.morph(<span class="s">&quot;eyeLookOut_R&quot;</span>, max(<span class="n">0.0f</span>, -glance.x));
+        head.morph(<span class="s">&quot;eyeLookUp_L&quot;</span>, max(<span class="n">0.0f</span>, -glance.y));
+        head.morph(<span class="s">&quot;eyeLookUp_R&quot;</span>, max(<span class="n">0.0f</span>, -glance.y));
+        head.morph(<span class="s">&quot;eyeLookDown_L&quot;</span>, max(<span class="n">0.0f</span>, glance.y));
+        head.morph(<span class="s">&quot;eyeLookDown_R&quot;</span>, max(<span class="n">0.0f</span>, glance.y));
+
+        <span class="c">// The head follows the eyes a little, and breathes.</span>
+        sway += dt;
+        <span class="t">Vec3</span> angles(glance.y * <span class="n">6</span> + sin(sway * <span class="n">0.7f</span>) * <span class="n">1.5f</span>, glance.x * <span class="n">12</span> + sin(sway * <span class="n">0.43f</span>) * <span class="n">3</span>, sin(sway * <span class="n">0.31f</span>) * <span class="n">2</span>);
+        head.orientation = <span class="t">Quat</span>(angles);
+        head.place = <span class="t">Vec3</span>(<span class="n">0</span>, sin(sway * <span class="n">1.6f</span>) * <span class="n">0.002f</span>, <span class="n">0</span>);
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="t">Space</span>::camera(<span class="t">Vec3</span>(<span class="n">0.05f</span>, <span class="n">0.03f</span>, <span class="n">0.62f</span>), <span class="t">Vec3</span>(<span class="n">0</span>, -<span class="n">0.005f</span>, <span class="n">0</span>), <span class="n">30</span>);
+        <span class="t">Space</span>::focus(<span class="n">0.6f</span>, <span class="n">0.08f</span>, <span class="n">6</span>, <span class="n">0.4f</span>);
+        <span class="t">Space</span>::draw(c);
+        c.roundRect(<span class="n">24</span>, <span class="n">22</span>, <span class="n">470</span>, <span class="n">46</span>, <span class="n">14</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.text(big, modes[mode], <span class="n">42</span>, <span class="n">28</span>);
+        <span class="k">if</span> (mode == <span class="n">1</span>)
+        {
+            c.roundRect(<span class="n">24</span>, <span class="n">76</span>, <span class="n">470</span>, <span class="n">40</span>, <span class="n">14</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+            c.text(font, hearing ? <span class="s">&quot;Talk, and it talks with you&quot;</span> : <span class="s">&quot;No microphone: it babbles&quot;</span>, <span class="n">42</span>, <span class="n">84</span>);
+            c.roundRect(<span class="n">300</span>, <span class="n">90</span>, <span class="n">4</span> + <span class="n">180</span> * clamp(energy * <span class="n">8</span>, <span class="n">0</span>, <span class="n">1</span>), <span class="n">12</span>, <span class="n">4</span>, <span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.9f</span>, <span class="n">0.6f</span>));
+        }
+        <span class="k">if</span> (mode == <span class="n">2</span>)
+        {
+            c.roundRect(<span class="n">24</span>, <span class="n">76</span>, <span class="n">330</span>, <span class="n">30</span> * <span class="k">float</span>(moods.length()) + <span class="n">22</span>, <span class="n">14</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+            <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; moods.length(); i++)
+            {
+                <span class="k">float</span> y = <span class="n">88</span> + <span class="n">30</span> * <span class="k">float</span>(i);
+                <span class="t">Color</span> tint = i == chosen ? <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.85f</span>, <span class="n">0.4f</span>) : <span class="t">Color</span>(<span class="n">0.9f</span>, <span class="n">0.9f</span>, <span class="n">0.9f</span>);
+                c.text(font, moods[i], <span class="n">44</span>, y - <span class="n">4</span>, tint);
+                c.roundRect(<span class="n">150</span>, y + <span class="n">4</span>, <span class="n">180</span>, <span class="n">10</span>, <span class="n">4</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.15f</span>));
+                c.roundRect(<span class="n">150</span>, y + <span class="n">4</span>, <span class="n">4</span> + <span class="n">176</span> * mood[i], <span class="n">10</span>, <span class="n">4</span>, tint);
+            }
+        }
+        c.roundRect(<span class="n">20</span>, <span class="n">660</span>, c.width - <span class="n">40</span>, <span class="n">42</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        <span class="k">string</span> help = <span class="s">&quot;Accept: what drives it   Its eyes follow the pointer&quot;</span>;
+        <span class="k">if</span> (mode == <span class="n">2</span>)
+            help += <span class="s">&quot;   Up, down, left, right: the mood&quot;</span>;
+        <span class="k">if</span> (heads.length() &gt; <span class="n">1</span>)
+            help += <span class="s">&quot;   Alternate: another head&quot;</span>;
+        c.text(font, help, <span class="n">40</span>, <span class="n">668</span>);
+    }
+}
+</code></pre></details></div>
+<div data-find="tessellation triangles cut into more near the eye, pushed out by heights tessellation"><h3 id="demo-tessellation">Tessellation</h3><p>Triangles cut into more near the eye, pushed out by heights</p>
+<details><summary><code>tessellation/main.as</code> <span class="tag">98 lines</span></summary><pre><code><span class="c">// Tessellation: the GPU cuts each triangle into more as it draws it, the nearer the more. A street of a few big</span>
+<span class="c">// squares becomes cobbles, pushed up by a height map and lit as they slope; a ball of a few flat faces is rounded</span>
+<span class="c">// between its corners&#x27; directions. Lines shows the triangles appearing as the camera comes near.</span>
+
+<span class="k">class</span> <span class="t">TessellationScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Texture</span>@ cobbles = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/cobbles.png&quot;</span>);
+    <span class="t">Texture</span>@ heights = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/cobbles-height.png&quot;</span>);
+    <span class="t">Entity</span>@ street;
+    <span class="t">Entity</span>@ ball;
+    <span class="k">bool</span> on = <span class="k">true</span>;
+    <span class="k">float</span> most = <span class="n">32</span>;
+    <span class="k">float</span> along = <span class="n">0</span>;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.35f</span>, <span class="n">0.5f</span>, <span class="n">0.75f</span>), <span class="t">Color</span>(<span class="n">0.85f</span>, <span class="n">0.82f</span>, <span class="n">0.78f</span>));
+        <span class="t">Space</span>::fog(<span class="t">Color</span>(<span class="n">0.85f</span>, <span class="n">0.82f</span>, <span class="n">0.78f</span>), <span class="n">30</span>, <span class="n">70</span>);
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(-<span class="n">0.5f</span>, <span class="n">0.45f</span>, <span class="n">0.4f</span>), <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.92f</span>, <span class="n">0.8f</span>));
+        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.4f</span>, <span class="n">0.45f</span>, <span class="n">0.55f</span>), <span class="t">Color</span>(<span class="n">0.25f</span>, <span class="n">0.22f</span>, <span class="n">0.2f</span>));
+        <span class="t">Space</span>::shadows(<span class="n">0.6f</span>, <span class="n">30</span>);
+
+        <span class="c">// The street: big squares, its picture every four metres, eight stones across.</span>
+        <span class="t">Mesh</span>@ road = <span class="t">Mesh</span>();
+        <span class="k">for</span> (<span class="k">int</span> z = -<span class="n">30</span>; z &lt; <span class="n">30</span>; z += <span class="n">2</span>)
+            <span class="k">for</span> (<span class="k">int</span> x = -<span class="n">4</span>; x &lt; <span class="n">4</span>; x += <span class="n">2</span>)
+            {
+                <span class="k">uint</span> a = road.vertex(<span class="t">Vec3</span>(x, <span class="n">0</span>, z + <span class="n">2</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="t">White</span>, x / <span class="n">4.0f</span>, (z + <span class="n">2</span>) / <span class="n">4.0f</span>);
+                <span class="k">uint</span> b = road.vertex(<span class="t">Vec3</span>(x + <span class="n">2</span>, <span class="n">0</span>, z + <span class="n">2</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="t">White</span>, (x + <span class="n">2</span>) / <span class="n">4.0f</span>, (z + <span class="n">2</span>) / <span class="n">4.0f</span>);
+                <span class="k">uint</span> c = road.vertex(<span class="t">Vec3</span>(x + <span class="n">2</span>, <span class="n">0</span>, z), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="t">White</span>, (x + <span class="n">2</span>) / <span class="n">4.0f</span>, z / <span class="n">4.0f</span>);
+                <span class="k">uint</span> d = road.vertex(<span class="t">Vec3</span>(x, <span class="n">0</span>, z), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="t">White</span>, x / <span class="n">4.0f</span>, z / <span class="n">4.0f</span>);
+                road.triangle(a, b, c);
+                road.triangle(a, c, d);
+            }
+        @street = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>());
+        street.mesh(road);
+        street.skin(cobbles, <span class="k">true</span>);
+        street.material(<span class="n">0</span>, <span class="n">0.8f</span>);
+
+        <span class="c">// Walls either side, to give it a place.</span>
+        <span class="t">Mesh</span>@ walls = <span class="t">Mesh</span>();
+        walls.box(<span class="t">Vec3</span>(-<span class="n">6.5f</span>, <span class="n">3</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">5</span>, <span class="n">6</span>, <span class="n">60</span>), <span class="t">Color</span>(<span class="n">0.72f</span>, <span class="n">0.66f</span>, <span class="n">0.58f</span>));
+        walls.box(<span class="t">Vec3</span>(<span class="n">6.5f</span>, <span class="n">3</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">5</span>, <span class="n">6</span>, <span class="n">60</span>), <span class="t">Color</span>(<span class="n">0.66f</span>, <span class="n">0.62f</span>, <span class="n">0.6f</span>));
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>()).mesh(walls);
+
+        <span class="c">// A ball of only a few flat faces, rounded where tessellated.</span>
+        <span class="t">Mesh</span>@ few = <span class="t">Mesh</span>();
+        few.sphere(<span class="t">Vec3</span>(), <span class="n">0.8f</span>, <span class="t">Color</span>(<span class="n">0.85f</span>, <span class="n">0.4f</span>, <span class="n">0.3f</span>), <span class="n">6</span>);
+        @ball = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">1.8f</span>, <span class="n">0.9f</span>, <span class="n">4</span>));
+        ball.mesh(few);
+        ball.material(<span class="n">0</span>, <span class="n">0.35f</span>);
+        apply();
+    }
+
+    <span class="k">void</span> apply()
+    {
+        street.tessellate(on ? most : <span class="n">0</span>, heights, <span class="n">0.1f</span>, <span class="n">0</span>, <span class="n">1.5f</span>, <span class="n">22</span>);
+        ball.tessellate(on ? most : <span class="n">0</span>, <span class="k">null</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">30</span>);
+    }
+
+    <span class="k">void</span> onLeave()
+    {
+        <span class="t">Space</span>::lines = <span class="k">false</span>;
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
+        {
+            on = !on;
+            apply();
+        }
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;alternate&quot;</span>))
+            <span class="t">Space</span>::lines = !<span class="t">Space</span>::lines;
+        <span class="k">if</span> (abs(<span class="t">Input</span>::move.x) &gt; <span class="n">0.2f</span>)
+        {
+            most = clamp(most + <span class="t">Input</span>::move.x * <span class="n">20</span> * dt, <span class="n">2</span>, <span class="n">64</span>);
+            apply();
+        }
+        along += dt;
+        ball.orientation = <span class="t">Quat</span>(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), along * <span class="n">20</span>);
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="k">float</span> z = <span class="n">9</span> - (along * <span class="n">0.8f</span>) % <span class="n">26</span>;
+        <span class="t">Space</span>::camera(<span class="t">Vec3</span>(-<span class="n">1.2f</span>, <span class="n">1.6f</span>, z), <span class="t">Vec3</span>(<span class="n">0.6f</span>, <span class="n">0.2f</span>, z - <span class="n">6</span>), <span class="n">60</span>);
+        <span class="t">Space</span>::draw(c);
+        c.roundRect(<span class="n">24</span>, <span class="n">22</span>, <span class="n">520</span>, <span class="n">80</span>, <span class="n">14</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        <span class="k">string</span> state = !<span class="t">Space</span>::tessellates ? <span class="s">&quot;This GPU draws them as they are&quot;</span> : on ? <span class="s">&quot;Tessellated: up to &quot;</span> + formatInt(<span class="k">int</span>(most)) + <span class="s">&quot; pieces an edge&quot;</span> : <span class="s">&quot;As they are made&quot;</span>;
+        c.text(font, state, <span class="n">42</span>, <span class="n">32</span>);
+        c.text(font, <span class="s">&quot;Near: cut finest   Far: as made&quot;</span>, <span class="n">42</span>, <span class="n">64</span>, <span class="t">Color</span>(<span class="n">0.8f</span>, <span class="n">0.85f</span>, <span class="n">0.9f</span>));
+        c.roundRect(<span class="n">20</span>, <span class="n">660</span>, c.width - <span class="n">40</span>, <span class="n">42</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.text(font, <span class="s">&quot;Accept: &quot;</span> + (on ? <span class="s">&quot;as made&quot;</span> : <span class="s">&quot;tessellate&quot;</span>) + <span class="s">&quot;   Alternate: &quot;</span> + (<span class="t">Space</span>::lines ? <span class="s">&quot;solid&quot;</span> : <span class="s">&quot;lines&quot;</span>) + <span class="s">&quot;   Left, right: how finely&quot;</span>, <span class="n">40</span>, <span class="n">668</span>);
     }
 }
 </code></pre></details></div>
