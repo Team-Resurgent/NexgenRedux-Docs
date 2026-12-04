@@ -2036,10 +2036,10 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="k">void</span> update(<span class="k">float</span> dt)
     {
         t += dt;
-        <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;left&quot;</span>)) cx = max(<span class="n">0</span>, cx - <span class="n">1</span>);
-        <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;right&quot;</span>)) cx = min(<span class="n">19</span>, cx + <span class="n">1</span>);
-        <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;up&quot;</span>)) cy = max(<span class="n">0</span>, cy - <span class="n">1</span>);
-        <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;down&quot;</span>)) cy = min(<span class="n">21</span>, cy + <span class="n">1</span>);
+        <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;left&quot;</span>) &amp;&amp; cx &gt; <span class="n">0</span>) cx--;
+        <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;right&quot;</span>) &amp;&amp; cx &lt; <span class="n">19</span>) cx++;
+        <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;up&quot;</span>) &amp;&amp; cy &gt; <span class="n">0</span>) cy--;
+        <span class="k">if</span> (<span class="t">Input</span>::repeated(<span class="s">&quot;down&quot;</span>) &amp;&amp; cy &lt; <span class="n">21</span>) cy++;
         <span class="k">if</span> (<span class="t">Input</span>::held(<span class="s">&quot;accept&quot;</span>)) <span class="t">Scene</span>::setTile(placeOf(cx, cy), <span class="n">2</span>);
         <span class="k">if</span> (<span class="t">Input</span>::held(<span class="s">&quot;alternate&quot;</span>)) <span class="t">Scene</span>::setTile(placeOf(cx, cy), <span class="n">3</span>);
         <span class="k">if</span> (<span class="t">Input</span>::held(<span class="s">&quot;cancel&quot;</span>)) <span class="t">Scene</span>::setTile(placeOf(cx, cy), <span class="n">1</span>);
@@ -12786,8 +12786,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; thrown;
     <span class="k">int</span> chosen = -<span class="n">1</span>, under = -<span class="n">1</span>;
     <span class="k">int</span> ground = <span class="n">0</span>, hour = <span class="n">0</span>, tool = <span class="n">0</span>;
-    <span class="k">array</span>&lt;<span class="k">string</span>&gt; acrosses = { <span class="s">&quot;64 m&quot;</span>, <span class="s">&quot;128 m&quot;</span>, <span class="s">&quot;256 m&quot;</span>, <span class="s">&quot;512 m&quot;</span> };
-    <span class="k">int</span> across = <span class="n">1</span>;            <span class="c">// of those</span>
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; acrosses = { <span class="s">&quot;128 m&quot;</span>, <span class="s">&quot;256 m&quot;</span>, <span class="s">&quot;512 m&quot;</span> };
+    <span class="k">int</span> across = <span class="n">1</span>;            <span class="c">// 32 squares doubled so many times, 1 to 3: the first of those</span>
     <span class="k">bool</span> edges = <span class="k">true</span>;
     <span class="t">Json</span> sky;                  <span class="c">// what is different from the time of day&#x27;s own</span>
     <span class="t">Json</span> hud;                  <span class="c">// what is shown over Play</span>
@@ -12984,7 +12984,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="k">bool</span> small = <span class="t">App</span>::freeKilobytes &gt; <span class="n">0</span> &amp;&amp; <span class="t">App</span>::freeKilobytes &lt; <span class="n">64000</span>;
         <span class="k">if</span> (small)
             acrosses.removeLast();
-        @acrossChoice = things.choice(acrosses, across, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onAcross));
+        @acrossChoice = things.choice(acrosses, across - <span class="n">1</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onAcross));
         @edgeToggle = things.toggle(<span class="s">&quot;Walls at its edge&quot;</span>, <span class="k">true</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onEdges));
         things.toggle(<span class="s">&quot;Snap&quot;</span>, <span class="k">true</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onSnap));
         things.toggle(<span class="s">&quot;Wireframe&quot;</span>, <span class="k">false</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onLines));
@@ -13516,7 +13516,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             add(listed[<span class="k">uint</span>(w.chosen)]);
     }
     <span class="k">void</span> onWay(<span class="t">Widget</span>@ w) { way = (way + <span class="n">1</span>) % <span class="k">int</span>(ways.length()); w.text = ways[<span class="k">uint</span>(way)]; }
-    <span class="k">void</span> onAcross(<span class="t">Widget</span>@ w) { across = w.chosen; landText = <span class="s">&quot;&quot;</span>; land(); place(); changed(<span class="s">&quot;across&quot;</span>); }
+    <span class="k">void</span> onAcross(<span class="t">Widget</span>@ w) { across = w.chosen + <span class="n">1</span>; landText = <span class="s">&quot;&quot;</span>; land(); place(); changed(<span class="s">&quot;across&quot;</span>); }
     <span class="c">// How thick the grass grows where the land is green.</span>
     <span class="t">Widget</span>@ grassChoice;
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; grassNames = { <span class="s">&quot;No grass&quot;</span>, <span class="s">&quot;Some grass&quot;</span>, <span class="s">&quot;Grass&quot;</span>, <span class="s">&quot;Thick grass&quot;</span> };
@@ -13891,7 +13891,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         chosen = -<span class="n">1</span>;
         ground = <span class="k">int</span>(clamp(<span class="k">float</span>(all[<span class="s">&quot;ground&quot;</span>].number()), <span class="n">0</span>, <span class="n">3</span>));
         hour = <span class="k">int</span>(clamp(<span class="k">float</span>(all[<span class="s">&quot;hour&quot;</span>].number()), <span class="n">0</span>, <span class="n">2</span>));
-        across = <span class="k">int</span>(clamp(<span class="k">float</span>(all[<span class="s">&quot;across&quot;</span>].number(<span class="n">1</span>)), <span class="n">0</span>, <span class="k">float</span>(acrosses.length()) - <span class="n">1</span>));
+        across = <span class="k">int</span>(clamp(<span class="k">float</span>(all[<span class="s">&quot;across&quot;</span>].number(<span class="n">1</span>)), <span class="n">1</span>, <span class="k">float</span>(acrosses.length())));
         edges = all[<span class="s">&quot;edges&quot;</span>].flag(<span class="k">true</span>);
         grassAt = <span class="n">0</span>;
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; grassAmounts.length(); i++)
@@ -13901,7 +13901,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="t">Json</span> empty;
         sky.copy(all[<span class="s">&quot;sky&quot;</span>].isNull ? empty : all[<span class="s">&quot;sky&quot;</span>]);
         groundChoice.chosen = ground;
-        acrossChoice.chosen = across;
+        acrossChoice.chosen = across - <span class="n">1</span>;
         acrossChoice.enabled = ground != <span class="n">3</span>;
         hud.copy(all[<span class="s">&quot;hud&quot;</span>].isNull ? empty : all[<span class="s">&quot;hud&quot;</span>]);
         edgeToggle.checked = edges;
@@ -18339,7 +18339,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 }
 </code></pre></details></div>
 <div data-find="web pages and pictures over https web"><h3 id="demo-web">Web</h3><p>Pages and pictures over https</p>
-<details><summary><code>web/main.as</code> <span class="tag">107 lines</span></summary><pre><code><span class="c">// Asking web servers for things, without waiting for them. Nothing is asked until you say so.</span>
+<details><summary><code>web/main.as</code> <span class="tag">113 lines</span></summary><pre><code><span class="c">// Asking web servers for things, without waiting for them. Nothing is asked until you say so.</span>
 
 <span class="k">class</span> <span class="t">WebScreen</span> : <span class="t">Screen</span>
 {
@@ -18381,10 +18381,16 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             <span class="k">uint</span> at = <span class="n">0</span>;
             <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">6</span>; i++)
             {
-                <span class="k">int</span> found = text.findFirst(<span class="s">&quot;\&quot;message\&quot;:\&quot;&quot;</span>, at);
+                <span class="c">// &quot;message&quot;: then its text, with or without a space between (a browser is sent it spaced out).</span>
+                <span class="k">int</span> found = text.findFirst(<span class="s">&quot;\&quot;message\&quot;:&quot;</span>, at);
                 <span class="k">if</span> (found &lt; <span class="n">0</span>)
                     <span class="k">break</span>;
-                at = <span class="k">uint</span>(found) + <span class="n">11</span>;
+                at = <span class="k">uint</span>(found) + <span class="n">10</span>;
+                <span class="k">while</span> (at &lt; text.length() &amp;&amp; text[at] == <span class="n">32</span>)
+                    at++;
+                <span class="k">if</span> (at &gt;= text.length() || text[at] != <span class="n">34</span>)
+                    <span class="k">continue</span>;
+                at++;
                 <span class="k">int</span> end = text.findFirst(<span class="s">&quot;\&quot;&quot;</span>, at);
                 <span class="k">int</span> line = text.findFirst(<span class="s">&quot;\\n&quot;</span>, at);
                 <span class="k">if</span> (line &gt; <span class="n">0</span> &amp;&amp; line &lt; end)
@@ -18420,7 +18426,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             c.rectLine(<span class="n">40</span>, <span class="n">400</span>, <span class="n">360</span>, <span class="n">203</span>, <span class="n">2</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.3f</span>));
         }
         <span class="k">else</span> <span class="k">if</span> (picture !<span class="k">is</span> <span class="k">null</span>)
-            c.text(font, <span class="s">&quot;A picture is on its way&quot;</span>, <span class="n">60</span>, <span class="n">480</span>, <span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.55f</span>, <span class="n">0.65f</span>));
+            c.text(font, picture.failed ? <span class="s">&quot;The picture could not be had&quot;</span> : <span class="s">&quot;A picture is on its way&quot;</span>, <span class="n">60</span>, <span class="n">480</span>, <span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.55f</span>, <span class="n">0.65f</span>));
         c.roundRect(<span class="n">430</span>, <span class="n">100</span>, <span class="n">810</span>, <span class="n">520</span>, <span class="n">16</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.4f</span>));
         <span class="k">if</span> (request <span class="k">is</span> <span class="k">null</span>)
             c.text(font, <span class="s">&quot;Accept: ask&quot;</span>, <span class="n">835</span>, <span class="n">340</span>, <span class="t">Color</span>(<span class="n">0.6f</span>, <span class="n">0.65f</span>, <span class="n">0.75f</span>), <span class="t">AlignCenter</span>);
