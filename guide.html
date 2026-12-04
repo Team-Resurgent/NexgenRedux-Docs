@@ -512,6 +512,13 @@ robot.ragdoll(<span class="k">false</span>);                            <span cl
 <pre><code><span class="t">Vec3</span> at, normal;
 <span class="k">if</span> (<span class="t">Space</span>::sphereCast(target, wanted, <span class="n">0.3f</span>, at, normal))
     camera = at;                    <span class="c">// as near as it can be without going into the wall</span></code></pre>
+<h3 id="cloth">Cloth</h3>
+<p><code>cloth(columns, rows, width, height, pins, weight)</code> makes an entity a sheet of cloth, hanging down from where it is across</p>
+<p>its own x: points kept so far from those beside them, falling, blown by <code>Space::wind</code> as they face it, and kept out of whatever has a collider and of the ground, pushing what moves a little as they go. <code>pins</code> holds its <code>&quot;top&quot;</code> edge (a curtain), its <code>&quot;left&quot;</code> (a flag), its <code>&quot;corners&quot;</code>, or <code>&quot;none&quot;</code> of it (a sheet thrown over something). Moving the entity moves what is pinned to it; <code>pinCloth(column, row, other)</code> holds a point to something else, a hand or a cart, and <code>unpinCloth</code> lets it go. weight is kilograms a square metre: the lighter, the more the wind moves it.</p>
+<pre><code><span class="t">Entity</span>@ flag = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">1.5f</span>, <span class="n">6</span>, <span class="n">0</span>));
+flag.cloth(<span class="n">24</span>, <span class="n">15</span>, <span class="n">3</span>, <span class="n">1.9f</span>, <span class="s">&quot;left&quot;</span>, <span class="n">0.2f</span>);
+flag.skin(<span class="t">Assets</span>::texture(<span class="s">&quot;flag.png&quot;</span>));</code></pre>
+<p>It is worked out on the CPU, a few hundred points to a thousand or so in a scene, the original Xbox included, where it is made right fewer times a step. The <b>Cloth</b> showcase has a flag, a sheet dropped over a ball and a box, and a curtain that balls are thrown at.</p>
 <h3 id="a-world-to-walk-in">A world to walk in</h3>
 <pre><code><span class="t">Space</span>::land(<span class="n">21</span>, <span class="n">192</span>, <span class="n">1.5f</span>, <span class="n">34</span>, <span class="n">0.45f</span>, <span class="k">true</span>);   <span class="c">// a seed, squares, metres to each, height, roughness, an island</span>
 <span class="t">Space</span>::flatten(<span class="n">0</span>, <span class="n">0</span>, <span class="n">40</span>, <span class="n">3</span>);                   <span class="c">// somewhere to build</span>
