@@ -18805,6 +18805,168 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
+<div data-find="fracture a wall, a pane and crates broken into pieces fracture"><h3 id="demo-fracture">Fracture</h3><p>A wall, a pane and crates broken into pieces</p>
+<details><summary><code>fracture/main.as</code> <span class="tag">160 lines</span></summary><pre><code><span class="c">// Fracture: engine:fracture.as&#x27;s shatter() breaks a box into pieces where it is hit, each a body of its own, smaller</span>
+<span class="c">// near the hit. A wall that a ball goes through, a pane broken where it is struck, and crates that burst as they land.</span>
+
+#include <span class="s">&quot;engine:fracture.as&quot;</span>
+
+<span class="k">class</span> <span class="t">FractureScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">54</span>);
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;A wall&quot;</span>, <span class="s">&quot;A pane&quot;</span>, <span class="s">&quot;Crates&quot;</span> };
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; notes = { <span class="s">&quot;Each block the ball touches breaks&quot;</span>, <span class="s">&quot;Broken where it is struck, small there&quot;</span>, <span class="s">&quot;Each bursts as it lands&quot;</span> };
+    <span class="k">uint</span> scene = <span class="n">0</span>;
+    <span class="k">float</span> shownFor = <span class="n">0</span>, since = <span class="n">0</span>, turn = <span class="n">0</span>;
+    <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; things, whole;
+    <span class="k">array</span>&lt;<span class="t">Color</span>&gt; colors;
+    <span class="t">Entity</span>@ ball;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Mesh</span>@ floor = <span class="t">Mesh</span>();
+        <span class="k">for</span> (<span class="k">int</span> z = -<span class="n">8</span>; z &lt; <span class="n">8</span>; z++)
+            <span class="k">for</span> (<span class="k">int</span> x = -<span class="n">8</span>; x &lt; <span class="n">8</span>; x++)
+            {
+                <span class="k">float</span> a = <span class="k">float</span>(x) * <span class="n">2</span>, b = <span class="k">float</span>(z) * <span class="n">2</span>;
+                floor.quad(<span class="t">Vec3</span>(a, <span class="n">0</span>, b + <span class="n">2</span>), <span class="t">Vec3</span>(a + <span class="n">2</span>, <span class="n">0</span>, b + <span class="n">2</span>), <span class="t">Vec3</span>(a + <span class="n">2</span>, <span class="n">0</span>, b), <span class="t">Vec3</span>(a, <span class="n">0</span>, b), (x + z) % <span class="n">2</span> == <span class="n">0</span> ? <span class="t">Color</span>(<span class="n">0.42f</span>, <span class="n">0.44f</span>, <span class="n">0.46f</span>) : <span class="t">Color</span>(<span class="n">0.36f</span>, <span class="n">0.38f</span>, <span class="n">0.4f</span>));
+            }
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>)).mesh(floor);
+        <span class="t">Space</span>::ground(<span class="n">0</span>);
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.45f</span>, <span class="n">0.7f</span>), <span class="t">Color</span>(<span class="n">0.84f</span>, <span class="n">0.86f</span>, <span class="n">0.9f</span>));
+        <span class="t">Space</span>::fog(<span class="t">Color</span>(<span class="n">0.84f</span>, <span class="n">0.86f</span>, <span class="n">0.9f</span>), <span class="n">22</span>, <span class="n">55</span>);
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(-<span class="n">0.5f</span>, <span class="n">0.8f</span>, <span class="n">0.5f</span>), <span class="t">Color</span>(<span class="n">1.0f</span>, <span class="n">0.95f</span>, <span class="n">0.85f</span>));
+        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.45f</span>, <span class="n">0.5f</span>, <span class="n">0.6f</span>), <span class="t">Color</span>(<span class="n">0.2f</span>, <span class="n">0.2f</span>, <span class="n">0.2f</span>));
+        <span class="t">Space</span>::shadows(<span class="n">0.6f</span>, <span class="n">18</span>);
+        use(<span class="n">0</span>);
+    }
+
+    <span class="t">Entity</span>@ block(<span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> at, <span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> size, <span class="k">const</span> <span class="t">Color</span> &amp;<span class="k">in</span> color, <span class="k">float</span> mass, <span class="k">bool</span> breaks = <span class="k">true</span>)
+    {
+        <span class="t">Entity</span>@ e = <span class="t">Space</span>::spawn(at);
+        e.shape(<span class="t">SolidBox</span>, color);
+        e.size = size;
+        e.cube(<span class="t">Vec3</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>));
+        e.mass = mass;
+        e.gravity = mass &gt; <span class="n">0</span> ? <span class="n">1</span> : <span class="n">0</span>;
+        e.wall = mass &lt;= <span class="n">0</span>;
+        e.friction = <span class="n">0.7f</span>;
+        things.insertLast(e);
+        <span class="k">if</span> (breaks)
+        {
+            whole.insertLast(e);
+            colors.insertLast(color);
+        }
+        <span class="k">return</span> e;
+    }
+
+    <span class="k">void</span> use(<span class="k">uint</span> n)
+    {
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; things.length(); i++)
+            <span class="k">if</span> (things[i] !<span class="k">is</span> <span class="k">null</span>)
+                things[i].destroy();
+        things.resize(<span class="n">0</span>);
+        whole.resize(<span class="n">0</span>);
+        colors.resize(<span class="n">0</span>);
+        @ball = <span class="k">null</span>;
+        scene = n;
+        shownFor = since = <span class="n">0</span>;
+        <span class="k">if</span> (n == <span class="n">0</span>)
+        {
+            <span class="k">for</span> (<span class="k">int</span> y = <span class="n">0</span>; y &lt; <span class="n">4</span>; y++)
+                <span class="k">for</span> (<span class="k">int</span> x = <span class="n">0</span>; x &lt; <span class="n">4</span>; x++)
+                    block(<span class="t">Vec3</span>(-<span class="n">1.5f</span> + x + (y % <span class="n">2</span>) * <span class="n">0.25f</span>, <span class="n">0.35f</span> + y * <span class="n">0.7f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">0.98f</span>, <span class="n">0.68f</span>, <span class="n">0.5f</span>), hsv(<span class="n">0.04f</span> + random(<span class="n">0</span>, <span class="n">0.03f</span>), <span class="n">0.55f</span>, <span class="n">0.75f</span> + random(<span class="n">0</span>, <span class="n">0.1f</span>)), <span class="n">6</span>);
+        }
+        <span class="k">else</span> <span class="k">if</span> (n == <span class="n">1</span>)
+        {
+            block(<span class="t">Vec3</span>(-<span class="n">1.6f</span>, <span class="n">1.25f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">0.12f</span>, <span class="n">2.5f</span>, <span class="n">0.12f</span>), <span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.3f</span>, <span class="n">0.32f</span>), <span class="n">0</span>, <span class="k">false</span>);
+            block(<span class="t">Vec3</span>(<span class="n">1.6f</span>, <span class="n">1.25f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">0.12f</span>, <span class="n">2.5f</span>, <span class="n">0.12f</span>), <span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.3f</span>, <span class="n">0.32f</span>), <span class="n">0</span>, <span class="k">false</span>);
+            block(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">2.44f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">3.3f</span>, <span class="n">0.12f</span>, <span class="n">0.12f</span>), <span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.3f</span>, <span class="n">0.32f</span>), <span class="n">0</span>, <span class="k">false</span>);
+            block(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.24f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">3.0f</span>, <span class="n">2.2f</span>, <span class="n">0.04f</span>), <span class="t">Color</span>(<span class="n">0.62f</span>, <span class="n">0.8f</span>, <span class="n">0.88f</span>), <span class="n">0</span>);
+        }
+    }
+
+    <span class="k">void</span> throwBall(<span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> from, <span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> velocity, <span class="k">float</span> size)
+    {
+        @ball = <span class="t">Space</span>::spawn(from);
+        ball.shape(<span class="t">SolidSphere</span>, <span class="t">Color</span>(<span class="n">0.25f</span>, <span class="n">0.25f</span>, <span class="n">0.28f</span>));
+        ball.size = <span class="t">Vec3</span>(size, size, size);
+        ball.sphere(<span class="n">0.5f</span>);
+        ball.mass = <span class="n">40</span>;
+        ball.gravity = <span class="n">1</span>;
+        ball.motion = velocity;
+        ball.shine = <span class="n">0.8f</span>;
+        things.insertLast(ball);
+    }
+
+    <span class="c">// Whether a ball this big is in a box.</span>
+    <span class="k">bool</span> touches(<span class="t">Entity</span>@ box, <span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> at, <span class="k">float</span> radius)
+    {
+        <span class="t">Vec3</span> d = box.orientation.inverse() * (at - box.place);
+        <span class="t">Vec3</span> h = box.size * <span class="n">0.5f</span> + <span class="t">Vec3</span>(radius, radius, radius) * <span class="n">1.05f</span>;
+        <span class="k">return</span> abs(d.x) &lt; h.x &amp;&amp; abs(d.y) &lt; h.y &amp;&amp; abs(d.z) &lt; h.z;
+    }
+
+    <span class="k">void</span> breakOne(<span class="k">uint</span> i, <span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> at, <span class="k">uint</span> pieces, <span class="k">float</span> push)
+    {
+        <span class="t">Entity</span>@ e = whole[i];
+        <span class="t">Color</span> c = colors[i];
+        whole.removeAt(i);
+        colors.removeAt(i);
+        things.removeAt(things.findByRef(e));
+        <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt;@ bits = shatter(e, pieces, at, push, c, <span class="t">Color</span>(min(<span class="n">1.0f</span>, c.r * <span class="n">1.2f</span> + <span class="n">0.15f</span>), min(<span class="n">1.0f</span>, c.g * <span class="n">1.2f</span> + <span class="n">0.15f</span>), min(<span class="n">1.0f</span>, c.b * <span class="n">1.2f</span> + <span class="n">0.15f</span>)));
+        <span class="k">for</span> (<span class="k">uint</span> k = <span class="n">0</span>; k &lt; bits.length(); k++)
+        {
+            bits[k].lifetime = <span class="n">9</span>;
+            things.insertLast(bits[k]);
+        }
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        shownFor += dt;
+        since += dt;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;right&quot;</span>) || (shownFor &gt; <span class="n">5.5f</span> &amp;&amp; !<span class="t">Input</span>::usingPad &amp;&amp; !<span class="t">Input</span>::hasMouse))
+            use((scene + <span class="n">1</span>) % <span class="n">3</span>);
+        <span class="k">else</span> <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;left&quot;</span>))
+            use((scene + <span class="n">2</span>) % <span class="n">3</span>);
+
+        <span class="k">if</span> (scene == <span class="n">0</span> &amp;&amp; ball <span class="k">is</span> <span class="k">null</span> &amp;&amp; since &gt; <span class="n">0.8f</span>)
+            throwBall(<span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">1.2f</span>, <span class="n">7</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.5f</span>, -<span class="n">12</span>), <span class="n">0.7f</span>);
+        <span class="k">if</span> (scene == <span class="n">1</span> &amp;&amp; ball <span class="k">is</span> <span class="k">null</span> &amp;&amp; since &gt; <span class="n">0.8f</span>)
+            throwBall(<span class="t">Vec3</span>(<span class="n">0.5f</span>, <span class="n">1.6f</span>, <span class="n">6</span>), <span class="t">Vec3</span>(-<span class="n">0.1f</span>, <span class="n">0.6f</span>, -<span class="n">10</span>), <span class="n">0.3f</span>);
+        <span class="k">if</span> (scene == <span class="n">2</span> &amp;&amp; since &gt; <span class="n">0.7f</span> &amp;&amp; whole.length() &lt; <span class="n">6</span>)
+        {
+            since = <span class="n">0</span>;
+            block(<span class="t">Vec3</span>(random(-<span class="n">1.5f</span>, <span class="n">1.5f</span>), <span class="n">4.5f</span>, random(-<span class="n">1</span>, <span class="n">1</span>)), <span class="t">Vec3</span>(<span class="n">0.8f</span>, <span class="n">0.8f</span>, <span class="n">0.8f</span>), hsv(<span class="n">0.08f</span>, <span class="n">0.5f</span>, <span class="n">0.7f</span> + random(<span class="n">0</span>, <span class="n">0.15f</span>)), <span class="n">10</span>).turning = <span class="t">Vec3</span>(random(-<span class="n">60</span>, <span class="n">60</span>), random(-<span class="n">60</span>, <span class="n">60</span>), <span class="n">0</span>);
+        }
+        <span class="c">// What the ball touches breaks; a falling crate breaks as it lands.</span>
+        <span class="k">for</span> (<span class="k">uint</span> i = whole.length(); i-- &gt; <span class="n">0</span>;)
+        {
+            <span class="t">Entity</span>@ e = whole[i];
+            <span class="k">if</span> (ball !<span class="k">is</span> <span class="k">null</span> &amp;&amp; touches(e, ball.place, ball.size.x * <span class="n">0.5f</span>))
+                breakOne(i, ball.place, scene == <span class="n">1</span> ? <span class="n">26</span> : <span class="n">8</span>, scene == <span class="n">1</span> ? <span class="n">1.2f</span> : <span class="n">3</span>);
+            <span class="k">else</span> <span class="k">if</span> (scene == <span class="n">2</span> &amp;&amp; e.place.y &lt; <span class="n">0.75f</span> &amp;&amp; e.motion.y &lt; -<span class="n">3</span>)
+                breakOne(i, e.place - <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.4f</span>, <span class="n">0</span>), <span class="n">10</span>, <span class="n">3</span>);
+        }
+
+        turn += dt * <span class="n">0.12f</span>;
+        <span class="t">Vec3</span> look(<span class="n">0</span>, scene == <span class="n">2</span> ? <span class="n">0.8f</span> : <span class="n">1.3f</span>, <span class="n">0</span>);
+        <span class="k">float</span> a = <span class="n">0.6f</span> + sin(turn) * <span class="n">0.4f</span>;
+        <span class="t">Space</span>::camera(look + <span class="t">Vec3</span>(sin(a) * <span class="n">7</span>, <span class="n">2.2f</span>, cos(a) * <span class="n">7</span>), look, <span class="n">55</span>);
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="t">Space</span>::draw(c);
+        <span class="k">float</span> a = clamp(shownFor * <span class="n">3</span>, <span class="n">0</span>, <span class="n">1</span>) * clamp((<span class="n">5.3f</span> - shownFor) * <span class="n">2</span> + <span class="n">1</span>, <span class="n">0.35f</span>, <span class="n">1</span>);
+        c.text(big, names[scene], <span class="n">60</span>, <span class="n">40</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, a));
+        c.text(font, notes[scene] + (<span class="t">Input</span>::usingPad ? <span class="s">&quot;&quot;</span> : <span class="s">&quot;.   Left and right: another&quot;</span>), <span class="n">62</span>, <span class="n">104</span>, <span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.97f</span>, <span class="n">1</span>, <span class="n">0.85f</span> * a));
+    }
+}
+</code></pre></details></div>
 </section>
 <section id="network" data-title="network"><h2>Network</h2>
 <div data-find="together draw with others on the same network together"><h3 id="demo-together">Together</h3><p>Draw with others on the same network</p>
