@@ -19065,6 +19065,161 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
+<div data-find="haze sun shafts in a dusty barn, spotlights in smoke haze"><h3 id="demo-haze">Haze</h3><p>Sun shafts in a dusty barn, spotlights in smoke</p>
+<details><summary><code>haze/main.as</code> <span class="tag">153 lines</span></summary><pre><code><span class="c">// Haze: air that light shows in. By day a barn, dusty, the sun coming in through the gaps between its boards and the</span>
+<span class="c">// holes in its roof in shafts; at night, with Accept, a stage in smoke, spotlights sweeping it in cones, the middle one&#x27;s</span>
+<span class="c">// with the dancers&#x27; shadows in it, and lanterns glowing round the edge. Where the GPU can&#x27;t, the haze is fog.</span>
+
+<span class="k">class</span> <span class="t">HazeScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+    <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; barn, stage, spots;
+    <span class="k">bool</span> night = <span class="k">false</span>;
+    <span class="k">float</span> t = <span class="n">0</span>;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Color</span> wood(<span class="n">0.42f</span>, <span class="n">0.3f</span>, <span class="n">0.2f</span>), dark(<span class="n">0.3f</span>, <span class="n">0.21f</span>, <span class="n">0.14f</span>);
+        <span class="c">// The barn: 16 across, 12 deep, 6 high. Its east wall, toward the sun, boards with gaps between; a roof with</span>
+        <span class="c">// boards missing.</span>
+        <span class="t">Mesh</span>@ walls = <span class="t">Mesh</span>();
+        walls.box(<span class="t">Vec3</span>(<span class="n">0</span>, -<span class="n">0.05f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">16</span>, <span class="n">0.1f</span>, <span class="n">12</span>), <span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.42f</span>, <span class="n">0.32f</span>));
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">30</span>; i++)
+        {
+            <span class="k">float</span> z = -<span class="n">6</span> + <span class="n">0.2f</span> + <span class="k">float</span>(i) * <span class="n">0.4f</span>;
+            walls.box(<span class="t">Vec3</span>(<span class="n">8</span>, <span class="n">3</span>, z), <span class="t">Vec3</span>(<span class="n">0.12f</span>, <span class="n">6</span>, i % <span class="n">4</span> == <span class="n">1</span> ? <span class="n">0.2f</span> : <span class="n">0.3f</span>), i % <span class="n">3</span> == <span class="n">0</span> ? dark : wood);
+        }
+        walls.box(<span class="t">Vec3</span>(-<span class="n">8</span>, <span class="n">3</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">0.12f</span>, <span class="n">6</span>, <span class="n">12</span>), wood);
+        walls.box(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">3</span>, -<span class="n">6</span>), <span class="t">Vec3</span>(<span class="n">16</span>, <span class="n">6</span>, <span class="n">0.12f</span>), wood);
+        walls.box(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">3</span>, <span class="n">6</span>), <span class="t">Vec3</span>(<span class="n">16</span>, <span class="n">6</span>, <span class="n">0.12f</span>), wood);
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">26</span>; i++)
+        {
+            <span class="k">if</span> (i == <span class="n">7</span> || i == <span class="n">8</span> || i == <span class="n">15</span> || i == <span class="n">19</span>)
+                <span class="k">continue</span>;   <span class="c">// holes in the roof</span>
+            <span class="k">float</span> x = -<span class="n">8</span> + <span class="n">0.3f</span> + <span class="k">float</span>(i) * <span class="n">0.6f</span>;
+            walls.box(<span class="t">Vec3</span>(x, <span class="n">6.05f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">0.56f</span>, <span class="n">0.1f</span>, <span class="n">12.2f</span>), dark);
+        }
+        <span class="t">Entity</span>@ shell = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>());
+        shell.mesh(walls);
+        barn.insertLast(shell);
+        <span class="k">array</span>&lt;<span class="t">Vec3</span>&gt; crates = { <span class="t">Vec3</span>(-<span class="n">4</span>, <span class="n">0.5f</span>, -<span class="n">3</span>), <span class="t">Vec3</span>(-<span class="n">3</span>, <span class="n">0.5f</span>, -<span class="n">3.4f</span>), <span class="t">Vec3</span>(-<span class="n">3.5f</span>, <span class="n">1.5f</span>, -<span class="n">3.2f</span>), <span class="t">Vec3</span>(<span class="n">2</span>, <span class="n">0.5f</span>, <span class="n">3.5f</span>), <span class="t">Vec3</span>(-<span class="n">5.5f</span>, <span class="n">0.5f</span>, <span class="n">3</span>) };
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; crates.length(); i++)
+        {
+            <span class="t">Entity</span>@ c = <span class="t">Space</span>::spawn(crates[i]);
+            c.shape(<span class="t">SolidBox</span>, <span class="t">Color</span>(<span class="n">0.6f</span>, <span class="n">0.45f</span>, <span class="n">0.28f</span>));
+            c.angles = <span class="t">Vec3</span>(<span class="n">0</span>, <span class="k">float</span>(i) * <span class="n">23</span>, <span class="n">0</span>);
+            barn.insertLast(c);
+        }
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">2</span>; i++)
+        {
+            <span class="t">Entity</span>@ r = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">1</span> + <span class="k">float</span>(i) * <span class="n">2.5f</span>, <span class="n">0</span>, -<span class="n">1</span> + <span class="k">float</span>(i)));
+            r.model(robot);
+            r.animate(i == <span class="n">0</span> ? <span class="s">&quot;idle&quot;</span> : <span class="s">&quot;walk&quot;</span>);
+            r.angles = <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">60</span> + <span class="k">float</span>(i) * <span class="n">120</span>, <span class="n">0</span>);
+            barn.insertLast(r);
+        }
+
+        <span class="c">// The stage: a floor, columns, dancers, three spotlights and lanterns round the edge.</span>
+        <span class="t">Mesh</span>@ floor = <span class="t">Mesh</span>();
+        floor.plane(<span class="n">60</span>, <span class="n">60</span>, <span class="n">30</span>, <span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.5f</span>, <span class="n">0.52f</span>));
+        <span class="t">Entity</span>@ ground = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, -<span class="n">100</span>, <span class="n">0</span>));
+        ground.mesh(floor);
+        stage.insertLast(ground);
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">6</span>; i++)
+        {
+            <span class="k">float</span> a = <span class="k">float</span>(i) * <span class="n">1.047f</span>;
+            <span class="t">Entity</span>@ c = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(cos(a) * <span class="n">7</span>, -<span class="n">100</span> + <span class="n">2</span>, sin(a) * <span class="n">7</span>));
+            c.shape(<span class="t">SolidCylinder</span>, <span class="t">Color</span>(<span class="n">0.7f</span>, <span class="n">0.68f</span>, <span class="n">0.64f</span>));
+            c.size = <span class="t">Vec3</span>(<span class="n">0.8f</span>, <span class="n">4</span>, <span class="n">0.8f</span>);
+            stage.insertLast(c);
+            <span class="t">Entity</span>@ r = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(cos(a + <span class="n">0.5f</span>) * <span class="n">3</span>, -<span class="n">100</span>, sin(a + <span class="n">0.5f</span>) * <span class="n">3</span>));
+            r.model(robot);
+            r.animate(<span class="s">&quot;dance&quot;</span>);
+            stage.insertLast(r);
+        }
+        <span class="k">array</span>&lt;<span class="t">Color</span>&gt; colors = { <span class="t">Color</span>(<span class="n">3</span>, <span class="n">0.9f</span>, <span class="n">0.75f</span>), <span class="t">Color</span>(<span class="n">3</span>, <span class="n">2.85f</span>, <span class="n">2.55f</span>), <span class="t">Color</span>(<span class="n">0.9f</span>, <span class="n">1.5f</span>, <span class="n">3</span>) };
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">3</span>; i++)
+        {
+            <span class="t">Entity</span>@ s = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">8</span> + i * <span class="n">8</span>, -<span class="n">100</span> + <span class="n">9</span>, <span class="n">8</span>));
+            s.spotlight(colors[i], <span class="n">36</span>, <span class="n">24</span>, <span class="n">0.35f</span>, i == <span class="n">1</span>);
+            s.glow(<span class="n">0.3f</span>, colors[i]);
+            spots.insertLast(s);
+            stage.insertLast(s);
+        }
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">6</span>; i++)
+        {
+            <span class="k">float</span> a = <span class="k">float</span>(i) * <span class="n">1.047f</span> + <span class="n">0.5f</span>;
+            <span class="t">Entity</span>@ l = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(cos(a) * <span class="n">11</span>, -<span class="n">100</span> + <span class="n">1.4f</span>, sin(a) * <span class="n">11</span>));
+            <span class="t">Color</span> c = hsv(<span class="k">float</span>(i) / <span class="n">6</span>, <span class="n">0.6f</span>, <span class="n">1</span>);
+            l.shape(<span class="t">SolidSphere</span>, c);
+            l.size = <span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">0.3f</span>, <span class="n">0.3f</span>);
+            l.glow(<span class="n">1</span>, c);
+            l.light(c, <span class="n">5</span>);
+            stage.insertLast(l);
+        }
+        show();
+    }
+
+    <span class="c">// One or the other, the one not shown hidden; the stage is a hundred metres down, out of the barn&#x27;s way.</span>
+    <span class="k">void</span> show()
+    {
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; barn.length(); i++)
+            barn[i].visible = !night;
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; stage.length(); i++)
+            stage[i].visible = night;
+        <span class="k">if</span> (night)
+        {
+            <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.01f</span>, <span class="n">0.01f</span>, <span class="n">0.03f</span>), <span class="t">Color</span>(<span class="n">0.02f</span>, <span class="n">0.02f</span>, <span class="n">0.04f</span>));
+            <span class="t">Space</span>::sun(<span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">0.9f</span>, <span class="n">0.2f</span>), <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>));
+            <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.03f</span>, <span class="n">0.035f</span>, <span class="n">0.05f</span>), <span class="t">Color</span>(<span class="n">0.02f</span>, <span class="n">0.02f</span>, <span class="n">0.02f</span>));
+            <span class="t">Space</span>::shadows(<span class="n">0</span>, <span class="n">20</span>);
+            <span class="t">Space</span>::haze(<span class="n">0.06f</span>, <span class="t">Color</span>(<span class="n">0.9f</span>, <span class="n">0.92f</span>, <span class="n">1</span>));
+            <span class="t">Space</span>::hazeAhead = <span class="n">0.25f</span>;   <span class="c">// stage smoke: seen from the side as much as from ahead</span>
+        }
+        <span class="k">else</span>
+        {
+            <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.32f</span>, <span class="n">0.52f</span>, <span class="n">0.82f</span>), <span class="t">Color</span>(<span class="n">0.8f</span>, <span class="n">0.85f</span>, <span class="n">0.9f</span>));
+            <span class="t">Space</span>::sun(<span class="t">Vec3</span>(<span class="n">0.85f</span>, <span class="n">0.42f</span>, <span class="n">0.3f</span>), <span class="t">Color</span>(<span class="n">2.2f</span>, <span class="n">1.9f</span>, <span class="n">1.4f</span>));
+            <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.07f</span>, <span class="n">0.06f</span>, <span class="n">0.05f</span>), <span class="t">Color</span>(<span class="n">0.05f</span>, <span class="n">0.04f</span>, <span class="n">0.03f</span>));
+            <span class="t">Space</span>::shadows(<span class="n">1</span>, <span class="n">24</span>);
+            <span class="t">Space</span>::haze(<span class="n">0.05f</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.88f</span>, <span class="n">0.7f</span>));
+            <span class="t">Space</span>::hazeAhead = <span class="n">0.6f</span>;
+        }
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        t += dt;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
+        {
+            night = !night;
+            show();
+        }
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; spots.length(); i++)
+        {
+            <span class="k">float</span> a = t * (<span class="n">0.5f</span> + <span class="k">float</span>(i) * <span class="n">0.17f</span>) + <span class="k">float</span>(i) * <span class="n">2.1f</span>;
+            <span class="t">Vec3</span> at(cos(a) * <span class="n">4</span>, -<span class="n">100</span>, sin(a) * <span class="n">3</span>);
+            spots[i].orientation = lookRotation(at - spots[i].place);
+        }
+        <span class="k">float</span> c = t * <span class="n">0.1f</span>;
+        <span class="k">if</span> (night)
+            <span class="t">Space</span>::camera(<span class="t">Vec3</span>(sin(c) * <span class="n">12</span>, -<span class="n">100</span> + <span class="n">2.5f</span>, cos(c) * <span class="n">12</span>), <span class="t">Vec3</span>(<span class="n">0</span>, -<span class="n">100</span> + <span class="n">3.5f</span>, <span class="n">0</span>), <span class="n">70</span>);
+        <span class="k">else</span>
+            <span class="t">Space</span>::camera(<span class="t">Vec3</span>(-<span class="n">7</span>, <span class="n">1.8f</span> + sin(c * <span class="n">2</span>) * <span class="n">0.3f</span>, sin(c) * <span class="n">2</span>), <span class="t">Vec3</span>(<span class="n">8</span>, <span class="n">2.6f</span>, sin(c * <span class="n">1.3f</span>) * <span class="n">3</span>), <span class="n">65</span>);
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="t">Space</span>::draw(c);
+        c.roundRect(<span class="n">20</span>, <span class="n">20</span>, <span class="n">820</span>, <span class="n">96</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        <span class="k">string</span> what = night ? <span class="s">&quot;Night: spotlights sweeping a stage in smoke&quot;</span> : <span class="s">&quot;Day: dust in a barn, the sun coming in in shafts&quot;</span>;
+        c.text(font, what + (<span class="t">Space</span>::hazes ? <span class="s">&quot;&quot;</span> : <span class="s">&quot; (as fog here)&quot;</span>), <span class="n">40</span>, <span class="n">32</span>);
+        c.text(font, <span class="s">&quot;Accept: &quot;</span> + (night ? <span class="s">&quot;day&quot;</span> : <span class="s">&quot;night&quot;</span>), <span class="n">40</span>, <span class="n">72</span>);
+    }
+}
+</code></pre></details></div>
 </section>
 <section id="network" data-title="network"><h2>Network</h2>
 <div data-find="together draw with others on the same network together"><h3 id="demo-together">Together</h3><p>Draw with others on the same network</p>
