@@ -18338,7 +18338,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 }
 </code></pre></details></div>
 <div data-find="face a head that blinks, looks, emotes and talks as you do face"><h3 id="demo-face">Face</h3><p>A head that blinks, looks, emotes and talks as you do</p>
-<details><summary><code>face/main.as</code> <span class="tag">230 lines</span></summary><pre><code><span class="c">// A face from Microsoft&#x27;s Rocketbox people (MIT), with morph targets named as capture apps name them (ARKit&#x27;s 52), so</span>
+<details><summary><code>face/main.as</code> <span class="tag">234 lines</span></summary><pre><code><span class="c">// A face from Microsoft&#x27;s Rocketbox people (MIT), with morph targets named as capture apps name them (ARKit&#x27;s 52), so</span>
 <span class="c">// any head with those shapes can be driven the same way. It lives on its own: it breathes, blinks, glances about and</span>
 <span class="c">// follows the pointer with its eyes. Then it plays expressions from its file, or moves its mouth with what the</span>
 <span class="c">// microphone hears, or wears a mood you mix.</span>
@@ -18350,8 +18350,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="t">Entity</span>@ head;
     <span class="k">int</span> mode = <span class="n">0</span>;            <span class="c">// 0 expressions, 1 your voice, 2 moods</span>
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; modes = { <span class="s">&quot;Expressions from its file&quot;</span>, <span class="s">&quot;Talking with your voice&quot;</span>, <span class="s">&quot;A mood you mix&quot;</span> };
-    <span class="k">array</span>&lt;<span class="k">string</span>&gt; moods = { <span class="s">&quot;happy&quot;</span>, <span class="s">&quot;surprised&quot;</span>, <span class="s">&quot;angry&quot;</span>, <span class="s">&quot;sad&quot;</span> };
-    <span class="k">array</span>&lt;<span class="k">float</span>&gt; mood(<span class="n">4</span>);
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; moods = { <span class="s">&quot;happy&quot;</span>, <span class="s">&quot;surprised&quot;</span>, <span class="s">&quot;angry&quot;</span>, <span class="s">&quot;sad&quot;</span>, <span class="s">&quot;one brow raised&quot;</span> };
+    <span class="k">array</span>&lt;<span class="k">float</span>&gt; mood(<span class="n">5</span>);
     <span class="k">uint</span> chosen = <span class="n">0</span>;
     <span class="k">bool</span> hearing = <span class="k">false</span>;
 
@@ -18470,22 +18470,25 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             chosen = (chosen + moods.length() - <span class="n">1</span>) % moods.length();
         <span class="k">if</span> (abs(<span class="t">Input</span>::move.x) &gt; <span class="n">0.2f</span>)
             mood[chosen] = clamp(mood[chosen] + <span class="t">Input</span>::move.x * dt * <span class="n">1.5f</span>, <span class="n">0</span>, <span class="n">1</span>);
-        <span class="k">float</span> h = mood[<span class="n">0</span>], s = mood[<span class="n">1</span>], a = mood[<span class="n">2</span>], d = mood[<span class="n">3</span>];
+        <span class="k">float</span> h = mood[<span class="n">0</span>], s = mood[<span class="n">1</span>], a = mood[<span class="n">2</span>], d = mood[<span class="n">3</span>], r = mood[<span class="n">4</span>];
         head.morph(<span class="s">&quot;mouthSmile_L&quot;</span>, h);
         head.morph(<span class="s">&quot;mouthSmile_R&quot;</span>, h);
         head.morph(<span class="s">&quot;cheekSquint_L&quot;</span>, h * <span class="n">0.5f</span>);
         head.morph(<span class="s">&quot;cheekSquint_R&quot;</span>, h * <span class="n">0.5f</span>);
         head.morph(<span class="s">&quot;jawOpen&quot;</span>, s * <span class="n">0.5f</span>);
-        head.morph(<span class="s">&quot;eyeWide_L&quot;</span>, s);
-        head.morph(<span class="s">&quot;eyeWide_R&quot;</span>, s);
+        head.morph(<span class="s">&quot;eyeWide_R&quot;</span>, max(s, r * <span class="n">0.45f</span>));
         head.morph(<span class="s">&quot;browOuterUp_L&quot;</span>, s);
-        head.morph(<span class="s">&quot;browOuterUp_R&quot;</span>, s);
-        head.morph(<span class="s">&quot;browInnerUp&quot;</span>, max(s, d * <span class="n">0.9f</span>));
-        head.morph(<span class="s">&quot;browDown_L&quot;</span>, a);
+        head.morph(<span class="s">&quot;browOuterUp_R&quot;</span>, max(s, r * <span class="n">1.6f</span>));   <span class="c">// past all of the shape: higher than it goes</span>
+        head.morph(<span class="s">&quot;browInnerUp&quot;</span>, max(max(s, d * <span class="n">0.9f</span>), r * <span class="n">0.35f</span>));
+        head.morph(<span class="s">&quot;browDown_L&quot;</span>, max(a, r * <span class="n">0.85f</span>));
         head.morph(<span class="s">&quot;browDown_R&quot;</span>, a);
+        head.morph(<span class="s">&quot;eyeWide_L&quot;</span>, s);
+        head.morph(<span class="s">&quot;mouthPress_L&quot;</span>, r * <span class="n">0.35f</span>);
+        head.morph(<span class="s">&quot;mouthPress_R&quot;</span>, r * <span class="n">0.35f</span>);
+        head.morph(<span class="s">&quot;mouthRight&quot;</span>, r * <span class="n">0.2f</span>);
         head.morph(<span class="s">&quot;noseSneer_L&quot;</span>, a * <span class="n">0.6f</span>);
         head.morph(<span class="s">&quot;noseSneer_R&quot;</span>, a * <span class="n">0.6f</span>);
-        head.morph(<span class="s">&quot;eyeSquint_L&quot;</span>, max(a, h) * <span class="n">0.4f</span>);
+        head.morph(<span class="s">&quot;eyeSquint_L&quot;</span>, max(max(a, h) * <span class="n">0.4f</span>, r * <span class="n">0.55f</span>));
         head.morph(<span class="s">&quot;eyeSquint_R&quot;</span>, max(a, h) * <span class="n">0.4f</span>);
         head.morph(<span class="s">&quot;mouthFrown_L&quot;</span>, max(a * <span class="n">0.5f</span>, d * <span class="n">0.8f</span>));
         head.morph(<span class="s">&quot;mouthFrown_R&quot;</span>, max(a * <span class="n">0.5f</span>, d * <span class="n">0.8f</span>));
@@ -18540,6 +18543,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         c.designHeight(<span class="n">720</span>);
         <span class="t">Space</span>::camera(<span class="t">Vec3</span>(<span class="n">0.05f</span>, <span class="n">0.03f</span>, <span class="n">0.62f</span>), <span class="t">Vec3</span>(<span class="n">0</span>, -<span class="n">0.005f</span>, <span class="n">0</span>), <span class="n">30</span>);
         <span class="t">Space</span>::focus(<span class="n">0.6f</span>, <span class="n">0.08f</span>, <span class="n">6</span>, <span class="n">0.4f</span>);
+        <span class="t">Space</span>::skinScatter(<span class="n">1</span>, <span class="n">0.004f</span>);   <span class="c">// light under her skin, so its shadows&#x27; edges glow</span>
         <span class="t">Space</span>::draw(c);
         c.roundRect(<span class="n">24</span>, <span class="n">22</span>, <span class="n">470</span>, <span class="n">46</span>, <span class="n">14</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
         c.text(big, modes[mode], <span class="n">42</span>, <span class="n">28</span>);
