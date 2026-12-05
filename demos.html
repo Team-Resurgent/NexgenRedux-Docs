@@ -16937,7 +16937,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 }
 </code></pre></details></div>
 <div data-find="ocean open sea from the wind, by fft, with boats riding it ocean"><h3 id="demo-ocean">Ocean</h3><p>Open sea from the wind, by FFT, with boats riding it</p>
-<details><summary><code>ocean/main.as</code> <span class="tag">100 lines</span></summary><pre><code><span class="c">// An open ocean: waves of every length a wind makes, worked out together each frame (a Tessendorf spectrum through an</span>
+<details><summary><code>ocean/main.as</code> <span class="tag">101 lines</span></summary><pre><code><span class="c">// An open ocean: waves of every length a wind makes, worked out together each frame (a Tessendorf spectrum through an</span>
 <span class="c">// FFT, on the CPU, so it is the same everywhere), crests sharpened by pushing the surface along, and foam where they</span>
 <span class="c">// fold over. Boats ride it: each asks the water&#x27;s height at its bow, stern and sides, and sits and tips to match.</span>
 
@@ -16949,7 +16949,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="k">array</span>&lt;<span class="k">float</span>&gt; chop = { <span class="n">0.7f</span>, <span class="n">1.1f</span>, <span class="n">1.6f</span> };   <span class="c">// a stronger wind&#x27;s crests sharper, so more of them break</span>
     <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;A breeze&quot;</span>, <span class="s">&quot;A fresh wind&quot;</span>, <span class="s">&quot;A gale&quot;</span> };
     <span class="k">uint</span> wind = <span class="n">1</span>;
-    <span class="k">float</span> shownFor = <span class="n">0</span>, turn = <span class="n">0.4f</span>;
+    <span class="k">float</span> shownFor = <span class="n">0</span>, turn = <span class="n">0.4f</span>, lift = <span class="n">1.2f</span>;   <span class="c">// the camera higher in a stronger wind, rising and falling to it</span>
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; boats;
     <span class="k">array</span>&lt;<span class="k">float</span>&gt; headings, speeds;
 
@@ -17023,7 +17023,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         turn += dt * <span class="n">0.12f</span>;
         <span class="t">Vec3</span> middle = boats[<span class="n">0</span>].place;
         <span class="t">Vec3</span> eye = middle + <span class="t">Vec3</span>(sin(turn) * <span class="n">16</span>, <span class="n">0</span>, cos(turn) * <span class="n">16</span>);
-        eye.y = max(<span class="t">Space</span>::waterHeight(eye.x, eye.z), <span class="n">0</span>) + <span class="n">3.5f</span> + wind * <span class="n">1.2f</span>;
+        lift += (wind * <span class="n">1.2f</span> - lift) * min(<span class="n">1.0f</span>, dt * <span class="n">2.5f</span>);
+        eye.y = max(<span class="t">Space</span>::waterHeight(eye.x, eye.z), <span class="n">0</span>) + <span class="n">3.5f</span> + lift;
         <span class="t">Space</span>::camera(eye, middle + <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.5f</span>, <span class="n">0</span>), <span class="n">60</span>);
     }
 
