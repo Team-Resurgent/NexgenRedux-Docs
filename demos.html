@@ -19220,8 +19220,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
-<div data-find="smooth fences and wires, smoothed four ways smooth"><h3 id="demo-smooth">Smooth</h3><p>Fences and wires, smoothed four ways</p>
-<details><summary><code>smooth/main.as</code> <span class="tag">141 lines</span></summary><pre><code><span class="c">// Smoothing edges: a yard of thin things, wire fences, a lattice tower, railings, that crawl and shimmer as the camera</span>
+<div data-find="smooth fences and wires smoothed; blur by camera and motion smooth"><h3 id="demo-smooth">Smooth</h3><p>Fences and wires smoothed; blur by camera and motion</p>
+<details><summary><code>smooth/main.as</code> <span class="tag">152 lines</span></summary><pre><code><span class="c">// Smoothing edges: a yard of thin things, wire fences, a lattice tower, railings, that crawl and shimmer as the camera</span>
 <span class="c">// moves past them. Accept goes through the ways: none, FXAA, over time (TAA), and over time with the camera&#x27;s motion</span>
 <span class="c">// blurred. The player&#x27;s own choice is put back on the way out.</span>
 
@@ -19232,7 +19232,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; walkers;
     <span class="t">Antialias</span> before;
     <span class="k">int</span> mode = <span class="n">2</span>;
-    <span class="k">float</span> t = <span class="n">0</span>;
+    <span class="k">float</span> t = <span class="n">0</span>, turn = <span class="n">0</span>;
+    <span class="t">Entity</span>@ runner;
 
     <span class="k">void</span> onEnter()
     {
@@ -19317,6 +19318,10 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             r.animate(<span class="s">&quot;walk&quot;</span>);
             walkers.insertLast(r);
         }
+        <span class="c">// Something quick, to see it blurred by its own motion.</span>
+        @runner = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.6f</span>, <span class="n">9</span>));
+        runner.shape(<span class="t">SolidSphere</span>, <span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.35f</span>, <span class="n">0.2f</span>));
+        runner.size = <span class="t">Vec3</span>(<span class="n">1.2f</span>, <span class="n">1.2f</span>, <span class="n">1.2f</span>);
         show();
     }
 
@@ -19328,7 +19333,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="k">void</span> show()
     {
         <span class="t">Window</span>::antialias = mode == <span class="n">0</span> ? <span class="t">AntialiasOff</span> : mode == <span class="n">1</span> ? <span class="t">AntialiasFxaa</span> : <span class="t">AntialiasTaa</span>;
-        <span class="t">Space</span>::motionBlur = mode == <span class="n">3</span> ? <span class="n">1.0f</span> : <span class="n">0.0f</span>;
+        <span class="t">Space</span>::motionBlur = mode &gt;= <span class="n">3</span> ? <span class="n">1.0f</span> : <span class="n">0.0f</span>;
+        <span class="t">Space</span>::objectMotion = mode != <span class="n">3</span>;
     }
 
     <span class="k">void</span> update(<span class="k">float</span> dt)
@@ -19336,7 +19342,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         t += dt;
         <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
         {
-            mode = (mode + <span class="n">1</span>) % <span class="n">4</span>;
+            mode = (mode + <span class="n">1</span>) % <span class="n">5</span>;
             show();
         }
         <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; walkers.length(); i++)
@@ -19345,9 +19351,13 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             walkers[i].place = <span class="t">Vec3</span>(cos(a) * <span class="n">7</span>, <span class="n">0</span>, sin(a) * <span class="n">7</span>);
             walkers[i].angles = <span class="t">Vec3</span>(<span class="n">0</span>, -a * <span class="n">57.3f</span>, <span class="n">0</span>);
         }
-        <span class="c">// A slow turn round the yard; quicker with motion blur, to see it.</span>
-        <span class="k">float</span> speed = mode == <span class="n">3</span> ? <span class="n">0.6f</span> : <span class="n">0.12f</span>;
-        <span class="k">float</span> c = t * speed;
+        <span class="k">float</span> b = t * <span class="n">1.6f</span>;
+        runner.place = <span class="t">Vec3</span>(sin(b) * <span class="n">9</span>, <span class="n">0.6f</span>, cos(b) * <span class="n">9</span>);
+        runner.angles = <span class="t">Vec3</span>(b * <span class="n">57.3f</span> * <span class="n">7.5f</span>, b * <span class="n">57.3f</span>, <span class="n">0</span>);
+        <span class="c">// A slow turn round the yard; quicker with motion blur, to see it; still, when what blurs is what moves.</span>
+        <span class="k">if</span> (mode != <span class="n">4</span>)
+            turn += dt * (mode == <span class="n">3</span> ? <span class="n">0.6f</span> : <span class="n">0.12f</span>);
+        <span class="k">float</span> c = turn;
         <span class="t">Space</span>::camera(<span class="t">Vec3</span>(sin(c) * <span class="n">11</span>, <span class="n">2.2f</span>, cos(c) * <span class="n">11</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">2.5f</span>, <span class="n">0</span>), <span class="n">60</span>);
     }
 
@@ -19356,7 +19366,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         c.designHeight(<span class="n">720</span>);
         <span class="t">Space</span>::draw(c);
         <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;None: edges crawl and wires break up&quot;</span>, <span class="s">&quot;FXAA: a pass over the finished picture&quot;</span>,
-                                <span class="s">&quot;Over time (TAA): each frame nudged, last frame taken in&quot;</span>, <span class="s">&quot;Over time, with motion blur as the camera turns&quot;</span> };
+                                <span class="s">&quot;Over time (TAA): each frame nudged, last frame taken in&quot;</span>, <span class="s">&quot;Over time, with motion blur as the camera turns&quot;</span>,
+                                <span class="s">&quot;Motion blur on what moves by itself: objectMotion&quot;</span> };
         c.roundRect(<span class="n">20</span>, <span class="n">20</span>, <span class="n">860</span>, <span class="n">96</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
         c.text(font, names[mode], <span class="n">40</span>, <span class="n">32</span>);
         c.text(font, <span class="s">&quot;Accept: next way&quot;</span>, <span class="n">40</span>, <span class="n">72</span>);
@@ -19622,6 +19633,123 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="k">float</span> a = clamp(shownFor * <span class="n">3</span>, <span class="n">0</span>, <span class="n">1</span>) * clamp((<span class="n">8.8f</span> - shownFor) * <span class="n">2</span> + <span class="n">1</span>, <span class="n">0.35f</span>, <span class="n">1</span>);
         c.text(big, names[scene], <span class="n">60</span>, <span class="n">40</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, a));
         c.text(font, notes[scene] + (<span class="t">Input</span>::usingPad ? <span class="s">&quot;&quot;</span> : <span class="s">&quot;.   Left and right: another&quot;</span>), <span class="n">62</span>, <span class="n">104</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.98f</span>, <span class="n">0.95f</span>, <span class="n">0.9f</span> * a));
+    }
+}
+</code></pre></details></div>
+<div data-find="wet street reflections, the sky in them, puddles and rain wet"><h3 id="demo-wet">Wet street</h3><p>Reflections, the sky in them, puddles and rain</p>
+<details><summary><code>wet/main.as</code> <span class="tag">115 lines</span></summary><pre><code><span class="c">// Wet street: screen-space reflections with Space::reflections, the sky where what would be reflected isn&#x27;t on the</span>
+<span class="c">// screen, and Space::puddles, which makes what faces up damp and darker with puddles lying over it that reflect as</span>
+<span class="c">// mirrors, rain rippling them. Accept goes through dry, reflecting, the sky, puddles and rain.</span>
+
+<span class="k">class</span> <span class="t">WetScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">26</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">54</span>);
+    <span class="t">Texture</span>@ cobbles = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/cobbles.png&quot;</span>);
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;Dry&quot;</span>, <span class="s">&quot;Reflections&quot;</span>, <span class="s">&quot;And the sky&quot;</span>, <span class="s">&quot;Puddles&quot;</span>, <span class="s">&quot;Rain&quot;</span> };
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; notes = { <span class="s">&quot;Space::reflections(0)&quot;</span>, <span class="s">&quot;Space::reflections(0.8): only what is on the screen&quot;</span>,
+                            <span class="s">&quot;Space::reflections(0.8, 1): the sky where nothing is found&quot;</span>, <span class="s">&quot;Space::puddles(0.45, 2.5): damp, and puddles as mirrors&quot;</span>,
+                            <span class="s">&quot;Space::puddles(0.45, 2.5, 1): drops falling on them&quot;</span> };
+    <span class="k">uint</span> mode = <span class="n">0</span>;
+    <span class="k">float</span> shownFor = <span class="n">0</span>, along = <span class="n">0</span>;
+    <span class="t">Entity</span>@ ball;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.08f</span>, <span class="n">0.1f</span>, <span class="n">0.22f</span>), <span class="t">Color</span>(<span class="n">0.55f</span>, <span class="n">0.38f</span>, <span class="n">0.42f</span>));
+        <span class="t">Space</span>::fog(<span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.24f</span>, <span class="n">0.3f</span>), <span class="n">20</span>, <span class="n">60</span>);
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(-<span class="n">0.3f</span>, <span class="n">0.25f</span>, -<span class="n">0.9f</span>), <span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.42f</span>, <span class="n">0.5f</span>));
+        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.22f</span>, <span class="n">0.24f</span>, <span class="n">0.34f</span>), <span class="t">Color</span>(<span class="n">0.1f</span>, <span class="n">0.09f</span>, <span class="n">0.1f</span>));
+        <span class="t">Space</span>::shadows(<span class="n">0.4f</span>, <span class="n">30</span>);
+
+        <span class="t">Mesh</span>@ road = <span class="t">Mesh</span>();
+        <span class="k">for</span> (<span class="k">int</span> z = -<span class="n">40</span>; z &lt; <span class="n">40</span>; z += <span class="n">2</span>)
+            <span class="k">for</span> (<span class="k">int</span> x = -<span class="n">6</span>; x &lt; <span class="n">6</span>; x += <span class="n">2</span>)
+            {
+                <span class="k">uint</span> a = road.vertex(<span class="t">Vec3</span>(x, <span class="n">0</span>, z + <span class="n">2</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="t">White</span>, x / <span class="n">4.0f</span>, (z + <span class="n">2</span>) / <span class="n">4.0f</span>);
+                <span class="k">uint</span> b = road.vertex(<span class="t">Vec3</span>(x + <span class="n">2</span>, <span class="n">0</span>, z + <span class="n">2</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="t">White</span>, (x + <span class="n">2</span>) / <span class="n">4.0f</span>, (z + <span class="n">2</span>) / <span class="n">4.0f</span>);
+                <span class="k">uint</span> c = road.vertex(<span class="t">Vec3</span>(x + <span class="n">2</span>, <span class="n">0</span>, z), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="t">White</span>, (x + <span class="n">2</span>) / <span class="n">4.0f</span>, z / <span class="n">4.0f</span>);
+                <span class="k">uint</span> d = road.vertex(<span class="t">Vec3</span>(x, <span class="n">0</span>, z), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="t">White</span>, x / <span class="n">4.0f</span>, z / <span class="n">4.0f</span>);
+                road.triangle(a, b, c);
+                road.triangle(a, c, d);
+            }
+        <span class="t">Entity</span>@ street = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>());
+        street.mesh(road);
+        street.skin(cobbles, <span class="k">true</span>);
+        street.material(<span class="n">0</span>, <span class="n">0.8f</span>);
+
+        <span class="c">// Houses either side, their windows lit, and lamps along the way.</span>
+        <span class="t">Mesh</span>@ houses = <span class="t">Mesh</span>();
+        <span class="k">for</span> (<span class="k">int</span> side = -<span class="n">1</span>; side &lt;= <span class="n">1</span>; side += <span class="n">2</span>)
+            <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">8</span>; i++)
+            {
+                <span class="k">float</span> z = -<span class="n">36</span> + <span class="k">float</span>(i) * <span class="n">10</span>;
+                <span class="k">float</span> h = <span class="n">6</span> + <span class="k">float</span>((i * <span class="n">7</span> + side * <span class="n">3</span> + <span class="n">11</span>) % <span class="n">4</span>) * <span class="n">1.5f</span>;
+                houses.box(<span class="t">Vec3</span>(side * <span class="n">8.5f</span>, h * <span class="n">0.5f</span>, z), <span class="t">Vec3</span>(<span class="n">5</span>, h, <span class="n">9.6f</span>), hsv(<span class="n">0.06f</span> + <span class="k">float</span>(i % <span class="n">3</span>) * <span class="n">0.03f</span>, <span class="n">0.25f</span>, <span class="n">0.45f</span> + <span class="k">float</span>(i % <span class="n">2</span>) * <span class="n">0.1f</span>));
+                <span class="k">for</span> (<span class="k">int</span> w = <span class="n">0</span>; w &lt; <span class="n">3</span>; w++)
+                    <span class="k">for</span> (<span class="k">int</span> f = <span class="n">0</span>; f &lt; <span class="k">int</span>(h / <span class="n">3</span>); f++)
+                    {
+                        <span class="t">Entity</span>@ glass = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(side * <span class="n">5.98f</span>, <span class="n">1.8f</span> + <span class="k">float</span>(f) * <span class="n">3</span>, z - <span class="n">3</span> + <span class="k">float</span>(w) * <span class="n">3</span>));
+                        glass.shape(<span class="t">SolidBox</span>, (i + w + f) % <span class="n">3</span> == <span class="n">0</span> ? <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.75f</span>, <span class="n">0.4f</span>) : <span class="t">Color</span>(<span class="n">0.15f</span>, <span class="n">0.17f</span>, <span class="n">0.22f</span>));
+                        glass.size = <span class="t">Vec3</span>(<span class="n">0.05f</span>, <span class="n">1.4f</span>, <span class="n">1.1f</span>);
+                        glass.glowing = (i + w + f) % <span class="n">3</span> == <span class="n">0</span> ? <span class="n">1.0f</span> : <span class="n">0.0f</span>;
+                    }
+            }
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>()).mesh(houses);
+        <span class="k">array</span>&lt;<span class="t">Color</span>&gt; signs = { <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.2f</span>, <span class="n">0.5f</span>), <span class="t">Color</span>(<span class="n">0.2f</span>, <span class="n">0.9f</span>, <span class="n">1</span>), <span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">1</span>, <span class="n">0.3f</span>) };
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">6</span>; i++)
+        {
+            <span class="k">float</span> side = i % <span class="n">2</span> == <span class="n">0</span> ? -<span class="n">1</span> : <span class="n">1</span>;
+            <span class="k">float</span> z = -<span class="n">30</span> + <span class="k">float</span>(i) * <span class="n">11</span>;
+            <span class="t">Entity</span>@ post = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(side * <span class="n">5.3f</span>, <span class="n">2</span>, z));
+            post.shape(<span class="t">SolidCylinder</span>, <span class="t">Color</span>(<span class="n">0.12f</span>, <span class="n">0.12f</span>, <span class="n">0.14f</span>));
+            post.size = <span class="t">Vec3</span>(<span class="n">0.12f</span>, <span class="n">4</span>, <span class="n">0.12f</span>);
+            <span class="t">Entity</span>@ lamp = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(side * <span class="n">5.0f</span>, <span class="n">4.1f</span>, z));
+            lamp.shape(<span class="t">SolidSphere</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.85f</span>, <span class="n">0.6f</span>));
+            lamp.size = <span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.4f</span>, <span class="n">0.4f</span>);
+            lamp.glowing = <span class="n">1</span>;
+            lamp.light(<span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.75f</span>, <span class="n">0.45f</span>), <span class="n">12</span>);
+            <span class="t">Entity</span>@ sign = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-side * <span class="n">5.9f</span>, <span class="n">3.2f</span>, z + <span class="n">4</span>));
+            sign.shape(<span class="t">SolidBox</span>, signs[i % <span class="n">3</span>]);
+            sign.size = <span class="t">Vec3</span>(<span class="n">0.15f</span>, <span class="n">0.6f</span>, <span class="n">2.4f</span>);
+            sign.glowing = <span class="n">1</span>;
+        }
+        @ball = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">1.5f</span>, <span class="n">0.5f</span>, <span class="n">0</span>));
+        ball.shape(<span class="t">SolidSphere</span>, <span class="t">Color</span>(<span class="n">0.9f</span>, <span class="n">0.3f</span>, <span class="n">0.2f</span>));
+        ball.size = <span class="t">Vec3</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>);
+        ball.material(<span class="n">0.2f</span>, <span class="n">0.3f</span>);
+        use(mode);
+    }
+
+    <span class="k">void</span> use(<span class="k">uint</span> m)
+    {
+        mode = m;
+        shownFor = <span class="n">0</span>;
+        <span class="t">Space</span>::reflections(m == <span class="n">0</span> ? <span class="n">0.0f</span> : <span class="n">0.8f</span>, m &gt;= <span class="n">2</span> ? <span class="n">1.0f</span> : <span class="n">0.0f</span>);
+        <span class="t">Space</span>::puddles(m &gt;= <span class="n">3</span> ? <span class="n">0.45f</span> : <span class="n">0.0f</span>, <span class="n">2.5f</span>, m &gt;= <span class="n">4</span> ? <span class="n">1.0f</span> : <span class="n">0.0f</span>);
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        shownFor += dt;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>) || (shownFor &gt; <span class="n">4</span> &amp;&amp; !<span class="t">Input</span>::usingPad &amp;&amp; !<span class="t">Input</span>::hasMouse))
+            use((mode + <span class="n">1</span>) % <span class="n">5</span>);
+        along += dt;
+        ball.place = <span class="t">Vec3</span>(<span class="n">1.5f</span> + sin(along * <span class="n">0.7f</span>) * <span class="n">2</span>, <span class="n">0.5f</span>, -<span class="n">4</span> - (along * <span class="n">1.2f</span>) % <span class="n">30</span>);
+        ball.orientation = <span class="t">Quat</span>(<span class="t">Vec3</span>(<span class="n">1</span>, <span class="n">0</span>, <span class="n">0</span>), -along * <span class="n">80</span>);
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="k">float</span> z = <span class="n">6</span> - (along * <span class="n">1.2f</span>) % <span class="n">30</span>;
+        <span class="t">Space</span>::camera(<span class="t">Vec3</span>(-<span class="n">1.5f</span>, <span class="n">1.7f</span>, z), <span class="t">Vec3</span>(<span class="n">0.5f</span>, <span class="n">0.6f</span>, z - <span class="n">8</span>), <span class="n">62</span>);
+        <span class="t">Space</span>::draw(c);
+        <span class="k">float</span> a = clamp(shownFor * <span class="n">3</span>, <span class="n">0</span>, <span class="n">1</span>);
+        c.text(big, names[mode], <span class="n">60</span>, <span class="n">40</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, a));
+        c.text(font, notes[mode] + (<span class="t">Input</span>::usingPad ? <span class="s">&quot;&quot;</span> : <span class="s">&quot;.   Accept: another&quot;</span>), <span class="n">62</span>, <span class="n">104</span>, <span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.97f</span>, <span class="n">1</span>, <span class="n">0.85f</span> * a));
+        <span class="k">if</span> (!<span class="t">Space</span>::depthEffects)
+            c.text(font, <span class="s">&quot;This GPU can&#x27;t see depth: no reflections here&quot;</span>, <span class="n">62</span>, <span class="n">660</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.8f</span>, <span class="n">0.6f</span>));
     }
 }
 </code></pre></details></div>
