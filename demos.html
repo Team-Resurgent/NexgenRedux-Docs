@@ -12415,6 +12415,113 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
+<div data-find="light probes a room lit by the light that bounces in from outside bounce"><h3 id="demo-bounce">Light Probes</h3><p>A room lit by the light that bounces in from outside</p>
+<details><summary><code>bounce/main.as</code> <span class="tag">105 lines</span></summary><pre><code><span class="c">// Light probes: a room with one window, the sun coming in through it onto the floor. Found every metre across the</span>
+<span class="c">// room (kept with the screen in light.json; Up finds them again, a few each frame), the light from all round lights each thing by those near it: the room is darker than the open air,</span>
+<span class="c">// lit by the sunny patch on the floor, and what is near the red wall is redder, and near the green wall greener, the</span>
+<span class="c">// dancers too as they move. Accept turns them off, to see the room lit by the sky&#x27;s and the ground&#x27;s light everywhere,</span>
+<span class="c">// as it was without.</span>
+
+<span class="k">class</span> <span class="t">BounceScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+    <span class="t">Model</span>@ column = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/column.glb&quot;</span>);
+    <span class="k">float</span> t = <span class="n">0</span>;
+
+    <span class="t">Entity</span>@ box(<span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> middle, <span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> size, <span class="k">const</span> <span class="t">Color</span> &amp;<span class="k">in</span> color)
+    {
+        <span class="t">Entity</span>@ e = <span class="t">Space</span>::spawn(middle);
+        e.shape(<span class="t">SolidBox</span>, color);
+        e.size = size;
+        <span class="k">return</span> e;
+    }
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.5f</span>, <span class="n">0.85f</span>), <span class="t">Color</span>(<span class="n">0.8f</span>, <span class="n">0.86f</span>, <span class="n">0.92f</span>));
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(<span class="n">0.8f</span>, <span class="n">0.45f</span>, <span class="n">0.25f</span>), <span class="t">Color</span>(<span class="n">1.4f</span>, <span class="n">1.3f</span>, <span class="n">1.12f</span>));
+        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.56f</span>, <span class="n">0.68f</span>), <span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.28f</span>, <span class="n">0.25f</span>));
+        <span class="t">Space</span>::shadows(<span class="n">1</span>, <span class="n">16</span>);
+
+        <span class="c">// The ground outside, and the room: ten metres each way and four high, a window in the wall the sun is on.</span>
+        <span class="t">Mesh</span>@ ground = <span class="t">Mesh</span>();
+        ground.plane(<span class="n">80</span>, <span class="n">80</span>, <span class="n">10</span>, <span class="t">Color</span>(<span class="n">0.55f</span>, <span class="n">0.6f</span>, <span class="n">0.45f</span>));
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, -<span class="n">0.01f</span>, <span class="n">0</span>)).mesh(ground);
+        <span class="t">Color</span> white(<span class="n">0.86f</span>, <span class="n">0.85f</span>, <span class="n">0.82f</span>);
+        box(<span class="t">Vec3</span>(<span class="n">0</span>, -<span class="n">0.1f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">10.6f</span>, <span class="n">0.2f</span>, <span class="n">10.6f</span>), <span class="t">Color</span>(<span class="n">0.8f</span>, <span class="n">0.74f</span>, <span class="n">0.64f</span>));   <span class="c">// the floor</span>
+        box(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">4.1f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">10.6f</span>, <span class="n">0.2f</span>, <span class="n">10.6f</span>), white);                         <span class="c">// the ceiling</span>
+        box(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">2</span>, -<span class="n">5.15f</span>), <span class="t">Vec3</span>(<span class="n">10.6f</span>, <span class="n">4</span>, <span class="n">0.3f</span>), <span class="t">Color</span>(<span class="n">0.85f</span>, <span class="n">0.12f</span>, <span class="n">0.1f</span>));       <span class="c">// red, at the back</span>
+        box(<span class="t">Vec3</span>(-<span class="n">5.15f</span>, <span class="n">2</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">4</span>, <span class="n">10.6f</span>), <span class="t">Color</span>(<span class="n">0.15f</span>, <span class="n">0.7f</span>, <span class="n">0.2f</span>));        <span class="c">// green, on the left</span>
+        box(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">2</span>, <span class="n">5.15f</span>), <span class="t">Vec3</span>(<span class="n">10.6f</span>, <span class="n">4</span>, <span class="n">0.3f</span>), white);                            <span class="c">// the front</span>
+        <span class="c">// The right, with a window seven metres wide and nearly three high.</span>
+        box(<span class="t">Vec3</span>(<span class="n">5.15f</span>, <span class="n">0.3f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">0.6f</span>, <span class="n">10.6f</span>), white);
+        box(<span class="t">Vec3</span>(<span class="n">5.15f</span>, <span class="n">3.7f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">0.8f</span>, <span class="n">10.6f</span>), white);
+        box(<span class="t">Vec3</span>(<span class="n">5.15f</span>, <span class="n">2</span>, -<span class="n">4.4f</span>), <span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">2.8f</span>, <span class="n">1.8f</span>), white);
+        box(<span class="t">Vec3</span>(<span class="n">5.15f</span>, <span class="n">2</span>, <span class="n">4.4f</span>), <span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">2.8f</span>, <span class="n">1.8f</span>), white);
+
+        <span class="c">// In it: columns, a ball, a crate, and two dancers.</span>
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">2</span>; i++)
+        {
+            <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">3</span>, <span class="n">0</span>, i == <span class="n">0</span> ? -<span class="n">3.0f</span> : <span class="n">2.5f</span>)).model(column);
+        }
+        <span class="t">Entity</span>@ ball = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">3.6f</span>, <span class="n">0.7f</span>, -<span class="n">0.4f</span>));
+        ball.shape(<span class="t">SolidSphere</span>, <span class="t">White</span>);
+        ball.size = <span class="t">Vec3</span>(<span class="n">1.4f</span>, <span class="n">1.4f</span>, <span class="n">1.4f</span>);
+        box(<span class="t">Vec3</span>(<span class="n">1.5f</span>, <span class="n">0.5f</span>, -<span class="n">3.5f</span>), <span class="t">Vec3</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>), <span class="t">Color</span>(<span class="n">0.9f</span>, <span class="n">0.88f</span>, <span class="n">0.84f</span>)).orientation = <span class="t">Quat</span>(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="n">25</span>);
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">2</span>; i++)
+        {
+            <span class="t">Entity</span>@ r = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(i == <span class="n">0</span> ? -<span class="n">1.5f</span> : <span class="n">1.8f</span>, <span class="n">0</span>, i == <span class="n">0</span> ? -<span class="n">1.2f</span> : <span class="n">1.0f</span>));
+            r.model(robot);
+            r.animate(<span class="s">&quot;dance&quot;</span>);
+            r.orientation = <span class="t">Quat</span>(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), i == <span class="n">0</span> ? <span class="n">40</span> : -<span class="n">70</span>);
+        }
+
+        <span class="c">// A probe every metre inside the room: found before and kept with the screen, as a game would; or found over</span>
+        <span class="c">// the frames to come if they aren&#x27;t there.</span>
+        <span class="k">if</span> (!<span class="t">Space</span>::useLightProbes(<span class="t">Assets</span>::read(<span class="s">&quot;asset:light.json&quot;</span>)))
+            bake();
+    }
+
+    <span class="k">void</span> bake()
+    {
+        <span class="t">Space</span>::bakeLight(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">2</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">9.6f</span>, <span class="n">3.6f</span>, <span class="n">9.6f</span>), <span class="n">1</span>);
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        t += dt;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
+        {
+            <span class="t">Space</span>::lightProbes = !<span class="t">Space</span>::lightProbes;
+        }
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;up&quot;</span>) &amp;&amp; !<span class="t">Space</span>::lightBaking)
+        {
+            bake();
+        }
+        <span class="k">float</span> a = sin(t * <span class="n">0.15f</span>) * <span class="n">0.35f</span>;
+        <span class="t">Space</span>::camera(<span class="t">Vec3</span>(<span class="n">4.4f</span> * cos(<span class="n">0.75f</span> + a), <span class="n">2.4f</span>, <span class="n">4.4f</span> * sin(<span class="n">0.75f</span> + a)), <span class="t">Vec3</span>(-<span class="n">1.5f</span>, <span class="n">1.1f</span>, -<span class="n">1.5f</span>), <span class="n">75</span>);
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="t">Space</span>::draw(c);
+        c.roundRect(<span class="n">20</span>, <span class="n">20</span>, <span class="n">820</span>, <span class="n">96</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        <span class="k">string</span> said;
+        <span class="k">if</span> (<span class="t">Space</span>::lightBaking)
+            said = <span class="s">&quot;Finding the light from all round: &quot;</span> + <span class="k">int</span>(<span class="t">Space</span>::lightBaked * <span class="n">100</span>) + <span class="s">&quot;%&quot;</span>;
+        <span class="k">else</span> <span class="k">if</span> (<span class="t">Space</span>::lightProbeCount == <span class="n">0</span>)
+            said = <span class="s">&quot;This GPU can&#x27;t find light probes: the sky&#x27;s and the ground&#x27;s light everywhere&quot;</span>;
+        <span class="k">else</span> <span class="k">if</span> (<span class="t">Space</span>::lightProbes)
+            said = <span class="t">Space</span>::lightProbeCount + <span class="s">&quot; light probes: the light that bounces in, redder by the red wall&quot;</span>;
+        <span class="k">else</span>
+            said = <span class="s">&quot;No light probes: the sky&#x27;s and the ground&#x27;s light everywhere&quot;</span>;
+        c.text(font, said, <span class="n">40</span>, <span class="n">32</span>);
+        c.text(font, <span class="s">&quot;Accept: light probes &quot;</span> + (<span class="t">Space</span>::lightProbes ? <span class="s">&quot;off&quot;</span> : <span class="s">&quot;on&quot;</span>) + <span class="s">&quot;    Up: find them again&quot;</span>, <span class="n">40</span>, <span class="n">72</span>);
+    }
+}
+</code></pre></details></div>
 <div data-find="embers fire, smoke, snow and sparks in space embers"><h3 id="demo-embers">Embers</h3><p>Fire, smoke, snow and sparks in space</p>
 <div class="shots"><img loading="lazy" src="screenshots/embers.png" alt="Embers"></div>
 <details><summary><code>embers/main.as</code> <span class="tag">150 lines</span></summary><pre><code><span class="c">// Particles in space. How each kind looks is in scene.json; a burst throws some, and an emitter keeps on.</span>
