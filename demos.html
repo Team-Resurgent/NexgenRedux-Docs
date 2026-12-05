@@ -18806,7 +18806,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 }
 </code></pre></details></div>
 <div data-find="fracture a wall, a pane and crates broken into pieces fracture"><h3 id="demo-fracture">Fracture</h3><p>A wall, a pane and crates broken into pieces</p>
-<details><summary><code>fracture/main.as</code> <span class="tag">160 lines</span></summary><pre><code><span class="c">// Fracture: engine:fracture.as&#x27;s shatter() breaks a box into pieces where it is hit, each a body of its own, smaller</span>
+<details><summary><code>fracture/main.as</code> <span class="tag">162 lines</span></summary><pre><code><span class="c">// Fracture: engine:fracture.as&#x27;s shatter() breaks a box into pieces where it is hit, each a body of its own, smaller</span>
 <span class="c">// near the hit. A wall that a ball goes through, a pane broken where it is struck, and crates that burst as they land.</span>
 
 #include <span class="s">&quot;engine:fracture.as&quot;</span>
@@ -18822,6 +18822,8 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; things, whole;
     <span class="k">array</span>&lt;<span class="t">Color</span>&gt; colors;
     <span class="t">Entity</span>@ ball;
+    <span class="c">// The original Xbox breaks things into fewer pieces, kept for less long: each piece is a body of its own.</span>
+    <span class="k">bool</span> og = <span class="t">App</span>::platform == <span class="s">&quot;Original Xbox&quot;</span>;
 
     <span class="k">void</span> onEnter()
     {
@@ -18918,7 +18920,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt;@ bits = shatter(e, pieces, at, push, c, <span class="t">Color</span>(min(<span class="n">1.0f</span>, c.r * <span class="n">1.2f</span> + <span class="n">0.15f</span>), min(<span class="n">1.0f</span>, c.g * <span class="n">1.2f</span> + <span class="n">0.15f</span>), min(<span class="n">1.0f</span>, c.b * <span class="n">1.2f</span> + <span class="n">0.15f</span>)));
         <span class="k">for</span> (<span class="k">uint</span> k = <span class="n">0</span>; k &lt; bits.length(); k++)
         {
-            bits[k].lifetime = <span class="n">9</span>;
+            bits[k].lifetime = og ? <span class="n">4</span> : <span class="n">9</span>;
             things.insertLast(bits[k]);
         }
     }
@@ -18946,9 +18948,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         {
             <span class="t">Entity</span>@ e = whole[i];
             <span class="k">if</span> (ball !<span class="k">is</span> <span class="k">null</span> &amp;&amp; touches(e, ball.place, ball.size.x * <span class="n">0.5f</span>))
-                breakOne(i, ball.place, scene == <span class="n">1</span> ? <span class="n">26</span> : <span class="n">8</span>, scene == <span class="n">1</span> ? <span class="n">1.2f</span> : <span class="n">3</span>);
+                breakOne(i, ball.place, scene == <span class="n">1</span> ? (og ? <span class="n">12</span> : <span class="n">26</span>) : (og ? <span class="n">5</span> : <span class="n">8</span>), scene == <span class="n">1</span> ? <span class="n">1.2f</span> : <span class="n">3</span>);
             <span class="k">else</span> <span class="k">if</span> (scene == <span class="n">2</span> &amp;&amp; e.place.y &lt; <span class="n">0.75f</span> &amp;&amp; e.motion.y &lt; -<span class="n">3</span>)
-                breakOne(i, e.place - <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.4f</span>, <span class="n">0</span>), <span class="n">10</span>, <span class="n">3</span>);
+                breakOne(i, e.place - <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.4f</span>, <span class="n">0</span>), og ? <span class="n">6</span> : <span class="n">10</span>, <span class="n">3</span>);
         }
 
         turn += dt * <span class="n">0.12f</span>;
