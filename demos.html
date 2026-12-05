@@ -18338,7 +18338,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 }
 </code></pre></details></div>
 <div data-find="face a head that blinks, looks, emotes and talks as you do face"><h3 id="demo-face">Face</h3><p>A head that blinks, looks, emotes and talks as you do</p>
-<details><summary><code>face/main.as</code> <span class="tag">234 lines</span></summary><pre><code><span class="c">// A face from Microsoft&#x27;s Rocketbox people (MIT), with morph targets named as capture apps name them (ARKit&#x27;s 52), so</span>
+<details><summary><code>face/main.as</code> <span class="tag">238 lines</span></summary><pre><code><span class="c">// A face from Microsoft&#x27;s Rocketbox people (MIT), with morph targets named as capture apps name them (ARKit&#x27;s 52), so</span>
 <span class="c">// any head with those shapes can be driven the same way. It lives on its own: it breathes, blinks, glances about and</span>
 <span class="c">// follows the pointer with its eyes. Then it plays expressions from its file, or moves its mouth with what the</span>
 <span class="c">// microphone hears, or wears a mood you mix.</span>
@@ -18367,7 +18367,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="k">void</span> onEnter()
     {
         <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.08f</span>, <span class="n">0.09f</span>, <span class="n">0.12f</span>), <span class="t">Color</span>(<span class="n">0.16f</span>, <span class="n">0.15f</span>, <span class="n">0.17f</span>));
-        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.34f</span>, <span class="n">0.36f</span>, <span class="n">0.42f</span>), <span class="t">Color</span>(<span class="n">0.18f</span>, <span class="n">0.15f</span>, <span class="n">0.14f</span>));
+        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.26f</span>, <span class="n">0.28f</span>, <span class="n">0.33f</span>), <span class="t">Color</span>(<span class="n">0.14f</span>, <span class="n">0.12f</span>, <span class="n">0.11f</span>));
         <span class="t">Space</span>::sun(<span class="t">Vec3</span>(-<span class="n">0.6f</span>, <span class="n">0.5f</span>, <span class="n">0.8f</span>), <span class="t">Color</span>(<span class="n">0.55f</span>, <span class="n">0.52f</span>, <span class="n">0.5f</span>));
         <span class="c">// A portrait&#x27;s lights: a warm key from one side, a cool rim from behind the other.</span>
         <span class="t">Entity</span>@ key = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0.55f</span>, <span class="n">0.35f</span>, <span class="n">0.75f</span>));
@@ -18375,6 +18375,10 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         key.spotlight(<span class="t">Color</span>(<span class="n">1.6f</span>, <span class="n">1.45f</span>, <span class="n">1.25f</span>), <span class="n">4</span>, <span class="n">40</span>, <span class="n">0.6f</span>, <span class="k">true</span>);
         <span class="t">Entity</span>@ rim = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">0.6f</span>, <span class="n">0.4f</span>, -<span class="n">0.5f</span>));
         rim.light(<span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.7f</span>, <span class="n">1.1f</span>), <span class="n">2</span>);
+        <span class="c">// And a softbox for fill on the other side of her face, broad and shadowless.</span>
+        <span class="t">Entity</span>@ fill = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">0.75f</span>, <span class="n">0.15f</span>, <span class="n">0.85f</span>));
+        fill.face(<span class="t">Vec3</span>(<span class="n">0.75f</span>, -<span class="n">0.15f</span>, -<span class="n">0.85f</span>));
+        fill.panelLight(<span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.5f</span>, <span class="n">0.53f</span>), <span class="n">0.6f</span>, <span class="n">0.9f</span>, <span class="n">4</span>);
         place();
     }
 
@@ -18555,14 +18559,14 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         }
         <span class="k">if</span> (mode == <span class="n">2</span>)
         {
-            c.roundRect(<span class="n">24</span>, <span class="n">76</span>, <span class="n">330</span>, <span class="n">30</span> * <span class="k">float</span>(moods.length()) + <span class="n">22</span>, <span class="n">14</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+            c.roundRect(<span class="n">24</span>, <span class="n">76</span>, <span class="n">390</span>, <span class="n">30</span> * <span class="k">float</span>(moods.length()) + <span class="n">22</span>, <span class="n">14</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
             <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; moods.length(); i++)
             {
                 <span class="k">float</span> y = <span class="n">88</span> + <span class="n">30</span> * <span class="k">float</span>(i);
                 <span class="t">Color</span> tint = i == chosen ? <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.85f</span>, <span class="n">0.4f</span>) : <span class="t">Color</span>(<span class="n">0.9f</span>, <span class="n">0.9f</span>, <span class="n">0.9f</span>);
                 c.text(font, moods[i], <span class="n">44</span>, y - <span class="n">4</span>, tint);
-                c.roundRect(<span class="n">150</span>, y + <span class="n">4</span>, <span class="n">180</span>, <span class="n">10</span>, <span class="n">4</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.15f</span>));
-                c.roundRect(<span class="n">150</span>, y + <span class="n">4</span>, <span class="n">4</span> + <span class="n">176</span> * mood[i], <span class="n">10</span>, <span class="n">4</span>, tint);
+                c.roundRect(<span class="n">210</span>, y + <span class="n">4</span>, <span class="n">180</span>, <span class="n">10</span>, <span class="n">4</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.15f</span>));
+                c.roundRect(<span class="n">210</span>, y + <span class="n">4</span>, <span class="n">4</span> + <span class="n">176</span> * mood[i], <span class="n">10</span>, <span class="n">4</span>, tint);
             }
         }
         c.roundRect(<span class="n">20</span>, <span class="n">660</span>, c.width - <span class="n">40</span>, <span class="n">42</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
