@@ -16340,6 +16340,134 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
+<div data-find="daylight a room&#x27;s light found again as the sun goes round daylight"><h3 id="demo-daylight">Daylight</h3><p>A room&#x27;s light found again as the sun goes round</p>
+<details><summary><code>daylight/main.as</code> <span class="tag">126 lines</span></summary><pre><code><span class="c">// Light that changes: the Light Probes room, polished, as the sun goes round outside, from morning low on one side of</span>
+<span class="c">// the window, past it high, to evening low on the other. Its light probes are found again all the time, a few each</span>
+<span class="c">// frame, each lit by what was found before, so the room&#x27;s light from all round follows the sun: the patch of sun on</span>
+<span class="c">// the floor brightens the room, its bounce off the red wall comes and goes, and the reflection box&#x27;s picture is taken</span>
+<span class="c">// again each time round. Accept stops it, to see the light from all round stay as it was while the sun moves on.</span>
+
+<span class="k">class</span> <span class="t">DaylightScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+    <span class="t">Model</span>@ column = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/column.glb&quot;</span>);
+    <span class="k">float</span> t = <span class="n">0</span>;
+    <span class="k">bool</span> on = <span class="k">true</span>;
+
+    <span class="t">Entity</span>@ box(<span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> middle, <span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> size, <span class="k">const</span> <span class="t">Color</span> &amp;<span class="k">in</span> color)
+    {
+        <span class="t">Entity</span>@ e = <span class="t">Space</span>::spawn(middle);
+        e.shape(<span class="t">SolidBox</span>, color);
+        e.size = size;
+        <span class="k">return</span> e;
+    }
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.5f</span>, <span class="n">0.85f</span>), <span class="t">Color</span>(<span class="n">0.8f</span>, <span class="n">0.86f</span>, <span class="n">0.92f</span>));
+        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.56f</span>, <span class="n">0.68f</span>), <span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.28f</span>, <span class="n">0.25f</span>));
+        <span class="t">Space</span>::shadows(<span class="n">1</span>, <span class="n">16</span>);
+
+        <span class="c">// The ground outside, and the room: ten metres each way and four high, a window in the wall the sun is on.</span>
+        <span class="t">Mesh</span>@ ground = <span class="t">Mesh</span>();
+        ground.plane(<span class="n">80</span>, <span class="n">80</span>, <span class="n">10</span>, <span class="t">Color</span>(<span class="n">0.55f</span>, <span class="n">0.6f</span>, <span class="n">0.45f</span>));
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, -<span class="n">0.01f</span>, <span class="n">0</span>)).mesh(ground);
+        <span class="t">Color</span> white(<span class="n">0.86f</span>, <span class="n">0.85f</span>, <span class="n">0.82f</span>);
+        box(<span class="t">Vec3</span>(<span class="n">0</span>, -<span class="n">0.1f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">10.6f</span>, <span class="n">0.2f</span>, <span class="n">10.6f</span>), <span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.26f</span>, <span class="n">0.22f</span>)).material(<span class="n">0</span>, <span class="n">0.03f</span>);   <span class="c">// the floor, polished</span>
+        box(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">4.1f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">10.6f</span>, <span class="n">0.2f</span>, <span class="n">10.6f</span>), white);                         <span class="c">// the ceiling</span>
+        box(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">2</span>, -<span class="n">5.15f</span>), <span class="t">Vec3</span>(<span class="n">10.6f</span>, <span class="n">4</span>, <span class="n">0.3f</span>), <span class="t">Color</span>(<span class="n">0.85f</span>, <span class="n">0.12f</span>, <span class="n">0.1f</span>));       <span class="c">// red, at the back</span>
+        box(<span class="t">Vec3</span>(-<span class="n">5.15f</span>, <span class="n">2</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">4</span>, <span class="n">10.6f</span>), <span class="t">Color</span>(<span class="n">0.15f</span>, <span class="n">0.7f</span>, <span class="n">0.2f</span>));        <span class="c">// green, on the left</span>
+        box(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">2</span>, <span class="n">5.15f</span>), <span class="t">Vec3</span>(<span class="n">10.6f</span>, <span class="n">4</span>, <span class="n">0.3f</span>), white);                            <span class="c">// the front</span>
+        <span class="c">// The right, with a window seven metres wide and nearly three high.</span>
+        box(<span class="t">Vec3</span>(<span class="n">5.15f</span>, <span class="n">0.3f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">0.6f</span>, <span class="n">10.6f</span>), white);
+        box(<span class="t">Vec3</span>(<span class="n">5.15f</span>, <span class="n">3.7f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">0.8f</span>, <span class="n">10.6f</span>), white);
+        box(<span class="t">Vec3</span>(<span class="n">5.15f</span>, <span class="n">2</span>, -<span class="n">4.4f</span>), <span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">2.8f</span>, <span class="n">1.8f</span>), white);
+        box(<span class="t">Vec3</span>(<span class="n">5.15f</span>, <span class="n">2</span>, <span class="n">4.4f</span>), <span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">2.8f</span>, <span class="n">1.8f</span>), white);
+
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">2</span>; i++)
+        {
+            <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">3</span>, <span class="n">0</span>, i == <span class="n">0</span> ? -<span class="n">3.0f</span> : <span class="n">2.5f</span>)).model(column);
+        }
+        <span class="c">// Chrome, gold, and a dancer between them.</span>
+        <span class="t">Entity</span>@ ball = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">1.2f</span>, <span class="n">0.8f</span>, -<span class="n">1.8f</span>));
+        ball.shape(<span class="t">SolidSphere</span>, <span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.95f</span>, <span class="n">0.97f</span>));
+        ball.size = <span class="t">Vec3</span>(<span class="n">1.6f</span>, <span class="n">1.6f</span>, <span class="n">1.6f</span>);
+        ball.material(<span class="n">1</span>, <span class="n">0.04f</span>);
+        <span class="t">Entity</span>@ gold = box(<span class="t">Vec3</span>(<span class="n">1.6f</span>, <span class="n">0.6f</span>, -<span class="n">3.2f</span>), <span class="t">Vec3</span>(<span class="n">1.2f</span>, <span class="n">1.2f</span>, <span class="n">1.2f</span>), <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.78f</span>, <span class="n">0.34f</span>));
+        gold.orientation = <span class="t">Quat</span>(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="n">25</span>);
+        gold.material(<span class="n">1</span>, <span class="n">0.3f</span>);
+        <span class="t">Entity</span>@ r = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">0.4f</span>, <span class="n">0</span>, -<span class="n">3.9f</span>));
+        r.model(robot);
+        r.animate(<span class="s">&quot;dance&quot;</span>);
+        r.orientation = <span class="t">Quat</span>(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="n">20</span>);
+
+        <span class="t">Space</span>::useLightProbes(<span class="t">Assets</span>::read(<span class="s">&quot;asset:light.json&quot;</span>));
+        <span class="c">// Found again all the time, as the sun goes round.</span>
+        sunAt(<span class="n">4</span>);
+        startRelight();
+        <span class="c">// The room inside its walls, its picture taken from its middle; down to the floor&#x27;s middle, so that it is in it.</span>
+        <span class="t">Space</span>::reflectionBox(<span class="t">Vec3</span>(-<span class="n">5</span>, -<span class="n">0.2f</span>, -<span class="n">5</span>), <span class="t">Vec3</span>(<span class="n">5</span>, <span class="n">4</span>, <span class="n">5</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.6f</span>, <span class="n">0</span>));
+    }
+
+    <span class="c">// Morning to evening and back, every forty seconds: round from one side of the window to the other, highest at noon.</span>
+    <span class="k">void</span> sunAt(<span class="k">float</span> time)
+    {
+        <span class="k">float</span> day = <span class="n">0.5f</span> - <span class="n">0.5f</span> * cos(time * <span class="n">6.2831853f</span> / <span class="n">40</span>);
+        <span class="k">float</span> round = (day - <span class="n">0.5f</span>) * <span class="n">2.4f</span>;
+        <span class="k">float</span> high = <span class="n">0.18f</span> + <span class="n">0.62f</span> * sin(day * <span class="n">3.14159265f</span>);
+        <span class="t">Vec3</span> way(cos(high) * cos(round), sin(high), cos(high) * sin(round));
+        <span class="k">float</span> warm = <span class="n">1</span> - sin(day * <span class="n">3.14159265f</span>);
+        <span class="t">Space</span>::sun(way, <span class="t">Color</span>(<span class="n">1.5f</span>, <span class="n">1.35f</span> - <span class="n">0.35f</span> * warm, <span class="n">1.15f</span> - <span class="n">0.6f</span> * warm));
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.5f</span> - <span class="n">0.1f</span> * warm, <span class="n">0.85f</span> - <span class="n">0.3f</span> * warm), <span class="t">Color</span>(<span class="n">0.8f</span> + <span class="n">0.15f</span> * warm, <span class="n">0.86f</span> - <span class="n">0.1f</span> * warm, <span class="n">0.92f</span> - <span class="n">0.35f</span> * warm));
+    }
+
+    <span class="c">// Every probe every few seconds; fewer a frame on the Xboxes, each being six small views of the room.</span>
+    <span class="k">void</span> startRelight()
+    {
+        <span class="k">if</span> (<span class="t">App</span>::platform == <span class="s">&quot;Original Xbox&quot;</span>)
+            <span class="t">Space</span>::relight(<span class="n">30</span>, <span class="n">1</span>);
+        <span class="k">else</span> <span class="k">if</span> (<span class="t">App</span>::platform == <span class="s">&quot;Xbox 360&quot;</span>)
+            <span class="t">Space</span>::relight(<span class="n">8</span>, <span class="n">4</span>);
+        <span class="k">else</span>
+            <span class="t">Space</span>::relight(<span class="n">3</span>);
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        t += dt;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
+        {
+            on = !on;
+            <span class="k">if</span> (on)
+                startRelight();
+            <span class="k">else</span>
+                <span class="t">Space</span>::relight(<span class="n">0</span>);
+        }
+        sunAt(t + <span class="n">4</span>);
+        <span class="k">float</span> a = sin(t * <span class="n">0.15f</span>) * <span class="n">0.4f</span>;
+        <span class="t">Space</span>::camera(<span class="t">Vec3</span>(<span class="n">4.2f</span> * cos(<span class="n">0.75f</span> + a), <span class="n">1.8f</span>, <span class="n">4.2f</span> * sin(<span class="n">0.75f</span> + a)), <span class="t">Vec3</span>(-<span class="n">1</span>, <span class="n">0.6f</span>, -<span class="n">1.5f</span>), <span class="n">70</span>);
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="t">Space</span>::draw(c);
+        c.roundRect(<span class="n">20</span>, <span class="n">20</span>, <span class="n">820</span>, <span class="n">96</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        <span class="k">string</span> said;
+        <span class="k">if</span> (<span class="t">Space</span>::lightProbeCount == <span class="n">0</span>)
+            said = <span class="s">&quot;No light probes: the sky&#x27;s and the ground&#x27;s light everywhere&quot;</span>;
+        <span class="k">else</span> <span class="k">if</span> (<span class="t">Space</span>::relighting)
+            said = <span class="s">&quot;The light from all round found again all the time, as the sun goes round&quot;</span>;
+        <span class="k">else</span> <span class="k">if</span> (on)
+            said = <span class="s">&quot;This GPU can&#x27;t find light probes: they stay as they were&quot;</span>;
+        <span class="k">else</span>
+            said = <span class="s">&quot;The light from all round as it was: the sun moves on without it&quot;</span>;
+        c.text(font, said, <span class="n">40</span>, <span class="n">32</span>);
+        c.text(font, <span class="s">&quot;Accept: &quot;</span> + (<span class="t">Space</span>::relighting ? <span class="s">&quot;stop finding it&quot;</span> : <span class="s">&quot;find it again as it changes&quot;</span>), <span class="n">40</span>, <span class="n">72</span>);
+    }
+}
+</code></pre></details></div>
 <div data-find="lost key find the key and gather the crystals: made in the editor quest"><h3 id="demo-quest">Lost key</h3><p>Find the key and gather the crystals: made in the editor</p>
 <div class="shots"><img loading="lazy" src="screenshots/quest.png" alt="Lost key"></div>
 <details><summary><code>quest/main.as</code> <span class="tag">256 lines</span></summary><pre><code><span class="c">// A small game made from two scenes, as the scene editor saves them: the village, where a key opens the ring,</span>
