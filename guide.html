@@ -753,6 +753,10 @@ lights.fill(<span class="t">Color</span>(<span class="n">0</span>, <span class="
 }
 <span class="t">Space</span>::planetLights(lights.texture, <span class="n">1.5f</span>);
 <span class="t">Space</span>::planetSharpShore = <span class="k">true</span>;</code></pre>
+<p><code>Space::planetVariety = true</code> varies its land&#x27;s colours as it is made: grass lusher where it is wet and yellower where</p>
+<p>dry, darker woods in patches on low, gentle land, rock in bands, a narrower beach and a ragged snow line.</p>
+<p><code>Space::planetGrain</code>, from 0 to 1, puts grain over the land, worked out for each pixel in the air&#x27;s pass: bumps lit by</p>
+<p>the sun and a little colour, in layers a few pixels wide wherever it is seen, so finer nearer, on what faces up and not on walls. Both are off at first.</p>
 <p><code>Space::planetPlace</code> and <code>Space::planetTurn</code> move and turn it. Turn it through its day; and far from the middle, keep</p>
 <p>the camera near 0, 0, 0 and move the planet instead, as <code>float</code>s are exact only so far. Near it, nothing nearer the camera than about a two-hundredth of its height is drawn, and it is seen to the horizon, so that depth is exact enough.</p>
 <p><code>Space::planetDetail</code> makes it finer or coarser near the camera (1 at first), and <code>Space::planetPieces</code> says how many</p>
