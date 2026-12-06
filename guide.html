@@ -470,7 +470,7 @@ robot.lookAway();</code></pre>
 <p><code>animationSpeed = 0</code> it stays, to scrub through an animation or pose it by hand. <code>robot.animationLength</code>, and the model&#x27;s</p>
 <p><code>animationLength(&quot;wave&quot;)</code>, say how long one lasts.</p>
 <p><code>robot.animationPhase</code> is how far through it is, 0 to 1, and of a blend how far through its steps: a foot comes down at the</p>
-<p>same phase whatever the speed.</p>
+<p>same phase whatever the speed. Setting it goes there at once, in a blend too, to scrub through one.</p>
 <p><code>robot.reach(&quot;hand.r&quot;, place)</code> bends a limb&#x27;s two bones, over whatever it plays, so that its end touches a place: a hand on a lever,</p>
 <p>a foot on a step. Up to four at once; amount 0 lets one go. In the Moves demo, Fire makes the robots reach for the drone.</p>
 <p>For more than a few animations, <code>#include &quot;engine:states.as&quot;</code> brings in <code>AnimationStates</code>: states, each an animation, and links between them, with how long each change takes and whether it waits for the first to finish. <code>travel</code> goes the shortest way along the links, playing each state between, and a state that doesn&#x27;t loop can say what comes after it:</p>
@@ -499,6 +499,8 @@ moves.<span class="k">set</span>(<span class="s">&quot;side&quot;</span>, sidewa
 moves.update(dt);
 <span class="k">if</span> (moves.happened(<span class="s">&quot;step&quot;</span>)) footstep.play();</code></pre>
 <p>Conditions compare a value with <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>==</code> or <code>!=</code>; <code>when(&quot;grounded&quot;)</code> and <code>whenNot(&quot;grounded&quot;)</code> are true and false. <code>@moves.heard = AnimationHeard(this.onMark)</code> is told each mark with its state. The Animation graph demo walks a robot round a drone like this, its steps heard, and the robot model has &quot;back&quot;, &quot;left&quot; and &quot;right&quot; for it.</p>
+<p>A graph can be kept as a file: <code>moves.text()</code> is its JSON (states, blends, marks, links and their conditions, and where each box sits), <code>moves.read(text)</code> builds it again from that, and <code>moves.load(&quot;asset:robot-moves.json&quot;)</code> from a file. <code>start()</code> with no name goes to the state it starts in. The <b>Animation editor</b> showcase makes one by hand: choose a model (yours too, dropped on the window), add states and blends, drag a blend&#x27;s points and the graph&#x27;s boxes, link them with conditions, scrub the timeline and put marks on it, then run the graph with the stick and buttons and save it as <code>own:</code> JSON for your game to load.</p>
+<p><code>nexgen --screen animator -- mine.glb mine-moves.json</code> opens your own files from the start.</p>
 <h3 id="morph-targets">Morph targets</h3>
 <p>A glTF or FBX model can carry shapes of itself, morph targets or blend shapes: a smile, a blink, a squash. Each vertex is pulled toward each shape by its weight, before the bones move it, so a face can talk while its head is carried by an animation. Its animations can set the weights over time, as they move bones, and they are mixed as bones are: changes, blends and layers (a layer sets only the shapes its animation moves).</p>
 <pre><code><span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; head.morphs; i++)
@@ -732,7 +734,8 @@ wisp.spriteFrame = <span class="k">uint</span>(<span class="t">App</span>::time 
 <p><code>&quot;frames&quot;</code>. The <b>Wisps</b> showcase is a maze of them, and the wisps in <b>Guards</b> run from you.</p>
 <h3 id="files-that-players-bring">Files that players bring</h3>
 <p><code>Assets::list(&quot;own:&quot;)</code> has the names of the player&#x27;s own files, and <code>Assets::dropped()</code> those that were just dropped on the window. They</p>
-<p>are loaded like any others: <code>Assets::model(&quot;own:chair.obj&quot;)</code>.</p>
+<p>are loaded like any others: <code>Assets::model(&quot;own:chair.obj&quot;)</code>. A tool may write one of its own there too, a JSON file:</p>
+<p><code>Assets::write(&quot;own:chair-moves.json&quot;, text)</code>, beside the others in <code>&lt;saves&gt;/own</code>.</p>
 <h3 id="particles-and-sounds-in-space">Particles and sounds in space</h3>
 <p>Particles are described in a scene file, as on the plane, with lengths in metres. <code>spread</code> is in degrees: 90 is a cone, and 360 goes every way. They face the camera, are lit by nothing, and hide behind things.</p>
 <pre><code><span class="t">Scene</span>::load(<span class="s">&quot;asset:scene.json&quot;</span>);                        <span class="c">// &quot;particles&quot;: { &quot;flame&quot;: {...}, &quot;sparks&quot;: {...} }</span>
@@ -833,6 +836,8 @@ ball.material(<span class="n">1</span>, <span class="n">0.04f</span>);          
 </table></div>
 <p>A <code>list</code> may have any number of rows: it makes those that can be seen and uses them again. A <code>custom</code> widget is drawn by you, and may be a view of <code>Space</code>. With a gamepad, a <code>field</code> brings up a keyboard on the screen.</p>
 <p><code>Ui::dialog</code> asks something, <code>Ui::toast</code> says something, and <code>Ui::popup</code> is a page in front of the page.</p>
+<p><code>Ui::navigate = false</code> leaves the pad and arrow keys to the game, while the mouse still works the page: as the Animation</p>
+<p>editor does while its graph runs. Something in front still takes them.</p>
 <h3 id="pages-themes-and-languages-from-files">Pages, themes and languages from files</h3>
 <pre><code>{ <span class="s">&quot;column&quot;</span>: [
   { <span class="s">&quot;label&quot;</span>: <span class="s">&quot;@title&quot;</span>, <span class="s">&quot;style&quot;</span>: <span class="s">&quot;title&quot;</span> },
@@ -1549,7 +1554,7 @@ double when = <span class="t">Files</span>::modified(<span class="s">&quot;log.t
 }
 j.<span class="k">set</span>(<span class="s">&quot;score&quot;</span>, <span class="n">40</span>);                                  <span class="c">// text, flags, places, colours and other Json too</span>
 <span class="t">Assets</span>::write(<span class="s">&quot;asset:level.json&quot;</span>, j.write());</code></pre>
-<p><code>Assets::write</code> writes only a screen&#x27;s own <code>asset:</code> files that end in <code>.json</code>. With <code>--dev</code> it is the file in the media; otherwise</p>
+<p><code>Assets::write</code> writes only a screen&#x27;s own <code>asset:</code> files that end in <code>.json</code>, or an <code>own:</code> one of its own name. With <code>--dev</code> it is the file in the media; otherwise</p>
 <p>it is kept with the saves, on consoles too, and <code>Assets::read</code> and <code>Space::load</code> read that one from then on. <code>Assets::forget</code> goes back to the one that came with the screen.</p>
 <h3 id="bytes">Bytes</h3>
 <p>A string holds any bytes, and <code>Data</code> works on them: <code>compress</code> and <code>uncompress</code> in zlib&#x27;s format, which most languages read;</p>

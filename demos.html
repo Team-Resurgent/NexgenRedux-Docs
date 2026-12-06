@@ -18138,6 +18138,1310 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
+<div data-find="animation editor marks on steps, blend points and a graph of states animator"><h3 id="demo-animator">Animation editor</h3><p>Marks on steps, blend points and a graph of states</p>
+<details><summary><code>animator/main.as</code> <span class="tag">1302 lines</span></summary><pre><code>#include <span class="s">&quot;engine:states.as&quot;</span>
+
+<span class="c">// An animation editor, written as any screen is. It shows a model&#x27;s animations, puts marks where its feet come down,</span>
+<span class="c">// mixes them by points on a line or a plane, and joins states with links that go by themselves; what it makes is a file</span>
+<span class="c">// that AnimationStates.load reads. Drop a model or a graph on the window to open it, or start it as Cook does:</span>
+<span class="c">// nexgen --screen animator -- robot.glb robot-moves.json, with both in own:.</span>
+
+<span class="k">class</span> <span class="t">AnimatorScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">17</span>);
+    <span class="t">Font</span>@ big = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">20</span>);
+    <span class="t">Sound</span>@ tick = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/hat.wav&quot;</span>);
+    <span class="t">Model</span>@ model;
+    <span class="k">string</span> modelName;
+    <span class="k">string</span> fileName = <span class="s">&quot;moves.json&quot;</span>;   <span class="c">// in own:</span>
+    <span class="t">Entity</span>@ figure;
+    <span class="t">AnimationStates</span>@ graph;
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; animations;
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; models;
+    <span class="k">bool</span> arrived = <span class="k">false</span>;
+    <span class="k">int</span> chosen = -<span class="n">1</span>;          <span class="c">// a state</span>
+    <span class="k">int</span> chosenLink = -<span class="n">1</span>;
+    <span class="k">int</span> chosenMark = -<span class="n">1</span>;
+    <span class="k">bool</span> running = <span class="k">false</span>;
+    <span class="k">bool</span> paused = <span class="k">false</span>;
+    <span class="k">float</span> speed = <span class="n">1</span>;
+    <span class="k">float</span> around = <span class="n">0.5f</span>, high = <span class="n">0.25f</span>, far = <span class="n">4.5f</span>;
+    <span class="t">Vec3</span> middle(<span class="n">0</span>, <span class="n">0.9f</span>, <span class="n">0</span>);
+    <span class="k">float</span> wide = <span class="n">1280</span>;
+    <span class="k">string</span> heardText;
+    <span class="k">float</span> heardFor = <span class="n">0</span>;
+
+    <span class="c">// What the mouse holds.</span>
+    <span class="k">int</span> held = <span class="n">0</span>;   <span class="c">// 0 nothing, 1 a state&#x27;s box, 2 the timeline, 3 a mark, 4 the blend&#x27;s point, 5 one of its animations, 6 the view</span>
+    <span class="k">int</span> heldIndex = -<span class="n">1</span>;
+    <span class="t">Vec2</span> lastMouse;
+    <span class="t">Vec2</span> grabbed;
+
+    <span class="t">Widget</span>@ modelChoice;
+    <span class="t">Widget</span>@ fileField;
+    <span class="t">Widget</span>@ stateList;
+    <span class="t">Widget</span>@ animationChoice;
+    <span class="t">Widget</span>@ inspector;
+    <span class="t">Widget</span>@ linkBox;
+    <span class="t">Widget</span>@ tryBox;
+    <span class="t">Widget</span>@ graphView;
+    <span class="t">Widget</span>@ planeView;
+    <span class="t">Widget</span>@ timeline;
+    <span class="t">Widget</span>@ playButton;
+    <span class="t">Widget</span>@ runToggle;
+    <span class="t">Widget</span>@ markField;
+    <span class="t">Widget</span>@ status;
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; tryNames;
+    <span class="k">array</span>&lt;<span class="t">Widget</span>@&gt; trySliders;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Ui</span>::theme(<span class="s">&quot;asset:theme.json&quot;</span>);
+        <span class="t">Mesh</span>@ floor = <span class="t">Mesh</span>();
+        <span class="k">for</span> (<span class="k">int</span> z = -<span class="n">6</span>; z &lt; <span class="n">6</span>; z++)
+            <span class="k">for</span> (<span class="k">int</span> x = -<span class="n">6</span>; x &lt; <span class="n">6</span>; x++)
+                floor.quad(<span class="t">Vec3</span>(x, <span class="n">0</span>, z + <span class="n">1</span>), <span class="t">Vec3</span>(x + <span class="n">1</span>, <span class="n">0</span>, z + <span class="n">1</span>), <span class="t">Vec3</span>(x + <span class="n">1</span>, <span class="n">0</span>, z), <span class="t">Vec3</span>(x, <span class="n">0</span>, z), (x + z) % <span class="n">2</span> == <span class="n">0</span> ? <span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.33f</span>, <span class="n">0.4f</span>) : <span class="t">Color</span>(<span class="n">0.26f</span>, <span class="n">0.29f</span>, <span class="n">0.35f</span>));
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>()).mesh(floor);
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.16f</span>, <span class="n">0.2f</span>, <span class="n">0.32f</span>), <span class="t">Color</span>(<span class="n">0.42f</span>, <span class="n">0.44f</span>, <span class="n">0.5f</span>));
+        <span class="t">Space</span>::fog(<span class="t">Color</span>(<span class="n">0.42f</span>, <span class="n">0.44f</span>, <span class="n">0.5f</span>), <span class="n">10</span>, <span class="n">30</span>);
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.9f</span>, <span class="n">0.6f</span>), <span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.92f</span>, <span class="n">0.86f</span>));
+        <span class="t">Space</span>::shadows(<span class="n">0.6f</span>, <span class="n">8</span>);
+        @figure = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>());
+        @graph = <span class="t">AnimationStates</span>(figure);
+
+        <span class="k">array</span>&lt;<span class="k">string</span>&gt; shared = <span class="t">Assets</span>::list(<span class="s">&quot;shared:model&quot;</span>);
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; shared.length(); i++)
+            <span class="k">if</span> (isModel(shared[i]))
+                models.insertLast(<span class="s">&quot;shared:model/&quot;</span> + shared[i]);
+        <span class="k">array</span>&lt;<span class="k">string</span>&gt; own = <span class="t">Assets</span>::list(<span class="s">&quot;own:&quot;</span>);
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; own.length(); i++)
+            <span class="k">if</span> (isModel(own[i]))
+                models.insertLast(<span class="s">&quot;own:&quot;</span> + own[i]);
+        build();
+
+        <span class="c">// As Cook starts it: a model and a graph in own:. Otherwise the robot and its moves.</span>
+        <span class="k">array</span>&lt;<span class="k">string</span>&gt;@ given = <span class="t">System</span>::arguments;
+        <span class="k">if</span> (given.length() &gt; <span class="n">0</span>)
+        {
+            openModel(<span class="s">&quot;own:&quot;</span> + given[<span class="n">0</span>]);
+            fileName = given.length() &gt; <span class="n">1</span> ? given[<span class="n">1</span>] : baseOf(given[<span class="n">0</span>]) + <span class="s">&quot;-moves.json&quot;</span>;
+            <span class="k">if</span> (given.length() &gt; <span class="n">1</span> &amp;&amp; !graph.load(<span class="s">&quot;own:&quot;</span> + fileName))
+                <span class="t">Ui</span>::toast(<span class="s">&quot;A new graph: &quot;</span> + fileName);
+        }
+        <span class="k">else</span>
+        {
+            openModel(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+            graph.load(<span class="s">&quot;asset:robot-moves.json&quot;</span>);
+            fileName = <span class="s">&quot;robot-moves.json&quot;</span>;
+        }
+        fileField.text = fileName;
+        graph.start();
+        choose(graph.states.length() &gt; <span class="n">0</span> ? <span class="n">0</span> : -<span class="n">1</span>);
+    }
+
+    <span class="c">// Without spaces at either end.</span>
+    <span class="k">string</span> clean(<span class="k">const</span> <span class="k">string</span> &amp;<span class="k">in</span> text)
+    {
+        <span class="k">int</span> a = <span class="n">0</span>, b = <span class="k">int</span>(text.length());
+        <span class="k">while</span> (a &lt; b &amp;&amp; (text[<span class="k">uint</span>(a)] == <span class="n">32</span> || text[<span class="k">uint</span>(a)] == <span class="n">9</span>))
+            a++;
+        <span class="k">while</span> (b &gt; a &amp;&amp; (text[<span class="k">uint</span>(b - <span class="n">1</span>)] == <span class="n">32</span> || text[<span class="k">uint</span>(b - <span class="n">1</span>)] == <span class="n">9</span>))
+            b--;
+        <span class="k">return</span> text.substr(<span class="k">uint</span>(a), <span class="k">uint</span>(b - a));
+    }
+
+    <span class="c">// 0 for one not found.</span>
+    <span class="k">int</span> none(<span class="k">int</span> found) { <span class="k">return</span> found &lt; <span class="n">0</span> ? <span class="n">0</span> : found; }
+
+    <span class="k">string</span> lower(<span class="k">const</span> <span class="k">string</span> &amp;<span class="k">in</span> text)
+    {
+        <span class="k">string</span> made = text;
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; made.length(); i++)
+            <span class="k">if</span> (made[i] &gt;= <span class="n">65</span> &amp;&amp; made[i] &lt;= <span class="n">90</span>)
+                made[i] = made[i] + <span class="n">32</span>;
+        <span class="k">return</span> made;
+    }
+
+    <span class="k">bool</span> isModel(<span class="k">const</span> <span class="k">string</span> &amp;<span class="k">in</span> name)
+    {
+        <span class="k">string</span> n = lower(name);
+        <span class="k">return</span> n.findLast(<span class="s">&quot;.glb&quot;</span>) &gt;= <span class="n">0</span> || n.findLast(<span class="s">&quot;.gltf&quot;</span>) &gt;= <span class="n">0</span> || n.findLast(<span class="s">&quot;.fbx&quot;</span>) &gt;= <span class="n">0</span>;
+    }
+
+    <span class="k">string</span> baseOf(<span class="k">const</span> <span class="k">string</span> &amp;<span class="k">in</span> name)
+    {
+        <span class="k">int</span> slash = name.findLast(<span class="s">&quot;/&quot;</span>) &gt; name.findLast(<span class="s">&quot;:&quot;</span>) ? name.findLast(<span class="s">&quot;/&quot;</span>) : name.findLast(<span class="s">&quot;:&quot;</span>);
+        <span class="k">string</span> base = name.substr(slash + <span class="n">1</span>);
+        <span class="k">int</span> dot = base.findLast(<span class="s">&quot;.&quot;</span>);
+        <span class="k">return</span> dot &gt; <span class="n">0</span> ? base.substr(<span class="n">0</span>, dot) : base;
+    }
+
+    <span class="k">void</span> openModel(<span class="k">const</span> <span class="k">string</span> &amp;<span class="k">in</span> name)
+    {
+        @model = <span class="t">Assets</span>::model(name);
+        modelName = name;
+        figure.model(model);
+        arrived = <span class="k">false</span>;
+        animations.resize(<span class="n">0</span>);
+        <span class="k">int</span> at = models.find(name);
+        <span class="k">if</span> (at &lt; <span class="n">0</span>)
+        {
+            models.insertLast(name);
+            modelChoice.items(models);
+            at = <span class="k">int</span>(models.length()) - <span class="n">1</span>;
+        }
+        modelChoice.chosen = at;
+    }
+
+    <span class="c">// --- The panels ---</span>
+
+    <span class="k">void</span> build()
+    {
+        <span class="t">Widget</span>@ page = <span class="t">Ui</span>::root;
+        page.padding = <span class="n">12</span>;
+        page.gap = <span class="n">8</span>;
+        <span class="t">Widget</span>@ top = page.row(<span class="n">8</span>);
+        top.label(<span class="s">&quot;Animation editor&quot;</span>, <span class="s">&quot;heading&quot;</span>);
+        @modelChoice = top.choice(models, <span class="n">0</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onModel));
+        modelChoice.width = <span class="n">260</span>;
+        top.space();
+        @fileField = top.field(fileName, <span class="s">&quot;Saved as, in own:&quot;</span>);
+        fileField.width = <span class="n">220</span>;
+        top.button(<span class="s">&quot;Open&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onOpen));
+        top.button(<span class="s">&quot;Save&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onSave));
+
+        <span class="t">Widget</span>@ sides = page.row(<span class="n">0</span>);
+        sides.grow = <span class="n">1</span>;
+        sides.align = <span class="t">PlaceStretch</span>;
+        <span class="t">Widget</span>@ left = sides.panel();
+        left.style = <span class="s">&quot;side&quot;</span>;
+        left.width = <span class="n">330</span>;
+        <span class="t">Widget</span>@ tabs = left.tabs();
+        tabs.grow = <span class="n">1</span>;
+        <span class="t">Widget</span>@ states = tabs.tab(<span class="s">&quot;States&quot;</span>);
+        @stateList = states.list(<span class="n">0</span>, <span class="n">38</span>, <span class="t">WidgetRow</span>(<span class="k">this</span>.fillState));
+        stateList.height = <span class="n">150</span>;
+        stateList.onClick(<span class="t">WidgetEvent</span>(<span class="k">this</span>.onState));
+        @animationChoice = states.choice(<span class="k">array</span>&lt;<span class="k">string</span>&gt; = { <span class="s">&quot;(no animations)&quot;</span> }, <span class="n">0</span>);
+        <span class="t">Widget</span>@ adds = states.row(<span class="n">6</span>);
+        adds.button(<span class="s">&quot;Add&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onAddState)).grow = <span class="n">1</span>;
+        adds.button(<span class="s">&quot;Blend&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onAddBlend)).grow = <span class="n">1</span>;
+        adds.button(<span class="s">&quot;Delete&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onDeleteState)).grow = <span class="n">1</span>;
+        @inspector = states.scroll(<span class="n">6</span>);
+        inspector.grow = <span class="n">1</span>;
+        <span class="t">Widget</span>@ ways = tabs.tab(<span class="s">&quot;Links&quot;</span>);
+        @linkBox = ways.scroll(<span class="n">6</span>);
+        linkBox.grow = <span class="n">1</span>;
+        <span class="t">Widget</span>@ trying = tabs.tab(<span class="s">&quot;Try&quot;</span>);
+        @runToggle = trying.toggle(<span class="s">&quot;Run the graph&quot;</span>, <span class="k">false</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onRun));
+        trying.paragraph(<span class="s">&quot;Running, it goes by itself from these values, as a game would set them. The stick sets a plane&#x27;s, and Accept and Alternate pull the first triggers.&quot;</span>, <span class="s">&quot;small&quot;</span>);
+        @tryBox = trying.scroll(<span class="n">6</span>);
+        tryBox.grow = <span class="n">1</span>;
+
+        <span class="t">Widget</span>@ centre = sides.column(<span class="n">8</span>);
+        centre.grow = <span class="n">1</span>;
+        centre.space().grow = <span class="n">1</span>;
+        <span class="t">Widget</span>@ bottom = centre.panel();
+        bottom.style = <span class="s">&quot;side&quot;</span>;
+        @status = bottom.label(<span class="s">&quot;&quot;</span>, <span class="s">&quot;small&quot;</span>);
+        @timeline = bottom.custom(<span class="t">WidgetDraw</span>(<span class="k">this</span>.drawTimeline));
+        timeline.height = <span class="n">64</span>;
+        <span class="t">Widget</span>@ under = bottom.row(<span class="n">6</span>);
+        @playButton = under.button(<span class="s">&quot;Pause&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onPlay));
+        playButton.width = <span class="n">96</span>;
+        <span class="t">Widget</span>@ slower = under.slider(<span class="n">1</span>, <span class="n">0.1f</span>, <span class="n">2</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onSpeed));
+        slower.step = <span class="n">0.1f</span>;
+        slower.width = <span class="n">90</span>;
+        under.space();
+        @markField = under.field(<span class="s">&quot;step&quot;</span>, <span class="s">&quot;Its name&quot;</span>);
+        markField.width = <span class="n">90</span>;
+        under.button(<span class="s">&quot;Mark&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onMark));
+        under.button(<span class="s">&quot;Unmark&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onDeleteMark));
+
+        <span class="t">Widget</span>@ right = sides.panel();
+        right.style = <span class="s">&quot;side&quot;</span>;
+        right.width = <span class="n">340</span>;
+        right.label(<span class="s">&quot;States and links: drag to place&quot;</span>, <span class="s">&quot;small&quot;</span>);
+        @graphView = right.custom(<span class="t">WidgetDraw</span>(<span class="k">this</span>.drawGraph));
+        graphView.grow = <span class="n">1</span>;
+        right.label(<span class="s">&quot;A blend&#x27;s points: drag them, or where it is&quot;</span>, <span class="s">&quot;small&quot;</span>);
+        @planeView = right.custom(<span class="t">WidgetDraw</span>(<span class="k">this</span>.drawPlane));
+        planeView.height = <span class="n">230</span>;
+    }
+
+    <span class="k">void</span> fillState(<span class="t">Widget</span>@ row, <span class="k">int</span> i)
+    {
+        <span class="t">AnimationState</span>@ s = graph.states[<span class="k">uint</span>(i)];
+        <span class="k">string</span> kind = s.blend.length() == <span class="n">0</span> ? s.animation + (s.loop ? <span class="s">&quot;&quot;</span> : <span class="s">&quot;, once&quot;</span>) : (s.atPlane.length() &gt; <span class="n">0</span> ? <span class="s">&quot;plane of &quot;</span> : <span class="s">&quot;line of &quot;</span>) + s.blend.length();
+        row.label(s.name + (graph.first == s.name ? <span class="s">&quot; (start)&quot;</span> : <span class="s">&quot;&quot;</span>) + <span class="s">&quot;   &quot;</span> + kind);
+    }
+
+    <span class="k">void</span> listStates()
+    {
+        stateList.count = graph.states.length();
+        stateList.refresh();
+    }
+
+    <span class="k">void</span> choose(<span class="k">int</span> which)
+    {
+        chosen = which;
+        chosenMark = -<span class="n">1</span>;
+        chosenLink = -<span class="n">1</span>;
+        listStates();
+        stateList.chosen = which;
+        inspect();
+        showLinks();
+        showValues();
+    }
+
+    <span class="t">AnimationState</span>@ now()
+    {
+        <span class="k">return</span> chosen &gt;= <span class="n">0</span> &amp;&amp; <span class="k">uint</span>(chosen) &lt; graph.states.length() ? graph.states[<span class="k">uint</span>(chosen)] : <span class="k">null</span>;
+    }
+
+    <span class="c">// --- A state, as the States tab shows it ---</span>
+
+    <span class="k">void</span> inspect()
+    {
+        inspector.clear();
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span>)
+        {
+            inspector.paragraph(<span class="s">&quot;Add a state: one animation, or a blend of several.&quot;</span>, <span class="s">&quot;small&quot;</span>);
+            <span class="k">return</span>;
+        }
+        inspector.label(<span class="s">&quot;Name&quot;</span>, <span class="s">&quot;small&quot;</span>);
+        <span class="t">Widget</span>@ name = inspector.field(s.name, <span class="s">&quot;Its name&quot;</span>);
+        name.onDone(<span class="t">WidgetEvent</span>(<span class="k">this</span>.onRename));
+        inspector.toggle(<span class="s">&quot;Starts here&quot;</span>, graph.first == s.name, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onFirst));
+        <span class="k">if</span> (s.blend.length() == <span class="n">0</span>)
+        {
+            inspector.label(<span class="s">&quot;Plays&quot;</span>, <span class="s">&quot;small&quot;</span>);
+            inspector.choice(animations, none(animations.find(s.animation)), <span class="t">WidgetEvent</span>(<span class="k">this</span>.onAnimation));
+            inspector.toggle(<span class="s">&quot;Loops&quot;</span>, s.loop, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onLoop));
+            <span class="k">array</span>&lt;<span class="k">string</span>&gt; nexts = { <span class="s">&quot;(stays)&quot;</span> };
+            <span class="k">int</span> at = <span class="n">0</span>;
+            <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.states.length(); i++)
+                <span class="k">if</span> (graph.states[i].name != s.name)
+                {
+                    nexts.insertLast(graph.states[i].name);
+                    <span class="k">if</span> (graph.states[i].name == s.next)
+                        at = <span class="k">int</span>(nexts.length()) - <span class="n">1</span>;
+                }
+            inspector.label(<span class="s">&quot;Once it ends, goes to&quot;</span>, <span class="s">&quot;small&quot;</span>);
+            inspector.choice(nexts, at, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onNext));
+            <span class="k">return</span>;
+        }
+        <span class="k">bool</span> plane = s.atPlane.length() &gt; <span class="n">0</span>;
+        inspector.toggle(<span class="s">&quot;On a plane: two values&quot;</span>, plane, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onPlaneToggle));
+        inspector.label(plane ? <span class="s">&quot;Mixed by, across and up&quot;</span> : <span class="s">&quot;Mixed by&quot;</span>, <span class="s">&quot;small&quot;</span>);
+        <span class="t">Widget</span>@ by = inspector.row(<span class="n">6</span>);
+        <span class="t">Widget</span>@ one = by.field(s.by, <span class="s">&quot;speed&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onBy));
+        one.grow = <span class="n">1</span>;
+        <span class="k">if</span> (plane)
+        {
+            <span class="t">Widget</span>@ two = by.field(s.byY, <span class="s">&quot;ahead&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onByY));
+            two.grow = <span class="n">1</span>;
+        }
+        inspector.label(<span class="s">&quot;Its animations, each at a point&quot;</span>, <span class="s">&quot;small&quot;</span>);
+        <span class="k">for</span> (<span class="k">uint</span> k = <span class="n">0</span>; k &lt; s.blend.length(); k++)
+        {
+            <span class="t">Widget</span>@ r = inspector.row(<span class="n">4</span>);
+            <span class="t">Widget</span>@ c = r.choice(animations, none(animations.find(s.blend[k])), <span class="t">WidgetEvent</span>(<span class="k">this</span>.onBlendAnimation));
+            c.tag = <span class="k">int</span>(k);
+            c.grow = <span class="n">1</span>;
+            <span class="t">Widget</span>@ x = r.field(formatFloat(plane ? s.atPlane[k].x : s.at[k], <span class="s">&quot;&quot;</span>, <span class="n">0</span>, <span class="n">2</span>), <span class="s">&quot;&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onBlendX));
+            x.numeric = <span class="k">true</span>;
+            x.tag = <span class="k">int</span>(k);
+            x.width = <span class="n">56</span>;
+            <span class="k">if</span> (plane)
+            {
+                <span class="t">Widget</span>@ y = r.field(formatFloat(s.atPlane[k].y, <span class="s">&quot;&quot;</span>, <span class="n">0</span>, <span class="n">2</span>), <span class="s">&quot;&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onBlendY));
+                y.numeric = <span class="k">true</span>;
+                y.tag = <span class="k">int</span>(k);
+                y.width = <span class="n">56</span>;
+            }
+            <span class="t">Widget</span>@ gone = r.button(<span class="s">&quot;x&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onBlendRemove));
+            gone.tag = <span class="k">int</span>(k);
+        }
+        <span class="k">if</span> (s.blend.length() &lt; <span class="n">8</span>)
+            inspector.button(<span class="s">&quot;Add the animation chosen above&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onBlendAdd));
+    }
+
+    <span class="k">void</span> onState(<span class="t">Widget</span>@ w) { choose(w.chosen); }
+
+    <span class="k">string</span> fresh(<span class="k">const</span> <span class="k">string</span> &amp;<span class="k">in</span> wanted)
+    {
+        <span class="k">string</span> name = wanted.isEmpty() ? <span class="s">&quot;state&quot;</span> : wanted;
+        <span class="k">for</span> (<span class="k">int</span> n = <span class="n">2</span>; graph.find(name) !<span class="k">is</span> <span class="k">null</span>; n++)
+            name = wanted + n;
+        <span class="k">return</span> name;
+    }
+
+    <span class="t">Vec2</span> freePlace()
+    {
+        <span class="k">uint</span> i = graph.states.length();
+        <span class="k">return</span> <span class="t">Vec2</span>(<span class="n">20</span> + <span class="k">float</span>(i % <span class="n">3</span>) * <span class="n">100</span>, <span class="n">40</span> + <span class="k">float</span>(i / <span class="n">3</span>) * <span class="n">64</span>);
+    }
+
+    <span class="k">void</span> onAddState(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (animations.length() == <span class="n">0</span>)
+            <span class="k">return</span>;
+        <span class="k">string</span> animation = animations[<span class="k">uint</span>(none(animationChoice.chosen))];
+        <span class="k">string</span> name = fresh(animation);
+        graph.add(name, animation);
+        graph.states[graph.states.length() - <span class="n">1</span>].place = freePlace();
+        <span class="k">if</span> (graph.first.isEmpty())
+            graph.first = name;
+        choose(<span class="k">int</span>(graph.states.length()) - <span class="n">1</span>);
+    }
+
+    <span class="k">void</span> onAddBlend(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (animations.length() == <span class="n">0</span>)
+            <span class="k">return</span>;
+        <span class="k">string</span> name = fresh(<span class="s">&quot;move&quot;</span>);
+        <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { animations[<span class="k">uint</span>(none(animationChoice.chosen))] };
+        graph.addBlend(name, names, <span class="k">array</span>&lt;<span class="k">float</span>&gt; = { <span class="n">0</span> }, <span class="s">&quot;speed&quot;</span>);
+        graph.states[graph.states.length() - <span class="n">1</span>].place = freePlace();
+        <span class="k">if</span> (graph.first.isEmpty())
+            graph.first = name;
+        choose(<span class="k">int</span>(graph.states.length()) - <span class="n">1</span>);
+    }
+
+    <span class="k">void</span> onDeleteState(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span>)
+            <span class="k">return</span>;
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="k">int</span>(graph.links.length()) - <span class="n">1</span>; i &gt;= <span class="n">0</span>; i--)
+            <span class="k">if</span> (graph.links[<span class="k">uint</span>(i)].from == s.name || graph.links[<span class="k">uint</span>(i)].to == s.name)
+                graph.links.removeAt(<span class="k">uint</span>(i));
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.states.length(); i++)
+            <span class="k">if</span> (graph.states[i].next == s.name)
+                graph.states[i].next = <span class="s">&quot;&quot;</span>;
+        <span class="k">if</span> (graph.first == s.name)
+            graph.first = <span class="s">&quot;&quot;</span>;
+        graph.states.removeAt(<span class="k">uint</span>(chosen));
+        restart();
+        choose(chosen &lt; <span class="k">int</span>(graph.states.length()) ? chosen : <span class="k">int</span>(graph.states.length()) - <span class="n">1</span>);
+    }
+
+    <span class="k">void</span> onRename(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">string</span> name = clean(w.text);
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span> || name == s.name)
+            <span class="k">return</span>;
+        <span class="k">if</span> (name.isEmpty() || name == <span class="s">&quot;*&quot;</span> || graph.find(name) !<span class="k">is</span> <span class="k">null</span>)
+        {
+            <span class="t">Ui</span>::toast(<span class="s">&quot;Each needs a name of its own&quot;</span>);
+            w.text = s.name;
+            <span class="k">return</span>;
+        }
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.links.length(); i++)
+        {
+            <span class="k">if</span> (graph.links[i].from == s.name)
+                graph.links[i].from = name;
+            <span class="k">if</span> (graph.links[i].to == s.name)
+                graph.links[i].to = name;
+        }
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.states.length(); i++)
+            <span class="k">if</span> (graph.states[i].next == s.name)
+                graph.states[i].next = name;
+        <span class="k">if</span> (graph.first == s.name)
+            graph.first = name;
+        <span class="k">if</span> (graph.state == s.name)
+            graph.state = name;
+        s.name = name;
+        listStates();
+        showLinks();
+    }
+
+    <span class="k">void</span> onFirst(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s !<span class="k">is</span> <span class="k">null</span> &amp;&amp; w.checked)
+            graph.first = s.name;
+        listStates();
+    }
+
+    <span class="k">void</span> onAnimation(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s !<span class="k">is</span> <span class="k">null</span> &amp;&amp; w.chosen &gt;= <span class="n">0</span>)
+            s.animation = animations[<span class="k">uint</span>(w.chosen)];
+        listStates();
+    }
+
+    <span class="k">void</span> onLoop(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s !<span class="k">is</span> <span class="k">null</span>)
+            s.loop = w.checked;
+        listStates();
+    }
+
+    <span class="k">void</span> onNext(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s !<span class="k">is</span> <span class="k">null</span>)
+            s.next = w.chosen &lt;= <span class="n">0</span> ? <span class="s">&quot;&quot;</span> : w.chosenText;
+    }
+
+    <span class="k">void</span> onPlaneToggle(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span>)
+            <span class="k">return</span>;
+        <span class="k">if</span> (w.checked &amp;&amp; s.atPlane.length() == <span class="n">0</span>)
+        {
+            s.atPlane.resize(<span class="n">0</span>);
+            <span class="k">for</span> (<span class="k">uint</span> k = <span class="n">0</span>; k &lt; s.blend.length(); k++)
+                s.atPlane.insertLast(<span class="t">Vec2</span>(<span class="n">0</span>, s.at[k]));
+            <span class="k">if</span> (s.byY.isEmpty())
+            {
+                s.byY = s.by;
+                s.by = <span class="s">&quot;side&quot;</span>;
+            }
+        }
+        <span class="k">else</span> <span class="k">if</span> (!w.checked &amp;&amp; s.atPlane.length() &gt; <span class="n">0</span>)
+        {
+            s.at.resize(<span class="n">0</span>);
+            <span class="k">for</span> (<span class="k">uint</span> k = <span class="n">0</span>; k &lt; s.blend.length(); k++)
+                s.at.insertLast(s.atPlane[k].y);
+            s.atPlane.resize(<span class="n">0</span>);
+            s.by = s.byY.isEmpty() ? s.by : s.byY;
+            s.byY = <span class="s">&quot;&quot;</span>;
+        }
+        restart();
+        inspect();
+        showValues();
+        listStates();
+    }
+
+    <span class="k">void</span> onBy(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s !<span class="k">is</span> <span class="k">null</span> &amp;&amp; !clean(w.text).isEmpty())
+            s.by = clean(w.text);
+        showValues();
+    }
+
+    <span class="k">void</span> onByY(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s !<span class="k">is</span> <span class="k">null</span> &amp;&amp; !clean(w.text).isEmpty())
+            s.byY = clean(w.text);
+        showValues();
+    }
+
+    <span class="k">void</span> onBlendAnimation(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s !<span class="k">is</span> <span class="k">null</span> &amp;&amp; w.chosen &gt;= <span class="n">0</span> &amp;&amp; <span class="k">uint</span>(w.tag) &lt; s.blend.length())
+            s.blend[<span class="k">uint</span>(w.tag)] = animations[<span class="k">uint</span>(w.chosen)];
+        restart();
+    }
+
+    <span class="k">void</span> onBlendX(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span> || <span class="k">uint</span>(w.tag) &gt;= s.blend.length())
+            <span class="k">return</span>;
+        <span class="k">float</span> v = parseFloat(w.text);
+        <span class="k">if</span> (s.atPlane.length() &gt; <span class="n">0</span>)
+            s.atPlane[<span class="k">uint</span>(w.tag)].x = v;
+        <span class="k">else</span>
+            s.at[<span class="k">uint</span>(w.tag)] = v;
+        restart();
+    }
+
+    <span class="k">void</span> onBlendY(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s !<span class="k">is</span> <span class="k">null</span> &amp;&amp; <span class="k">uint</span>(w.tag) &lt; s.atPlane.length())
+            s.atPlane[<span class="k">uint</span>(w.tag)].y = parseFloat(w.text);
+        restart();
+    }
+
+    <span class="k">void</span> onBlendRemove(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span> || s.blend.length() &lt;= <span class="n">1</span> || <span class="k">uint</span>(w.tag) &gt;= s.blend.length())
+            <span class="k">return</span>;
+        s.blend.removeAt(<span class="k">uint</span>(w.tag));
+        <span class="k">if</span> (s.atPlane.length() &gt; <span class="n">0</span>)
+            s.atPlane.removeAt(<span class="k">uint</span>(w.tag));
+        <span class="k">else</span>
+            s.at.removeAt(<span class="k">uint</span>(w.tag));
+        restart();
+        inspect();
+        listStates();
+    }
+
+    <span class="k">void</span> onBlendAdd(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span> || animations.length() == <span class="n">0</span>)
+            <span class="k">return</span>;
+        s.blend.insertLast(animations[<span class="k">uint</span>(none(animationChoice.chosen))]);
+        <span class="k">if</span> (s.atPlane.length() &gt; <span class="n">0</span>)
+            s.atPlane.insertLast(<span class="t">Vec2</span>(<span class="n">0</span>, <span class="k">float</span>(s.blend.length() - <span class="n">1</span>)));
+        <span class="k">else</span>
+            s.at.insertLast(s.at.length() &gt; <span class="n">0</span> ? s.at[s.at.length() - <span class="n">1</span>] + <span class="n">1</span> : <span class="n">0</span>);
+        restart();
+        inspect();
+        listStates();
+    }
+
+    <span class="c">// --- Links, as the Links tab shows them ---</span>
+
+    <span class="k">void</span> showLinks()
+    {
+        linkBox.clear();
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span>)
+        {
+            linkBox.paragraph(<span class="s">&quot;Choose a state to see the links from it.&quot;</span>, <span class="s">&quot;small&quot;</span>);
+            <span class="k">return</span>;
+        }
+        linkBox.label(<span class="s">&quot;From &quot;</span> + s.name + <span class="s">&quot;, and from any&quot;</span>, <span class="s">&quot;small&quot;</span>);
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.links.length(); i++)
+        {
+            <span class="t">AnimationLink</span>@ l = graph.links[i];
+            <span class="k">if</span> (l.from != s.name &amp;&amp; l.from != <span class="s">&quot;*&quot;</span>)
+                <span class="k">continue</span>;
+            <span class="k">string</span> says = (l.from == <span class="s">&quot;*&quot;</span> ? <span class="s">&quot;any&quot;</span> : <span class="s">&quot;&quot;</span>) + <span class="s">&quot; to &quot;</span> + l.to + <span class="s">&quot;, &quot;</span> + formatFloat(l.change, <span class="s">&quot;&quot;</span>, <span class="n">0</span>, <span class="n">2</span>) + <span class="s">&quot; s&quot;</span> + (l.atEnd ? <span class="s">&quot;, at its end&quot;</span> : <span class="s">&quot;&quot;</span>)
+                + (l.conditions.length() &gt; <span class="n">0</span> ? <span class="s">&quot;, when &quot;</span> + l.conditions.length() : <span class="s">&quot;, when asked&quot;</span>);
+            <span class="t">Widget</span>@ b = linkBox.button(says, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onLink));
+            b.tag = <span class="k">int</span>(i);
+            <span class="k">if</span> (<span class="k">int</span>(i) == chosenLink)
+                b.style = <span class="s">&quot;button&quot;</span>;
+        }
+        <span class="k">array</span>&lt;<span class="k">string</span>&gt; tos;
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.states.length(); i++)
+            <span class="k">if</span> (graph.states[i].name != s.name)
+                tos.insertLast(graph.states[i].name);
+        <span class="k">if</span> (tos.length() &gt; <span class="n">0</span>)
+        {
+            linkBox.label(<span class="s">&quot;A new link to&quot;</span>, <span class="s">&quot;small&quot;</span>);
+            <span class="t">Widget</span>@ r = linkBox.row(<span class="n">6</span>);
+            <span class="t">Widget</span>@ to = r.choice(tos, <span class="n">0</span>);
+            to.grow = <span class="n">1</span>;
+            to.id = <span class="s">&quot;to&quot;</span>;
+            r.button(<span class="s">&quot;From here&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onNewLink)).tag = <span class="n">0</span>;
+            r.button(<span class="s">&quot;From any&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onNewLink)).tag = <span class="n">1</span>;
+        }
+        <span class="k">if</span> (chosenLink &lt; <span class="n">0</span> || <span class="k">uint</span>(chosenLink) &gt;= graph.links.length())
+            <span class="k">return</span>;
+        <span class="t">AnimationLink</span>@ l = graph.links[<span class="k">uint</span>(chosenLink)];
+        linkBox.line();
+        linkBox.label((l.from == <span class="s">&quot;*&quot;</span> ? <span class="s">&quot;Any&quot;</span> : l.from) + <span class="s">&quot; to &quot;</span> + l.to, <span class="s">&quot;plain&quot;</span>);
+        linkBox.label(<span class="s">&quot;Changes over &quot;</span> + formatFloat(l.change, <span class="s">&quot;&quot;</span>, <span class="n">0</span>, <span class="n">2</span>) + <span class="s">&quot; seconds&quot;</span>, <span class="s">&quot;small&quot;</span>);
+        <span class="t">Widget</span>@ change = linkBox.slider(l.change, <span class="n">0</span>, <span class="n">1</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onChange));
+        change.step = <span class="n">0.05f</span>;
+        linkBox.toggle(<span class="s">&quot;Waits for it to finish&quot;</span>, l.atEnd, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onAtEnd));
+        linkBox.label(<span class="s">&quot;Goes by itself when all of these hold&quot;</span>, <span class="s">&quot;small&quot;</span>);
+        <span class="k">array</span>&lt;<span class="k">string</span>&gt; tests = { <span class="s">&quot;&gt;&quot;</span>, <span class="s">&quot;&lt;&quot;</span>, <span class="s">&quot;&gt;=&quot;</span>, <span class="s">&quot;&lt;=&quot;</span>, <span class="s">&quot;==&quot;</span>, <span class="s">&quot;!=&quot;</span> };
+        <span class="k">for</span> (<span class="k">uint</span> k = <span class="n">0</span>; k &lt; l.conditions.length(); k++)
+        {
+            <span class="t">AnimationCondition</span>@ c = l.conditions[k];
+            <span class="t">Widget</span>@ r = linkBox.row(<span class="n">4</span>);
+            <span class="t">Widget</span>@ v = r.field(c.value, <span class="s">&quot;value&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onWhenValue));
+            v.tag = <span class="k">int</span>(k);
+            v.grow = <span class="n">1</span>;
+            <span class="t">Widget</span>@ t = r.choice(tests, none(tests.find(c.test)), <span class="t">WidgetEvent</span>(<span class="k">this</span>.onWhenTest));
+            t.tag = <span class="k">int</span>(k);
+            t.width = <span class="n">70</span>;
+            <span class="t">Widget</span>@ n = r.field(formatFloat(c.than, <span class="s">&quot;&quot;</span>, <span class="n">0</span>, <span class="n">2</span>), <span class="s">&quot;&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onWhenThan));
+            n.numeric = <span class="k">true</span>;
+            n.tag = <span class="k">int</span>(k);
+            n.width = <span class="n">56</span>;
+            r.button(<span class="s">&quot;x&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onWhenRemove)).tag = <span class="k">int</span>(k);
+        }
+        linkBox.button(<span class="s">&quot;Add a condition&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onWhenAdd));
+        linkBox.button(<span class="s">&quot;Delete this link&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onDeleteLink));
+    }
+
+    <span class="t">AnimationLink</span>@ link()
+    {
+        <span class="k">return</span> chosenLink &gt;= <span class="n">0</span> &amp;&amp; <span class="k">uint</span>(chosenLink) &lt; graph.links.length() ? graph.links[<span class="k">uint</span>(chosenLink)] : <span class="k">null</span>;
+    }
+
+    <span class="k">void</span> onLink(<span class="t">Widget</span>@ w)
+    {
+        chosenLink = w.tag;
+        showLinks();
+    }
+
+    <span class="k">void</span> onNewLink(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="t">Widget</span>@ row = w.parent;
+        <span class="k">string</span> to = row.child(<span class="n">0</span>).chosenText;
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span> || to.isEmpty())
+            <span class="k">return</span>;
+        graph.link(w.tag == <span class="n">1</span> ? <span class="s">&quot;*&quot;</span> : s.name, to, <span class="n">0.25f</span>);
+        chosenLink = <span class="k">int</span>(graph.links.length()) - <span class="n">1</span>;
+        showLinks();
+    }
+
+    <span class="k">void</span> onChange(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (link() !<span class="k">is</span> <span class="k">null</span>)
+            link().change = w.value;
+        showLinks();
+    }
+
+    <span class="k">void</span> onAtEnd(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (link() !<span class="k">is</span> <span class="k">null</span>)
+            link().atEnd = w.checked;
+    }
+
+    <span class="k">void</span> onWhenValue(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (link() !<span class="k">is</span> <span class="k">null</span> &amp;&amp; <span class="k">uint</span>(w.tag) &lt; link().conditions.length() &amp;&amp; !clean(w.text).isEmpty())
+            link().conditions[<span class="k">uint</span>(w.tag)].value = clean(w.text);
+        showValues();
+    }
+
+    <span class="k">void</span> onWhenTest(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (link() !<span class="k">is</span> <span class="k">null</span> &amp;&amp; <span class="k">uint</span>(w.tag) &lt; link().conditions.length())
+            link().conditions[<span class="k">uint</span>(w.tag)].test = w.chosenText;
+    }
+
+    <span class="k">void</span> onWhenThan(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (link() !<span class="k">is</span> <span class="k">null</span> &amp;&amp; <span class="k">uint</span>(w.tag) &lt; link().conditions.length())
+            link().conditions[<span class="k">uint</span>(w.tag)].than = parseFloat(w.text);
+    }
+
+    <span class="k">void</span> onWhenRemove(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (link() !<span class="k">is</span> <span class="k">null</span> &amp;&amp; <span class="k">uint</span>(w.tag) &lt; link().conditions.length())
+            link().conditions.removeAt(<span class="k">uint</span>(w.tag));
+        showLinks();
+        showValues();
+    }
+
+    <span class="k">void</span> onWhenAdd(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (link() !<span class="k">is</span> <span class="k">null</span>)
+            link().when(<span class="s">&quot;go&quot;</span>);
+        showLinks();
+        showValues();
+    }
+
+    <span class="k">void</span> onDeleteLink(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (link() !<span class="k">is</span> <span class="k">null</span>)
+            graph.links.removeAt(<span class="k">uint</span>(chosenLink));
+        chosenLink = -<span class="n">1</span>;
+        showLinks();
+        showValues();
+    }
+
+    <span class="c">// --- Trying it: the values a game would set ---</span>
+
+    <span class="k">void</span> showValues()
+    {
+        tryBox.clear();
+        tryNames.resize(<span class="n">0</span>);
+        trySliders.resize(<span class="n">0</span>);
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.states.length(); i++)
+        {
+            note(graph.states[i].by);
+            note(graph.states[i].byY);
+        }
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.links.length(); i++)
+            <span class="k">for</span> (<span class="k">uint</span> k = <span class="n">0</span>; k &lt; graph.links[i].conditions.length(); k++)
+                note(graph.links[i].conditions[k].value);
+        <span class="k">if</span> (tryNames.length() == <span class="n">0</span>)
+            tryBox.paragraph(<span class="s">&quot;No values yet: blends and conditions name them.&quot;</span>, <span class="s">&quot;small&quot;</span>);
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; tryNames.length(); i++)
+        {
+            tryBox.label(tryNames[i], <span class="s">&quot;small&quot;</span>);
+            <span class="t">Widget</span>@ r = tryBox.row(<span class="n">6</span>);
+            <span class="t">Widget</span>@ s = r.slider(graph.<span class="k">get</span>(tryNames[i]), -<span class="n">5</span>, <span class="n">5</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onValue));
+            s.step = <span class="n">0.1f</span>;
+            s.tag = <span class="k">int</span>(i);
+            s.grow = <span class="n">1</span>;
+            <span class="t">Widget</span>@ t = r.button(<span class="s">&quot;Trigger&quot;</span>, <span class="t">WidgetEvent</span>(<span class="k">this</span>.onTrigger));
+            t.tag = <span class="k">int</span>(i);
+            trySliders.insertLast(s);
+        }
+    }
+
+    <span class="k">void</span> note(<span class="k">const</span> <span class="k">string</span> &amp;<span class="k">in</span> name)
+    {
+        <span class="k">if</span> (!name.isEmpty() &amp;&amp; tryNames.find(name) &lt; <span class="n">0</span>)
+            tryNames.insertLast(name);
+    }
+
+    <span class="k">void</span> onValue(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (<span class="k">uint</span>(w.tag) &lt; tryNames.length())
+            graph.<span class="k">set</span>(tryNames[<span class="k">uint</span>(w.tag)], w.value);
+    }
+
+    <span class="k">void</span> onTrigger(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (<span class="k">uint</span>(w.tag) &lt; tryNames.length())
+            graph.trigger(tryNames[<span class="k">uint</span>(w.tag)]);
+    }
+
+    <span class="c">// The first values only links use, as true or false: Accept and Alternate pull them.</span>
+    <span class="k">string</span> triggerName(<span class="k">uint</span> which)
+    {
+        <span class="k">uint</span> found = <span class="n">0</span>;
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.links.length(); i++)
+            <span class="k">for</span> (<span class="k">uint</span> k = <span class="n">0</span>; k &lt; graph.links[i].conditions.length(); k++)
+            {
+                <span class="t">AnimationCondition</span>@ c = graph.links[i].conditions[k];
+                <span class="k">if</span> (c.test == <span class="s">&quot;!=&quot;</span> &amp;&amp; c.than == <span class="n">0</span> &amp;&amp; !usedByBlend(c.value))
+                {
+                    <span class="k">if</span> (found == which)
+                        <span class="k">return</span> c.value;
+                    found++;
+                }
+            }
+        <span class="k">return</span> <span class="s">&quot;&quot;</span>;
+    }
+
+    <span class="k">bool</span> usedByBlend(<span class="k">const</span> <span class="k">string</span> &amp;<span class="k">in</span> name)
+    {
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.states.length(); i++)
+            <span class="k">if</span> (graph.states[i].by == name || graph.states[i].byY == name)
+                <span class="k">return</span> <span class="k">true</span>;
+        <span class="k">return</span> <span class="k">false</span>;
+    }
+
+    <span class="k">void</span> onRun(<span class="t">Widget</span>@ w)
+    {
+        running = w.checked;
+        <span class="k">if</span> (running)
+        {
+            paused = <span class="k">false</span>;
+            playButton.text = <span class="s">&quot;Pause&quot;</span>;
+            graph.start();
+        }
+        restart();
+    }
+
+    <span class="k">void</span> onPlay(<span class="t">Widget</span>@ w)
+    {
+        paused = !paused;
+        w.text = paused ? <span class="s">&quot;Play&quot;</span> : <span class="s">&quot;Pause&quot;</span>;
+    }
+
+    <span class="k">void</span> onSpeed(<span class="t">Widget</span>@ w) { speed = w.value; }
+
+    <span class="c">// --- Marks on the chosen state&#x27;s animation ---</span>
+
+    <span class="k">void</span> onMark(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">string</span> name = clean(markField.text);
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span> || name.isEmpty())
+            <span class="k">return</span>;
+        s.marks.insertLast(figure.animationPhase);
+        s.markNames.insertLast(name);
+        chosenMark = <span class="k">int</span>(s.marks.length()) - <span class="n">1</span>;
+    }
+
+    <span class="k">void</span> onDeleteMark(<span class="t">Widget</span>@ w)
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span> || chosenMark &lt; <span class="n">0</span> || <span class="k">uint</span>(chosenMark) &gt;= s.marks.length())
+            <span class="k">return</span>;
+        s.marks.removeAt(<span class="k">uint</span>(chosenMark));
+        s.markNames.removeAt(<span class="k">uint</span>(chosenMark));
+        chosenMark = -<span class="n">1</span>;
+    }
+
+    <span class="c">// --- Files ---</span>
+
+    <span class="k">void</span> onModel(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (w.chosen &gt;= <span class="n">0</span> &amp;&amp; <span class="k">uint</span>(w.chosen) &lt; models.length() &amp;&amp; models[<span class="k">uint</span>(w.chosen)] != modelName)
+            openModel(models[<span class="k">uint</span>(w.chosen)]);
+    }
+
+    <span class="k">void</span> onSave(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (!named())
+            <span class="k">return</span>;
+        <span class="t">Ui</span>::toast(<span class="t">Assets</span>::write(<span class="s">&quot;own:&quot;</span> + fileName, graph.text()) ? <span class="s">&quot;Saved as &quot;</span> + fileName : <span class="s">&quot;It couldn&#x27;t be saved&quot;</span>);
+    }
+
+    <span class="k">void</span> onOpen(<span class="t">Widget</span>@ w)
+    {
+        <span class="k">if</span> (!named())
+            <span class="k">return</span>;
+        <span class="k">if</span> (!graph.load(<span class="s">&quot;own:&quot;</span> + fileName))
+        {
+            <span class="t">Ui</span>::toast(<span class="s">&quot;There is no graph called &quot;</span> + fileName);
+            <span class="k">return</span>;
+        }
+        graph.start();
+        choose(graph.states.length() &gt; <span class="n">0</span> ? <span class="n">0</span> : -<span class="n">1</span>);
+    }
+
+    <span class="k">bool</span> named()
+    {
+        <span class="k">string</span> name = clean(fileField.text);
+        <span class="k">if</span> (name.findLast(<span class="s">&quot;.json&quot;</span>) != <span class="k">int</span>(name.length()) - <span class="n">5</span> || name.length() &lt; <span class="n">6</span>)
+            name += <span class="s">&quot;.json&quot;</span>;
+        fileName = name;
+        fileField.text = name;
+        <span class="k">return</span> <span class="k">true</span>;
+    }
+
+    <span class="c">// Starts the graph again from where it starts, after a change that would leave it somewhere else.</span>
+    <span class="k">void</span> restart()
+    {
+        <span class="k">if</span> (running)
+            graph.start();
+    }
+
+    <span class="c">// --- Each frame ---</span>
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        <span class="k">array</span>&lt;<span class="k">string</span>&gt;@ dropped = <span class="t">Assets</span>::dropped();
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; dropped.length(); i++)
+        {
+            <span class="k">if</span> (isModel(dropped[i]))
+                openModel(<span class="s">&quot;own:&quot;</span> + dropped[i]);
+            <span class="k">else</span> <span class="k">if</span> (lower(dropped[i]).findLast(<span class="s">&quot;.json&quot;</span>) &gt; <span class="n">0</span> &amp;&amp; graph.load(<span class="s">&quot;own:&quot;</span> + dropped[i]))
+            {
+                fileName = dropped[i];
+                fileField.text = fileName;
+                graph.start();
+                choose(graph.states.length() &gt; <span class="n">0</span> ? <span class="n">0</span> : -<span class="n">1</span>);
+            }
+        }
+        <span class="k">if</span> (!arrived &amp;&amp; model !<span class="k">is</span> <span class="k">null</span> &amp;&amp; model.ready)
+        {
+            arrived = <span class="k">true</span>;
+            <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; model.animations; i++)
+                animations.insertLast(model.animation(i));
+            animationChoice.items(animations.length() &gt; <span class="n">0</span> ? animations : <span class="k">array</span>&lt;<span class="k">string</span>&gt; = { <span class="s">&quot;(no animations)&quot;</span> });
+            <span class="t">Vec3</span> low = model.low, top = model.high;
+            middle = <span class="t">Vec3</span>(<span class="n">0</span>, (low.y + top.y) * <span class="n">0.5f</span>, <span class="n">0</span>);
+            far = max(<span class="n">2.0f</span>, model.radius * <span class="n">3.8f</span>);
+            inspect();
+            graph.start();
+        }
+        <span class="k">if</span> (!arrived &amp;&amp; model !<span class="k">is</span> <span class="k">null</span> &amp;&amp; model.failed)
+        {
+            arrived = <span class="k">true</span>;
+            <span class="t">Ui</span>::toast(modelName + <span class="s">&quot; couldn&#x27;t be read&quot;</span>);
+        }
+
+        mouse(dt);
+        <span class="k">if</span> (running)
+        {
+            <span class="c">// The stick, as a game&#x27;s: a plane&#x27;s values, and the first triggers.</span>
+            <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.states.length(); i++)
+            {
+                <span class="t">AnimationState</span>@ s = graph.states[i];
+                <span class="k">if</span> (s.atPlane.length() &gt; <span class="n">0</span> &amp;&amp; <span class="t">Input</span>::move.length() &gt; <span class="n">0.2f</span>)
+                {
+                    <span class="k">float</span> reach = extent(s);
+                    graph.<span class="k">set</span>(s.by, <span class="t">Input</span>::move.x * reach);
+                    graph.<span class="k">set</span>(s.byY, -<span class="t">Input</span>::move.y * reach);
+                    syncSliders();
+                    <span class="k">break</span>;
+                }
+            }
+            <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>) &amp;&amp; !triggerName(<span class="n">0</span>).isEmpty())
+                graph.trigger(triggerName(<span class="n">0</span>));
+            <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;alternate&quot;</span>) &amp;&amp; !triggerName(<span class="n">1</span>).isEmpty())
+                graph.trigger(triggerName(<span class="n">1</span>));
+            graph.update(dt * (paused ? <span class="n">0</span> : speed));
+            <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.heardNow.length(); i++)
+                heard(graph.heardNow[i]);
+            <span class="k">int</span> at = graph.states.findByRef(graph.find(graph.state));
+            <span class="k">if</span> (at &gt;= <span class="n">0</span> &amp;&amp; at != chosen)
+            {
+                chosen = at;
+                stateList.chosen = at;
+            }
+        }
+        <span class="k">else</span>
+            preview();
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;fire&quot;</span>))
+        {
+            runToggle.checked = !runToggle.checked;
+            onRun(runToggle);
+        }
+        <span class="c">// While it runs, the pad is the game&#x27;s: the stick and buttons drive the graph.</span>
+        <span class="t">Ui</span>::navigate = !running;
+        figure.animationSpeed = paused ? <span class="n">0</span> : speed;
+        heardFor = max(<span class="n">0.0f</span>, heardFor - dt);
+
+        <span class="c">// The view goes round the model: the right mouse button, the right stick, or the wheel.</span>
+        <span class="t">Vec2</span> turn = <span class="t">Input</span>::padRight(<span class="n">0</span>);
+        around += turn.x * dt * <span class="n">2</span>;
+        high = clamp(high - turn.y * dt, -<span class="n">0.2f</span>, <span class="n">1.2f</span>);
+    }
+
+    <span class="k">void</span> syncSliders()
+    {
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; trySliders.length(); i++)
+            trySliders[i].value = graph.<span class="k">get</span>(tryNames[i]);
+    }
+
+    <span class="c">// The chosen state played as it is, looping, with the values as they are set.</span>
+    <span class="k">float</span> lastPhase = <span class="n">0</span>;
+    <span class="k">void</span> preview()
+    {
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span> || !arrived)
+            <span class="k">return</span>;
+        <span class="k">if</span> (s.blend.length() == <span class="n">0</span>)
+            figure.animate(s.animation, <span class="k">true</span>, <span class="n">0.2f</span>);
+        <span class="k">else</span> <span class="k">if</span> (s.atPlane.length() &gt; <span class="n">0</span>)
+        {
+            figure.animateBlend(s.blend, s.atPlane, <span class="n">0.2f</span>);
+            figure.blendAt = <span class="t">Vec2</span>(graph.<span class="k">get</span>(s.by), graph.<span class="k">get</span>(s.byY));
+        }
+        <span class="k">else</span>
+        {
+            figure.animateBlend(s.blend, s.at, <span class="n">0.2f</span>);
+            figure.blendBy = graph.<span class="k">get</span>(s.by);
+        }
+        <span class="c">// Marks passed are heard here too.</span>
+        <span class="k">float</span> phase = figure.animationPhase;
+        <span class="k">if</span> (!paused &amp;&amp; phase != lastPhase)
+            <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; s.marks.length(); i++)
+            {
+                <span class="k">float</span> m = s.marks[i];
+                <span class="k">if</span> (phase &lt; lastPhase ? (m &gt; lastPhase || m &lt;= phase) : (m &gt; lastPhase &amp;&amp; m &lt;= phase))
+                    heard(s.markNames[i]);
+            }
+        lastPhase = phase;
+    }
+
+    <span class="k">void</span> heard(<span class="k">const</span> <span class="k">string</span> &amp;<span class="k">in</span> mark)
+    {
+        heardText = mark;
+        heardFor = <span class="n">0.6f</span>;
+        tick.play(<span class="n">0.3f</span>);
+    }
+
+    <span class="k">float</span> extent(<span class="t">AnimationState</span>@ s)
+    {
+        <span class="k">float</span> most = <span class="n">0.5f</span>;
+        <span class="k">for</span> (<span class="k">uint</span> k = <span class="n">0</span>; k &lt; s.atPlane.length(); k++)
+            most = max(most, max(abs(s.atPlane[k].x), abs(s.atPlane[k].y)));
+        <span class="k">for</span> (<span class="k">uint</span> k = <span class="n">0</span>; k &lt; s.at.length(); k++)
+            most = max(most, abs(s.at[k]));
+        <span class="k">return</span> most;
+    }
+
+    <span class="k">bool</span> inside(<span class="t">Widget</span>@ w, <span class="k">const</span> <span class="t">Vec2</span> &amp;<span class="k">in</span> p)
+    {
+        <span class="t">Vec2</span> a = w.place, s = w.size;
+        <span class="k">return</span> w.visible &amp;&amp; p.x &gt;= a.x &amp;&amp; p.y &gt;= a.y &amp;&amp; p.x &lt; a.x + s.x &amp;&amp; p.y &lt; a.y + s.y;
+    }
+
+    <span class="c">// --- The mouse on what is drawn here ---</span>
+
+    <span class="k">void</span> mouse(<span class="k">float</span> dt)
+    {
+        <span class="k">if</span> (!<span class="t">Input</span>::hasMouse)
+            <span class="k">return</span>;
+        <span class="t">Vec2</span> m = <span class="t">Input</span>::mouse;
+        <span class="t">Vec2</span> moved = m - lastMouse;
+        lastMouse = m;
+        <span class="k">bool</span> down = <span class="t">Input</span>::mouseDown(<span class="n">0</span>), right = <span class="t">Input</span>::mouseDown(<span class="n">1</span>) || <span class="t">Input</span>::mouseDown(<span class="n">2</span>);
+        <span class="k">if</span> (!down &amp;&amp; !right)
+        {
+            held = <span class="n">0</span>;
+            <span class="k">return</span>;
+        }
+        <span class="k">if</span> (<span class="t">Ui</span>::busy)
+            <span class="k">return</span>;
+        <span class="k">if</span> (held == <span class="n">0</span>)
+        {
+            <span class="k">if</span> (down &amp;&amp; inside(graphView, m))
+            {
+                <span class="k">int</span> box = boxAt(m);
+                <span class="k">if</span> (box &gt;= <span class="n">0</span>)
+                {
+                    held = <span class="n">1</span>;
+                    heldIndex = box;
+                    <span class="k">if</span> (box != chosen)
+                        choose(box);
+                }
+            }
+            <span class="k">else</span> <span class="k">if</span> (down &amp;&amp; inside(timeline, m))
+            {
+                <span class="t">AnimationState</span>@ s = now();
+                <span class="k">int</span> near = s <span class="k">is</span> <span class="k">null</span> ? -<span class="n">1</span> : markAt(s, m);
+                <span class="k">if</span> (near &gt;= <span class="n">0</span>)
+                {
+                    held = <span class="n">3</span>;
+                    heldIndex = near;
+                    chosenMark = near;
+                }
+                <span class="k">else</span>
+                    held = <span class="n">2</span>;
+            }
+            <span class="k">else</span> <span class="k">if</span> (down &amp;&amp; inside(planeView, m) &amp;&amp; now() !<span class="k">is</span> <span class="k">null</span> &amp;&amp; now().blend.length() &gt; <span class="n">0</span>)
+            {
+                <span class="k">int</span> point = pointAt(now(), m);
+                held = point &gt;= <span class="n">0</span> ? <span class="n">5</span> : <span class="n">4</span>;
+                heldIndex = point;
+            }
+            <span class="k">else</span> <span class="k">if</span> (right &amp;&amp; m.x &gt; <span class="n">360</span> &amp;&amp; m.x &lt; wide - <span class="n">370</span> &amp;&amp; m.y &gt; <span class="n">70</span> &amp;&amp; m.y &lt; <span class="n">520</span>)
+                held = <span class="n">6</span>;
+            <span class="k">else</span>
+                held = -<span class="n">1</span>;   <span class="c">// on a panel: theirs</span>
+        }
+        <span class="k">if</span> (held == <span class="n">1</span> &amp;&amp; <span class="k">uint</span>(heldIndex) &lt; graph.states.length())
+            graph.states[<span class="k">uint</span>(heldIndex)].place += moved;
+        <span class="k">else</span> <span class="k">if</span> (held == <span class="n">2</span>)
+        {
+            paused = <span class="k">true</span>;
+            playButton.text = <span class="s">&quot;Play&quot;</span>;
+            figure.animationPhase = phaseAt(m.x);
+        }
+        <span class="k">else</span> <span class="k">if</span> (held == <span class="n">3</span>)
+        {
+            <span class="t">AnimationState</span>@ s = now();
+            <span class="k">if</span> (s !<span class="k">is</span> <span class="k">null</span> &amp;&amp; <span class="k">uint</span>(heldIndex) &lt; s.marks.length())
+                s.marks[<span class="k">uint</span>(heldIndex)] = phaseAt(m.x);
+        }
+        <span class="k">else</span> <span class="k">if</span> (held == <span class="n">4</span> || held == <span class="n">5</span>)
+            dragPlane(now(), m);
+        <span class="k">else</span> <span class="k">if</span> (held == <span class="n">6</span>)
+        {
+            around -= moved.x * <span class="n">0.008f</span>;
+            high = clamp(high + moved.y * <span class="n">0.005f</span>, -<span class="n">0.2f</span>, <span class="n">1.2f</span>);
+        }
+    }
+
+    <span class="k">float</span> phaseAt(<span class="k">float</span> x)
+    {
+        <span class="t">Vec2</span> a = timeline.place, s = timeline.size;
+        <span class="k">return</span> clamp((x - a.x - <span class="n">14</span>) / max(<span class="n">1.0f</span>, s.x - <span class="n">28</span>), <span class="n">0</span>, <span class="n">1</span>);
+    }
+
+    <span class="k">int</span> markAt(<span class="t">AnimationState</span>@ s, <span class="k">const</span> <span class="t">Vec2</span> &amp;<span class="k">in</span> m)
+    {
+        <span class="t">Vec2</span> a = timeline.place, size = timeline.size;
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; s.marks.length(); i++)
+        {
+            <span class="k">float</span> x = a.x + <span class="n">14</span> + s.marks[i] * (size.x - <span class="n">28</span>);
+            <span class="k">if</span> (abs(m.x - x) &lt; <span class="n">9</span> &amp;&amp; m.y &lt; a.y + size.y * <span class="n">0.6f</span>)
+                <span class="k">return</span> <span class="k">int</span>(i);
+        }
+        <span class="k">return</span> -<span class="n">1</span>;
+    }
+
+    <span class="t">Vec2</span> graphOrigin() { <span class="k">return</span> graphView.place + <span class="t">Vec2</span>(<span class="n">6</span>, <span class="n">6</span>); }
+
+    <span class="t">Vec2</span> boxSize(<span class="t">AnimationState</span>@ s) { <span class="k">return</span> <span class="t">Vec2</span>(font.measure(s.name).x + <span class="n">24</span>, <span class="n">30</span>); }
+
+    <span class="k">int</span> boxAt(<span class="k">const</span> <span class="t">Vec2</span> &amp;<span class="k">in</span> m)
+    {
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="k">int</span>(graph.states.length()) - <span class="n">1</span>; i &gt;= <span class="n">0</span>; i--)
+        {
+            <span class="t">AnimationState</span>@ s = graph.states[<span class="k">uint</span>(i)];
+            <span class="t">Vec2</span> p = graphOrigin() + s.place, size = boxSize(s);
+            <span class="k">if</span> (m.x &gt;= p.x &amp;&amp; m.y &gt;= p.y &amp;&amp; m.x &lt; p.x + size.x &amp;&amp; m.y &lt; p.y + size.y)
+                <span class="k">return</span> i;
+        }
+        <span class="k">return</span> -<span class="n">1</span>;
+    }
+
+    <span class="c">// Where on the plane panel a point of the blend is, and back.</span>
+    <span class="t">Vec2</span> planeMiddle() { <span class="k">return</span> planeView.place + planeView.size * <span class="n">0.5f</span>; }
+    <span class="k">float</span> planeScale(<span class="t">AnimationState</span>@ s) { <span class="k">return</span> (min(planeView.size.x, planeView.size.y) * <span class="n">0.5f</span> - <span class="n">22</span>) / extent(s); }
+
+    <span class="t">Vec2</span> onPlane(<span class="t">AnimationState</span>@ s, <span class="k">uint</span> k)
+    {
+        <span class="t">Vec2</span> v = s.atPlane.length() &gt; <span class="n">0</span> ? s.atPlane[k] : <span class="t">Vec2</span>(s.at[k], <span class="n">0</span>);
+        <span class="k">return</span> planeMiddle() + <span class="t">Vec2</span>(v.x, -v.y) * planeScale(s);
+    }
+
+    <span class="k">int</span> pointAt(<span class="t">AnimationState</span>@ s, <span class="k">const</span> <span class="t">Vec2</span> &amp;<span class="k">in</span> m)
+    {
+        <span class="k">for</span> (<span class="k">uint</span> k = <span class="n">0</span>; k &lt; s.blend.length(); k++)
+            <span class="k">if</span> ((onPlane(s, k) - m).length() &lt; <span class="n">10</span>)
+                <span class="k">return</span> <span class="k">int</span>(k);
+        <span class="k">return</span> -<span class="n">1</span>;
+    }
+
+    <span class="k">void</span> dragPlane(<span class="t">AnimationState</span>@ s, <span class="k">const</span> <span class="t">Vec2</span> &amp;<span class="k">in</span> m)
+    {
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span> || s.blend.length() == <span class="n">0</span>)
+            <span class="k">return</span>;
+        <span class="t">Vec2</span> v = (m - planeMiddle()) / planeScale(s);
+        v.y = -v.y;
+        <span class="k">if</span> (held == <span class="n">5</span> &amp;&amp; <span class="k">uint</span>(heldIndex) &lt; s.blend.length())
+        {
+            <span class="c">// Points snap to tenths.</span>
+            v = <span class="t">Vec2</span>(<span class="k">float</span>(<span class="k">int</span>(v.x * <span class="n">10</span> + (v.x &lt; <span class="n">0</span> ? -<span class="n">0.5f</span> : <span class="n">0.5f</span>))) / <span class="n">10</span>, <span class="k">float</span>(<span class="k">int</span>(v.y * <span class="n">10</span> + (v.y &lt; <span class="n">0</span> ? -<span class="n">0.5f</span> : <span class="n">0.5f</span>))) / <span class="n">10</span>);
+            <span class="k">if</span> (s.atPlane.length() &gt; <span class="n">0</span>)
+                s.atPlane[<span class="k">uint</span>(heldIndex)] = v;
+            <span class="k">else</span>
+                s.at[<span class="k">uint</span>(heldIndex)] = v.x;
+            <span class="k">return</span>;
+        }
+        graph.<span class="k">set</span>(s.by, v.x);
+        <span class="k">if</span> (s.atPlane.length() &gt; <span class="n">0</span>)
+            graph.<span class="k">set</span>(s.byY, v.y);
+        syncSliders();
+    }
+
+    <span class="c">// --- Drawing ---</span>
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        wide = c.width;
+        <span class="c">// Aimed a little below its middle, so it stands above the timeline.</span>
+        <span class="t">Vec3</span> target = figure.worldPlace + middle - <span class="t">Vec3</span>(<span class="n">0</span>, far * <span class="n">0.1f</span>, <span class="n">0</span>);
+        <span class="t">Vec3</span> eye = target + <span class="t">Vec3</span>(sin(around) * cos(high), sin(high), cos(around) * cos(high)) * far;
+        <span class="c">// The model sits between the panels: the view looks a little to its right.</span>
+        <span class="t">Space</span>::camera(eye, target + <span class="t">Vec3</span>(cos(around), <span class="n">0</span>, -sin(around)) * (far * <span class="n">0.04f</span>), <span class="n">45</span>);
+        <span class="t">Space</span>::draw(c);
+        <span class="t">AnimationState</span>@ s = now();
+        status.text = (running ? <span class="s">&quot;Running: &quot;</span> + graph.state : s <span class="k">is</span> <span class="k">null</span> ? <span class="s">&quot;No state chosen&quot;</span> : <span class="s">&quot;Showing &quot;</span> + s.name)
+            + <span class="s">&quot;   &quot;</span> + formatFloat(figure.animationPhase, <span class="s">&quot;&quot;</span>, <span class="n">0</span>, <span class="n">2</span>) + (heardFor &gt; <span class="n">0</span> ? <span class="s">&quot;   heard: &quot;</span> + heardText : <span class="s">&quot;&quot;</span>);
+        <span class="t">Ui</span>::draw(c);
+    }
+
+    <span class="k">void</span> drawTimeline(<span class="t">Canvas</span>@ c, <span class="t">Widget</span>@ w)
+    {
+        <span class="t">Vec2</span> a = w.place, size = w.size;
+        <span class="k">float</span> x0 = a.x + <span class="n">14</span>, x1 = a.x + size.x - <span class="n">14</span>, y = a.y + size.y * <span class="n">0.62f</span>;
+        c.roundRect(a.x, a.y, size.x, size.y, <span class="n">8</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.3f</span>));
+        c.line(x0, y, x1, y, <span class="n">3</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.35f</span>));
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt;= <span class="n">10</span>; i++)
+        {
+            <span class="k">float</span> x = x0 + (x1 - x0) * <span class="k">float</span>(i) / <span class="n">10</span>;
+            c.line(x, y - (i % <span class="n">5</span> == <span class="n">0</span> ? <span class="n">8</span> : <span class="n">4</span>), x, y + (i % <span class="n">5</span> == <span class="n">0</span> ? <span class="n">8</span> : <span class="n">4</span>), <span class="n">1</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.4f</span>));
+        }
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s !<span class="k">is</span> <span class="k">null</span>)
+            <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; s.marks.length(); i++)
+            {
+                <span class="k">float</span> x = x0 + (x1 - x0) * s.marks[i];
+                <span class="t">Color</span> tone = <span class="k">int</span>(i) == chosenMark ? <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.75f</span>, <span class="n">0.3f</span>) : <span class="t">Color</span>(<span class="n">0.45f</span>, <span class="n">0.85f</span>, <span class="n">1</span>);
+                c.triangle(<span class="t">Vec2</span>(x - <span class="n">7</span>, a.y + <span class="n">6</span>), <span class="t">Vec2</span>(x + <span class="n">7</span>, a.y + <span class="n">6</span>), <span class="t">Vec2</span>(x, a.y + <span class="n">18</span>), tone, tone, tone);
+                c.line(x, a.y + <span class="n">18</span>, x, y, <span class="n">2</span>, tone);
+                c.text(font, s.markNames[i], x + <span class="n">8</span>, a.y + <span class="n">2</span>);
+            }
+        <span class="k">float</span> p = x0 + (x1 - x0) * figure.animationPhase;
+        c.line(p, a.y + <span class="n">4</span>, p, a.y + size.y - <span class="n">4</span>, <span class="n">2</span>, <span class="t">White</span>);
+        c.circle(p, y, <span class="n">6</span>, <span class="t">White</span>);
+    }
+
+    <span class="k">void</span> drawGraph(<span class="t">Canvas</span>@ c, <span class="t">Widget</span>@ w)
+    {
+        <span class="t">Vec2</span> a = w.place, size = w.size;
+        c.roundRect(a.x, a.y, size.x, size.y, <span class="n">8</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.3f</span>));
+        <span class="t">Vec2</span> any = a + <span class="t">Vec2</span>(size.x - <span class="n">44</span>, <span class="n">22</span>);
+        <span class="k">bool</span> anyUsed = <span class="k">false</span>;
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.links.length(); i++)
+        {
+            <span class="t">AnimationLink</span>@ l = graph.links[i];
+            <span class="t">AnimationState</span>@ to = graph.find(l.to);
+            <span class="k">if</span> (to <span class="k">is</span> <span class="k">null</span>)
+                <span class="k">continue</span>;
+            <span class="t">Vec2</span> end = centre(to);
+            <span class="t">Vec2</span> start;
+            <span class="k">if</span> (l.from == <span class="s">&quot;*&quot;</span>)
+            {
+                start = any;
+                anyUsed = <span class="k">true</span>;
+            }
+            <span class="k">else</span> <span class="k">if</span> (graph.find(l.from) !<span class="k">is</span> <span class="k">null</span>)
+                start = centre(graph.find(l.from));
+            <span class="k">else</span>
+                <span class="k">continue</span>;
+            <span class="c">// Two ways between the same two are drawn side by side.</span>
+            <span class="t">Vec2</span> along = end - start;
+            <span class="k">float</span> length = along.length();
+            <span class="k">if</span> (length &lt; <span class="n">1</span>)
+                <span class="k">continue</span>;
+            <span class="t">Vec2</span> way = along / length, side(-way.y, way.x);
+            start += side * <span class="n">5</span>;
+            end += side * <span class="n">5</span>;
+            <span class="t">Color</span> tone = <span class="k">int</span>(i) == chosenLink ? <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.75f</span>, <span class="n">0.3f</span>) : l.conditions.length() &gt; <span class="n">0</span> ? <span class="t">Color</span>(<span class="n">0.6f</span>, <span class="n">0.9f</span>, <span class="n">1</span>, <span class="n">0.8f</span>) : <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.45f</span>);
+            c.line(start.x, start.y, end.x, end.y, <span class="n">2</span>, tone);
+            <span class="t">Vec2</span> tip = start + along * <span class="n">0.62f</span>;
+            c.triangle(tip + way * <span class="n">7</span>, tip - way * <span class="n">5</span> + side * <span class="n">6</span>, tip - way * <span class="n">5</span> - side * <span class="n">6</span>, tone, tone, tone);
+        }
+        <span class="k">if</span> (anyUsed)
+        {
+            c.roundRect(any.x - <span class="n">26</span>, any.y - <span class="n">13</span>, <span class="n">52</span>, <span class="n">26</span>, <span class="n">10</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.75f</span>, <span class="n">0.3f</span>, <span class="n">0.35f</span>));
+            c.text(font, <span class="s">&quot;any&quot;</span>, any.x - <span class="n">14</span>, any.y - <span class="n">11</span>);
+        }
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; graph.states.length(); i++)
+        {
+            <span class="t">AnimationState</span>@ s = graph.states[i];
+            <span class="t">Vec2</span> p = graphOrigin() + s.place, box = boxSize(s);
+            <span class="k">bool</span> here = running &amp;&amp; graph.state == s.name;
+            <span class="t">Color</span> fill = here ? <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.62f</span>, <span class="n">0.25f</span>, <span class="n">0.9f</span>) : s.blend.length() &gt; <span class="n">0</span> ? <span class="t">Color</span>(<span class="n">0.22f</span>, <span class="n">0.32f</span>, <span class="n">0.45f</span>, <span class="n">0.95f</span>) : <span class="t">Color</span>(<span class="n">0.22f</span>, <span class="n">0.26f</span>, <span class="n">0.34f</span>, <span class="n">0.95f</span>);
+            c.roundRect(p.x, p.y, box.x, box.y, <span class="n">10</span>, fill);
+            c.text(font, s.name, p.x + <span class="n">12</span>, p.y + <span class="n">5</span>);
+            <span class="k">if</span> (<span class="k">int</span>(i) == chosen)
+            {
+                c.line(p.x, p.y + box.y + <span class="n">2</span>, p.x + box.x, p.y + box.y + <span class="n">2</span>, <span class="n">2</span>, <span class="t">White</span>);
+            }
+            <span class="k">if</span> (graph.first == s.name)
+                c.circle(p.x - <span class="n">6</span>, p.y + box.y * <span class="n">0.5f</span>, <span class="n">4</span>, <span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">1</span>, <span class="n">0.6f</span>));
+        }
+    }
+
+    <span class="t">Vec2</span> centre(<span class="t">AnimationState</span>@ s) { <span class="k">return</span> graphOrigin() + s.place + boxSize(s) * <span class="n">0.5f</span>; }
+
+    <span class="k">void</span> drawPlane(<span class="t">Canvas</span>@ c, <span class="t">Widget</span>@ w)
+    {
+        <span class="t">Vec2</span> a = w.place, size = w.size;
+        c.roundRect(a.x, a.y, size.x, size.y, <span class="n">8</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.3f</span>));
+        <span class="t">AnimationState</span>@ s = now();
+        <span class="k">if</span> (s <span class="k">is</span> <span class="k">null</span> || s.blend.length() == <span class="n">0</span>)
+        {
+            c.text(font, <span class="s">&quot;Choose a blend&quot;</span>, a.x + <span class="n">12</span>, a.y + <span class="n">10</span>);
+            <span class="k">return</span>;
+        }
+        <span class="t">Vec2</span> m = planeMiddle();
+        <span class="k">bool</span> plane = s.atPlane.length() &gt; <span class="n">0</span>;
+        c.line(a.x + <span class="n">10</span>, m.y, a.x + size.x - <span class="n">10</span>, m.y, <span class="n">1</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.3f</span>));
+        <span class="k">if</span> (plane)
+            c.line(m.x, a.y + <span class="n">10</span>, m.x, a.y + size.y - <span class="n">10</span>, <span class="n">1</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.3f</span>));
+        <span class="k">for</span> (<span class="k">uint</span> k = <span class="n">0</span>; k &lt; s.blend.length(); k++)
+        {
+            <span class="t">Vec2</span> p = onPlane(s, k);
+            <span class="t">Color</span> tone = hsv(<span class="n">0.08f</span> + <span class="k">float</span>(k) * <span class="n">0.12f</span>, <span class="n">0.7f</span>, <span class="n">0.95f</span>);
+            c.circle(p.x, p.y, <span class="n">6</span>, tone);
+            <span class="c">// Beside it, or under it when it is on the line across, where others may be close.</span>
+            <span class="t">Vec2</span> v = plane ? s.atPlane[k] : <span class="t">Vec2</span>(s.at[k], <span class="n">0</span>);
+            <span class="k">bool</span> across = abs(v.y) &lt; <span class="n">0.01f</span> &amp;&amp; abs(v.x) &gt; <span class="n">0.01f</span>;
+            <span class="k">float</span> w = font.measure(s.blend[k]).x;
+            <span class="k">if</span> (across || !plane)
+                c.text(font, s.blend[k], p.x - w * <span class="n">0.5f</span>, p.y + (k % <span class="n">2</span> == <span class="n">0</span> ? <span class="n">8</span> : -<span class="n">26</span>));
+            <span class="k">else</span>
+                c.text(font, s.blend[k], p.x + <span class="n">8</span>, p.y - <span class="n">10</span>);
+        }
+        <span class="k">float</span> scale = planeScale(s);
+        <span class="t">Vec2</span> at = m + <span class="t">Vec2</span>(graph.<span class="k">get</span>(s.by), plane ? -graph.<span class="k">get</span>(s.byY) : <span class="n">0</span>) * scale;
+        c.ring(clamp(at.x, a.x + <span class="n">8</span>, a.x + size.x - <span class="n">8</span>), clamp(at.y, a.y + <span class="n">8</span>, a.y + size.y - <span class="n">8</span>), <span class="n">9</span>, <span class="n">3</span>, <span class="t">White</span>);
+        c.text(font, plane ? s.by + <span class="s">&quot;, &quot;</span> + s.byY : s.by, a.x + <span class="n">10</span>, a.y + size.y - <span class="n">24</span>);
+    }
+}
+</code></pre></details></div>
 <div data-find="topple ragdolls: knocked over, thrown about, and getting up again topple"><h3 id="demo-topple">Topple</h3><p>Ragdolls: knocked over, thrown about, and getting up again</p>
 <details><summary><code>topple/main.as</code> <span class="tag">139 lines</span></summary><pre><code><span class="c">// Ragdolls: robots knocked over go limp, a body for each limb pinned where they meet, and fall off what they stand</span>
 <span class="c">// on; a few seconds later they get up again from wherever they lie.</span>
