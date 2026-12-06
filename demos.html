@@ -22113,6 +22113,133 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
+<div data-find="many lights a hundred lights at once, and six more casting shadows manylights"><h3 id="demo-manylights">Many lights</h3><p>A hundred lights at once, and six more casting shadows</p>
+<details><summary><code>manylights/main.as</code> <span class="tag">125 lines</span></summary><pre><code><span class="c">// Many lights: Space::manyLights lets a view have up to 128, each part of the picture lit by those that reach it,</span>
+<span class="c">// so a hundred little lights drift over a square of columns and dancers, each lighting what it passes. Without it,</span>
+<span class="c">// only the 16 nearest shine, each thing lit by its 8 strongest. Space::moreShadows lets more lights cast shadows,</span>
+<span class="c">// each in tiles of a map of their own: here four spotlights and two lanterns besides the usual nearest two.</span>
+
+<span class="k">class</span> <span class="t">Drifter</span>
+{
+    <span class="t">Entity</span>@ entity;
+    <span class="t">Vec3</span> middle;
+    <span class="k">float</span> speed, phase, reach;
+}
+
+<span class="k">class</span> <span class="t">ManyLightsScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+    <span class="t">Model</span>@ column = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/column.glb&quot;</span>);
+    <span class="k">array</span>&lt;<span class="t">Drifter</span>@&gt; drifters;
+    <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; spots;
+    <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; lanterns;
+    <span class="k">float</span> t = <span class="n">0</span>;
+    <span class="k">float</span> yaw = <span class="n">0.5f</span>;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.02f</span>, <span class="n">0.025f</span>, <span class="n">0.06f</span>), <span class="t">Color</span>(<span class="n">0.05f</span>, <span class="n">0.05f</span>, <span class="n">0.09f</span>));
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">0.9f</span>, <span class="n">0.2f</span>), <span class="t">Color</span>(<span class="n">0.03f</span>, <span class="n">0.035f</span>, <span class="n">0.06f</span>));
+        <span class="t">Space</span>::ambient(<span class="t">Color</span>(<span class="n">0.035f</span>, <span class="n">0.04f</span>, <span class="n">0.07f</span>), <span class="t">Color</span>(<span class="n">0.02f</span>, <span class="n">0.02f</span>, <span class="n">0.03f</span>));
+        <span class="t">Space</span>::shadows(<span class="n">0</span>, <span class="n">20</span>);
+        <span class="t">Space</span>::manyLights = <span class="k">true</span>;
+        <span class="t">Space</span>::moreShadows = <span class="n">6</span>;
+        <span class="t">Mesh</span>@ floor = <span class="t">Mesh</span>();
+        <span class="k">for</span> (<span class="k">int</span> z = -<span class="n">12</span>; z &lt; <span class="n">12</span>; z++)
+            <span class="k">for</span> (<span class="k">int</span> x = -<span class="n">12</span>; x &lt; <span class="n">12</span>; x++)
+                floor.quad(<span class="t">Vec3</span>(x * <span class="n">2</span>, <span class="n">0</span>, z * <span class="n">2</span> + <span class="n">2</span>), <span class="t">Vec3</span>(x * <span class="n">2</span> + <span class="n">2</span>, <span class="n">0</span>, z * <span class="n">2</span> + <span class="n">2</span>), <span class="t">Vec3</span>(x * <span class="n">2</span> + <span class="n">2</span>, <span class="n">0</span>, z * <span class="n">2</span>), <span class="t">Vec3</span>(x * <span class="n">2</span>, <span class="n">0</span>, z * <span class="n">2</span>), (x + z) % <span class="n">2</span> == <span class="n">0</span> ? <span class="t">Color</span>(<span class="n">0.62f</span>, <span class="n">0.6f</span>, <span class="n">0.57f</span>) : <span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.49f</span>, <span class="n">0.47f</span>));
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>()).mesh(floor);
+        <span class="c">// Columns in rows, and dancers between them.</span>
+        <span class="k">for</span> (<span class="k">int</span> z = -<span class="n">2</span>; z &lt;= <span class="n">2</span>; z++)
+            <span class="k">for</span> (<span class="k">int</span> x = -<span class="n">2</span>; x &lt;= <span class="n">2</span>; x++)
+            {
+                <span class="k">if</span> (x == <span class="n">0</span> &amp;&amp; z == <span class="n">0</span>)
+                    <span class="k">continue</span>;
+                <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(x * <span class="n">6</span>, <span class="n">0</span>, z * <span class="n">6</span>)).model(column);
+            }
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">8</span>; i++)
+        {
+            <span class="k">float</span> a = <span class="k">float</span>(i) * <span class="n">0.785f</span> + <span class="n">0.39f</span>;
+            <span class="t">Entity</span>@ r = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(cos(a) * (i % <span class="n">2</span> == <span class="n">0</span> ? <span class="n">3.0f</span> : <span class="n">9.0f</span>), <span class="n">0</span>, sin(a) * (i % <span class="n">2</span> == <span class="n">0</span> ? <span class="n">3.0f</span> : <span class="n">9.0f</span>)));
+            r.model(robot);
+            r.animate(<span class="s">&quot;dance&quot;</span>);
+        }
+        <span class="c">// A hundred little lights, each its own colour, drifting about a place of its own.</span>
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">100</span>; i++)
+        {
+            <span class="t">Drifter</span> d;
+            d.middle = <span class="t">Vec3</span>(random(-<span class="n">14</span>, <span class="n">14</span>), random(<span class="n">0.4f</span>, <span class="n">2.2f</span>), random(-<span class="n">14</span>, <span class="n">14</span>));
+            d.speed = random(<span class="n">0.3f</span>, <span class="n">0.9f</span>);
+            d.phase = random(<span class="n">0</span>, <span class="n">6.28f</span>);
+            d.reach = random(<span class="n">1</span>, <span class="n">3</span>);
+            @d.entity = <span class="t">Space</span>::spawn(d.middle);
+            <span class="t">Color</span> c = hsv(random(<span class="n">0</span>, <span class="n">1</span>), <span class="n">0.75f</span>, <span class="n">1</span>);
+            d.entity.glow(<span class="n">0.07f</span>, c);
+            d.entity.light(c, random(<span class="n">2.5f</span>, <span class="n">4</span>));
+            drifters.insertLast(d);
+        }
+        <span class="c">// Four spotlights sweeping, and two lanterns wandering, all casting shadows.</span>
+        <span class="k">array</span>&lt;<span class="t">Color</span>&gt; colors = { <span class="t">Color</span>(<span class="n">1.8f</span>, <span class="n">0.8f</span>, <span class="n">0.6f</span>), <span class="t">Color</span>(<span class="n">0.8f</span>, <span class="n">1.2f</span>, <span class="n">1.8f</span>), <span class="t">Color</span>(<span class="n">1.1f</span>, <span class="n">1.8f</span>, <span class="n">0.9f</span>), <span class="t">Color</span>(<span class="n">1.8f</span>, <span class="n">1.5f</span>, <span class="n">0.9f</span>) };
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">4</span>; i++)
+        {
+            <span class="t">Entity</span>@ s = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(i &lt; <span class="n">2</span> ? -<span class="n">8</span> : <span class="n">8</span>, <span class="n">7</span>, i % <span class="n">2</span> == <span class="n">0</span> ? -<span class="n">8</span> : <span class="n">8</span>));
+            s.spotlight(colors[i], <span class="n">30</span>, <span class="n">22</span>, <span class="n">0.35f</span>, <span class="k">true</span>);
+            s.glow(<span class="n">0.25f</span>, colors[i]);
+            spots.insertLast(s);
+        }
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">2</span>; i++)
+        {
+            <span class="t">Entity</span>@ l = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.6f</span>, <span class="n">0</span>));
+            <span class="t">Color</span> c = i == <span class="n">0</span> ? <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.7f</span>, <span class="n">0.35f</span>) : <span class="t">Color</span>(<span class="n">0.55f</span>, <span class="n">0.8f</span>, <span class="n">1</span>);
+            l.glow(<span class="n">0.18f</span>, c);
+            l.light(c, <span class="n">9</span>, <span class="k">true</span>);
+            lanterns.insertLast(l);
+        }
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        t += dt;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
+            <span class="t">Space</span>::manyLights = !<span class="t">Space</span>::manyLights;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;alternate&quot;</span>))
+            <span class="t">Space</span>::moreShadows = <span class="t">Space</span>::moreShadows == <span class="n">0</span> ? <span class="n">6</span> : <span class="n">0</span>;
+        yaw += (<span class="t">Input</span>::move.x * <span class="n">1.2f</span> + <span class="n">0.05f</span>) * dt;
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; drifters.length(); i++)
+        {
+            <span class="t">Drifter</span>@ d = drifters[i];
+            <span class="k">float</span> a = t * d.speed + d.phase;
+            d.entity.place = d.middle + <span class="t">Vec3</span>(cos(a) * d.reach, sin(a * <span class="n">1.7f</span>) * <span class="n">0.3f</span>, sin(a * <span class="n">0.8f</span>) * d.reach);
+        }
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; spots.length(); i++)
+        {
+            <span class="k">float</span> a = t * (<span class="n">0.35f</span> + <span class="k">float</span>(i) * <span class="n">0.07f</span>) + <span class="k">float</span>(i) * <span class="n">1.6f</span>;
+            <span class="t">Vec3</span> aim(cos(a) * <span class="n">4.5f</span>, <span class="n">0</span>, sin(a) * <span class="n">4.5f</span>);
+            spots[i].orientation = lookRotation(aim - spots[i].place);
+        }
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; lanterns.length(); i++)
+        {
+            <span class="k">float</span> a = t * <span class="n">0.4f</span> + <span class="k">float</span>(i) * <span class="n">3.14f</span>;
+            lanterns[i].place = <span class="t">Vec3</span>(cos(a) * <span class="n">6</span>, <span class="n">1.6f</span>, sin(a * <span class="n">1.3f</span>) * <span class="n">6</span>);
+        }
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="k">float</span> narrower = max(<span class="n">0.0f</span>, <span class="n">16.0f</span> / <span class="n">9</span> - c.width / c.height);
+        <span class="k">float</span> far = <span class="n">22</span> + narrower * <span class="n">14</span>;
+        <span class="t">Space</span>::camera(<span class="t">Vec3</span>(sin(yaw) * far, <span class="n">10</span>, cos(yaw) * far), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.5f</span>, <span class="n">0</span>), <span class="n">45</span>);
+        <span class="t">Space</span>::draw(c);
+        c.roundRect(<span class="n">24</span>, <span class="n">22</span>, <span class="n">560</span>, <span class="n">70</span>, <span class="n">16</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.text(font, <span class="t">Space</span>::manyLights ? <span class="s">&quot;106 lights, each part of the view lit by its own&quot;</span> : <span class="s">&quot;The 16 nearest lights, each thing by its 8 strongest&quot;</span>, <span class="n">44</span>, <span class="n">30</span>);
+        c.text(font, <span class="t">Space</span>::moreShadows &gt; <span class="n">0</span> ? <span class="s">&quot;Eight lights casting shadows&quot;</span> : <span class="s">&quot;Two lights casting shadows: the nearest of each kind&quot;</span>, <span class="n">44</span>, <span class="n">58</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.75f</span>));
+        c.roundRect(<span class="n">20</span>, <span class="n">660</span>, c.width - <span class="n">40</span>, <span class="n">42</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.text(font, <span class="s">&quot;Left, right: turn   Accept: &quot;</span> + (<span class="t">Space</span>::manyLights ? <span class="s">&quot;fewer&quot;</span> : <span class="s">&quot;many&quot;</span>) + <span class="s">&quot; lights   Alternate: &quot;</span> + (<span class="t">Space</span>::moreShadows &gt; <span class="n">0</span> ? <span class="s">&quot;fewer&quot;</span> : <span class="s">&quot;more&quot;</span>) + <span class="s">&quot; shadows&quot;</span>, <span class="n">40</span>, <span class="n">668</span>);
+    }
+}
+</code></pre></details></div>
 </section>
 <section id="network" data-title="network"><h2>Network</h2>
 <div data-find="together draw with others on the same network together"><h3 id="demo-together">Together</h3><p>Draw with others on the same network</p>
