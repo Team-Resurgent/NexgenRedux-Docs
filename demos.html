@@ -17802,6 +17802,189 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
+<div data-find="animation graph states that change by themselves, mixed by way, steps graph"><h3 id="demo-graph">Animation graph</h3><p>States that change by themselves, mixed by way, steps</p>
+<details><summary><code>graph/main.as</code> <span class="tag">181 lines</span></summary><pre><code><span class="c">// An animation graph that goes by itself: the game only says how fast the robot moves, which way, and when to jump or</span>
+<span class="c">// wave. It keeps its eyes on the drone whichever way it goes, its legs a mix of walking, running, backing off and</span>
+<span class="c">// stepping sideways by its speed each way; links with conditions jump from wherever it is, or wave once it stands, and</span>
+<span class="c">// marks on its steps are heard as its feet come down.</span>
+
+#include <span class="s">&quot;engine:states.as&quot;</span>
+
+<span class="k">class</span> <span class="t">GraphScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">17</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+    <span class="t">Sound</span>@ step = <span class="t">Assets</span>::sound(<span class="s">&quot;shared:sound/step.wav&quot;</span>);
+    <span class="t">Entity</span>@ hero;
+    <span class="t">Entity</span>@ drone;
+    <span class="t">AnimationStates</span>@ moves;
+    <span class="t">Vec3</span> velocity;
+    <span class="k">float</span> rise = <span class="n">0</span>;
+    <span class="k">float</span> upward = <span class="n">0</span>;
+    <span class="k">float</span> flash = <span class="n">0</span>;
+    <span class="k">array</span>&lt;<span class="t">Vec3</span>&gt; puffs;
+    <span class="k">array</span>&lt;<span class="k">float</span>&gt; puffAges;
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; names = { <span class="s">&quot;idle&quot;</span>, <span class="s">&quot;walk&quot;</span>, <span class="s">&quot;run&quot;</span>, <span class="s">&quot;back&quot;</span>, <span class="s">&quot;left&quot;</span>, <span class="s">&quot;right&quot;</span> };
+    <span class="k">array</span>&lt;<span class="t">Vec2</span>&gt; points = { <span class="t">Vec2</span>(<span class="n">0</span>, <span class="n">0</span>), <span class="t">Vec2</span>(<span class="n">0</span>, <span class="n">1.5f</span>), <span class="t">Vec2</span>(<span class="n">0</span>, <span class="n">4</span>), <span class="t">Vec2</span>(<span class="n">0</span>, -<span class="n">1.5f</span>), <span class="t">Vec2</span>(-<span class="n">1.5f</span>, <span class="n">0</span>), <span class="t">Vec2</span>(<span class="n">1.5f</span>, <span class="n">0</span>) };
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Mesh</span>@ floor = <span class="t">Mesh</span>();
+        <span class="k">for</span> (<span class="k">int</span> z = -<span class="n">8</span>; z &lt; <span class="n">8</span>; z++)
+            <span class="k">for</span> (<span class="k">int</span> x = -<span class="n">12</span>; x &lt; <span class="n">12</span>; x++)
+            {
+                <span class="k">float</span> a = <span class="k">float</span>(x) * <span class="n">2</span>, b = <span class="k">float</span>(z) * <span class="n">2</span>;
+                floor.quad(<span class="t">Vec3</span>(a, <span class="n">0</span>, b + <span class="n">2</span>), <span class="t">Vec3</span>(a + <span class="n">2</span>, <span class="n">0</span>, b + <span class="n">2</span>), <span class="t">Vec3</span>(a + <span class="n">2</span>, <span class="n">0</span>, b), <span class="t">Vec3</span>(a, <span class="n">0</span>, b), (x + z) % <span class="n">2</span> == <span class="n">0</span> ? <span class="t">Color</span>(<span class="n">0.38f</span>, <span class="n">0.4f</span>, <span class="n">0.46f</span>) : <span class="t">Color</span>(<span class="n">0.32f</span>, <span class="n">0.34f</span>, <span class="n">0.4f</span>));
+            }
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>)).mesh(floor);
+        <span class="t">Space</span>::ground(<span class="n">0</span>);
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.36f</span>, <span class="n">0.62f</span>), <span class="t">Color</span>(<span class="n">0.84f</span>, <span class="n">0.8f</span>, <span class="n">0.86f</span>));
+        <span class="t">Space</span>::fog(<span class="t">Color</span>(<span class="n">0.84f</span>, <span class="n">0.8f</span>, <span class="n">0.86f</span>), <span class="n">25</span>, <span class="n">60</span>);
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.9f</span>, <span class="n">0.6f</span>), <span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.9f</span>, <span class="n">0.82f</span>));
+        <span class="t">Space</span>::shadows(<span class="n">0.65f</span>, <span class="n">18</span>);
+
+        @hero = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">1</span>));
+        hero.model(robot);
+        @drone = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.6f</span>, -<span class="n">3</span>));
+        drone.shape(<span class="t">SolidSphere</span>, <span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.9f</span>, <span class="n">1</span>));
+        drone.size = <span class="t">Vec3</span>(<span class="n">0.3f</span>, <span class="n">0.3f</span>, <span class="n">0.3f</span>);
+        drone.glowing = <span class="n">1</span>;
+        drone.shadow = <span class="k">false</span>;
+        drone.light(<span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.85f</span>, <span class="n">1</span>), <span class="n">5</span>);
+
+        <span class="c">// Its legs mixed by how fast it goes sideways and ahead of where it faces.</span>
+        @moves = <span class="t">AnimationStates</span>(hero);
+        moves.addBlend(<span class="s">&quot;move&quot;</span>, names, points, <span class="s">&quot;side&quot;</span>, <span class="s">&quot;ahead&quot;</span>);
+        moves.add(<span class="s">&quot;jump&quot;</span>, <span class="s">&quot;jump&quot;</span>, <span class="k">false</span>, <span class="s">&quot;move&quot;</span>);
+        moves.add(<span class="s">&quot;wave&quot;</span>, <span class="s">&quot;wave&quot;</span>, <span class="k">false</span>, <span class="s">&quot;move&quot;</span>);
+        <span class="c">// From any state it jumps when asked; it waves only standing, and stops if it sets off.</span>
+        moves.link(<span class="s">&quot;*&quot;</span>, <span class="s">&quot;jump&quot;</span>, <span class="n">0.1f</span>).when(<span class="s">&quot;jump&quot;</span>);
+        moves.link(<span class="s">&quot;jump&quot;</span>, <span class="s">&quot;move&quot;</span>, <span class="n">0.2f</span>);
+        moves.link(<span class="s">&quot;move&quot;</span>, <span class="s">&quot;wave&quot;</span>, <span class="n">0.3f</span>).when(<span class="s">&quot;wave&quot;</span>).when(<span class="s">&quot;speed&quot;</span>, <span class="s">&quot;&lt;&quot;</span>, <span class="n">0.4f</span>);
+        moves.link(<span class="s">&quot;wave&quot;</span>, <span class="s">&quot;move&quot;</span>, <span class="n">0.25f</span>).when(<span class="s">&quot;speed&quot;</span>, <span class="s">&quot;&gt;&quot;</span>, <span class="n">0.6f</span>);
+        <span class="c">// A foot comes down a quarter of the way through each step, and the other three quarters.</span>
+        moves.mark(<span class="s">&quot;move&quot;</span>, <span class="n">0.25f</span>, <span class="s">&quot;step&quot;</span>);
+        moves.mark(<span class="s">&quot;move&quot;</span>, <span class="n">0.75f</span>, <span class="s">&quot;step&quot;</span>);
+        @moves.entered = <span class="t">AnimationEntered</span>(<span class="k">this</span>.onState);
+        moves.start(<span class="s">&quot;move&quot;</span>);
+    }
+
+    <span class="k">void</span> onState(<span class="k">const</span> <span class="k">string</span> &amp;<span class="k">in</span> state)
+    {
+        flash = <span class="n">1</span>;
+        <span class="k">if</span> (state == <span class="s">&quot;jump&quot;</span>)
+            upward = <span class="n">4.2f</span>;
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        <span class="c">// The drone wanders; the robot faces it whichever way it walks.</span>
+        drone.place = <span class="t">Vec3</span>(sin(<span class="t">App</span>::time * <span class="n">0.45f</span>) * <span class="n">7</span>, <span class="n">1.6f</span> + sin(<span class="t">App</span>::time * <span class="n">1.7f</span>) * <span class="n">0.3f</span>, -<span class="n">3.5f</span> + cos(<span class="t">App</span>::time * <span class="n">0.3f</span>) * <span class="n">2</span>);
+        <span class="t">Vec3</span> wanted = <span class="t">Vec3</span>(<span class="t">Input</span>::move.x, <span class="n">0</span>, <span class="t">Input</span>::move.y) * <span class="n">3.2f</span>;
+        velocity += (wanted - velocity) * clamp(dt * <span class="n">5</span>, <span class="n">0</span>, <span class="n">1</span>);
+        <span class="t">Vec3</span> at = hero.place + velocity * dt;
+        at.x = clamp(at.x, -<span class="n">10</span>, <span class="n">10</span>);
+        at.z = clamp(at.z, -<span class="n">7</span>, <span class="n">6</span>);
+        <span class="c">// Up and down by itself in a jump.</span>
+        rise = max(<span class="n">0.0f</span>, rise + upward * dt);
+        upward = rise &gt; <span class="n">0</span> ? upward - <span class="n">14</span> * dt : <span class="n">0</span>;
+        at.y = rise;
+        hero.place = at;
+        <span class="t">Vec3</span> ahead = drone.place - hero.place;
+        ahead.y = <span class="n">0</span>;
+        ahead = ahead.normalized();
+        hero.face(ahead);
+        <span class="t">Vec3</span> left(ahead.z, <span class="n">0</span>, -ahead.x);
+
+        moves.<span class="k">set</span>(<span class="s">&quot;side&quot;</span>, -velocity.dot(left));
+        moves.<span class="k">set</span>(<span class="s">&quot;ahead&quot;</span>, velocity.dot(ahead));
+        moves.<span class="k">set</span>(<span class="s">&quot;speed&quot;</span>, velocity.length());
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
+            moves.trigger(<span class="s">&quot;jump&quot;</span>);
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;alternate&quot;</span>))
+            moves.trigger(<span class="s">&quot;wave&quot;</span>);
+        moves.update(dt);
+        <span class="k">if</span> (moves.happened(<span class="s">&quot;step&quot;</span>) &amp;&amp; velocity.length() &gt; <span class="n">0.3f</span> &amp;&amp; rise == <span class="n">0</span>)
+        {
+            step.play(<span class="n">0.35f</span>, <span class="n">0</span>, random(<span class="n">0.9f</span>, <span class="n">1.1f</span>));
+            puffs.insertLast(hero.place);
+            puffAges.insertLast(<span class="n">0</span>);
+        }
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="k">int</span>(puffs.length()) - <span class="n">1</span>; i &gt;= <span class="n">0</span>; i--)
+        {
+            puffAges[i] += dt;
+            <span class="k">if</span> (puffAges[i] &gt; <span class="n">0.6f</span>)
+            {
+                puffs.removeAt(i);
+                puffAges.removeAt(i);
+            }
+        }
+        flash = max(<span class="n">0.0f</span>, flash - dt * <span class="n">2</span>);
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="k">float</span> narrower = max(<span class="n">0.0f</span>, <span class="n">16.0f</span> / <span class="n">9</span> - c.width / c.height);
+        <span class="t">Space</span>::camera(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">5.5f</span> + narrower * <span class="n">4</span>, <span class="n">10</span> + narrower * <span class="n">10</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.9f</span>, -<span class="n">1</span>), <span class="n">52</span>);
+        <span class="t">Space</span>::draw(c);
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; puffs.length(); i++)
+        {
+            <span class="t">Vec2</span> p;
+            <span class="k">if</span> (<span class="t">Space</span>::toScreen(puffs[i], p))
+                c.ring(p.x, p.y, <span class="n">10</span> + puffAges[i] * <span class="n">60</span>, <span class="n">3</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.6f</span> * (<span class="n">1</span> - puffAges[i] / <span class="n">0.6f</span>)));
+        }
+        drawGraph(c, <span class="n">24</span>, <span class="n">22</span>);
+        drawPlane(c, c.width - <span class="n">254</span>, <span class="n">22</span>);
+        c.roundRect(<span class="n">20</span>, <span class="n">660</span>, c.width - <span class="n">40</span>, <span class="n">42</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.text(font, <span class="s">&quot;Stick: move, facing the drone   Accept: jump   Alternate: wave (standing)&quot;</span>, <span class="n">40</span>, <span class="n">668</span>);
+    }
+
+    <span class="c">// The states, the links between them and where it is.</span>
+    <span class="k">void</span> drawGraph(<span class="t">Canvas</span>@ c, <span class="k">float</span> x, <span class="k">float</span> y)
+    {
+        c.roundRect(x, y, <span class="n">380</span>, <span class="n">214</span>, <span class="n">16</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        <span class="k">array</span>&lt;<span class="k">string</span>&gt; states = { <span class="s">&quot;move&quot;</span>, <span class="s">&quot;jump&quot;</span>, <span class="s">&quot;wave&quot;</span> };
+        <span class="k">array</span>&lt;<span class="t">Vec2</span>&gt; at = { <span class="t">Vec2</span>(x + <span class="n">60</span>, y + <span class="n">104</span>), <span class="t">Vec2</span>(x + <span class="n">250</span>, y + <span class="n">50</span>), <span class="t">Vec2</span>(x + <span class="n">250</span>, y + <span class="n">158</span>) };
+        <span class="t">Color</span> line(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.45f</span>);
+        c.line(at[<span class="n">0</span>].x, at[<span class="n">0</span>].y, at[<span class="n">1</span>].x, at[<span class="n">1</span>].y, <span class="n">2</span>, line);
+        c.line(at[<span class="n">0</span>].x, at[<span class="n">0</span>].y, at[<span class="n">2</span>].x, at[<span class="n">2</span>].y, <span class="n">2</span>, line);
+        <span class="c">// &quot;*&quot;: from anywhere to jump.</span>
+        c.line(at[<span class="n">2</span>].x, at[<span class="n">2</span>].y, at[<span class="n">1</span>].x, at[<span class="n">1</span>].y, <span class="n">2</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.75f</span>, <span class="n">0.3f</span>, <span class="n">0.5f</span>));
+        c.text(small, <span class="s">&quot;any: jump&quot;</span>, x + <span class="n">262</span>, y + <span class="n">96</span>);
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; states.length(); i++)
+        {
+            <span class="k">bool</span> here = moves.state == states[i];
+            <span class="t">Color</span> fill = here ? <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.62f</span>, <span class="n">0.25f</span>, <span class="n">0.75f</span> + flash * <span class="n">0.25f</span>) : <span class="t">Color</span>(<span class="n">0.2f</span>, <span class="n">0.24f</span>, <span class="n">0.32f</span>, <span class="n">0.9f</span>);
+            <span class="k">float</span> w = font.measure(states[i]).x + <span class="n">28</span>;
+            c.roundRect(at[i].x - w / <span class="n">2</span>, at[i].y - <span class="n">18</span>, w, <span class="n">36</span>, <span class="n">12</span>, fill);
+            c.text(font, states[i], at[i].x - w / <span class="n">2</span> + <span class="n">14</span>, at[i].y - <span class="n">14</span>);
+        }
+        c.text(small, <span class="s">&quot;speed &quot;</span> + formatFloat(moves.<span class="k">get</span>(<span class="s">&quot;speed&quot;</span>), <span class="s">&quot;&quot;</span>, <span class="n">0</span>, <span class="n">1</span>), x + <span class="n">18</span>, y + <span class="n">150</span>);
+        c.text(small, moves.happened(<span class="s">&quot;step&quot;</span>) ? <span class="s">&quot;step!&quot;</span> : <span class="s">&quot;&quot;</span>, x + <span class="n">18</span>, y + <span class="n">176</span>);
+    }
+
+    <span class="c">// The blend&#x27;s points, and where it is among them.</span>
+    <span class="k">void</span> drawPlane(<span class="t">Canvas</span>@ c, <span class="k">float</span> x, <span class="k">float</span> y)
+    {
+        <span class="k">float</span> size = <span class="n">230</span>, scale = <span class="n">25</span>;
+        c.roundRect(x, y, size, size, <span class="n">16</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        <span class="k">float</span> mx = x + size / <span class="n">2</span>, my = y + <span class="n">124</span>;
+        c.line(x + <span class="n">12</span>, my, x + size - <span class="n">12</span>, my, <span class="n">1</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.3f</span>));
+        c.line(mx, y + <span class="n">12</span>, mx, y + size - <span class="n">40</span>, <span class="n">1</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.3f</span>));
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; points.length(); i++)
+        {
+            <span class="k">float</span> px = mx + points[i].x * scale, py = my - points[i].y * scale;
+            c.circle(px, py, <span class="n">6</span>, hsv(<span class="n">0.08f</span> + <span class="k">float</span>(i) * <span class="n">0.12f</span>, <span class="n">0.7f</span>, <span class="n">0.95f</span>));
+            c.text(small, names[i], px + <span class="n">8</span>, py - <span class="n">10</span>);
+        }
+        <span class="t">Vec2</span> by = hero.blendAt;
+        c.ring(clamp(mx + by.x * scale, x + <span class="n">14</span>, x + size - <span class="n">14</span>), clamp(my - by.y * scale, y + <span class="n">14</span>, y + size - <span class="n">40</span>), <span class="n">9</span>, <span class="n">3</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>));
+        c.text(small, <span class="s">&quot;sideways, ahead&quot;</span>, x + <span class="n">14</span>, y + size - <span class="n">28</span>);
+    }
+}
+</code></pre></details></div>
 <div data-find="moves animations mixed by speed, root motion, layers and heads that look moves"><h3 id="demo-moves">Moves</h3><p>Animations mixed by speed, root motion, layers and heads that look</p>
 <details><summary><code>moves/main.as</code> <span class="tag">151 lines</span></summary><pre><code><span class="c">// Animation beyond one at a time: idle, walk and run mixed by speed, a stride that carries the robot along,</span>
 <span class="c">// a wave over the top half while walking on, heads that follow a buzzing drone and hands that reach for it. The drone</span>
