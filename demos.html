@@ -16352,7 +16352,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
 }
 </code></pre></details></div>
 <div data-find="daylight a room&#x27;s light found again as the sun goes round daylight"><h3 id="demo-daylight">Daylight</h3><p>A room&#x27;s light found again as the sun goes round</p>
-<details><summary><code>daylight/main.as</code> <span class="tag">126 lines</span></summary><pre><code><span class="c">// Light that changes: the Light Probes room, polished, as the sun goes round outside, from morning low on one side of</span>
+<details><summary><code>daylight/main.as</code> <span class="tag">128 lines</span></summary><pre><code><span class="c">// Light that changes: the Light Probes room, polished, as the sun goes round outside, from morning low on one side of</span>
 <span class="c">// the window, past it high, to evening low on the other. Its light probes are found again all the time, a few each</span>
 <span class="c">// frame, each lit by what was found before, so the room&#x27;s light from all round follows the sun: the patch of sun on</span>
 <span class="c">// the floor brightens the room, its bounce off the red wall comes and goes, and the reflection box&#x27;s picture is taken</span>
@@ -16421,10 +16421,12 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         <span class="t">Space</span>::reflectionBox(<span class="t">Vec3</span>(-<span class="n">5</span>, -<span class="n">0.2f</span>, -<span class="n">5</span>), <span class="t">Vec3</span>(<span class="n">5</span>, <span class="n">4</span>, <span class="n">5</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.6f</span>, <span class="n">0</span>));
     }
 
-    <span class="c">// Morning to evening and back, every forty seconds: round from one side of the window to the other, highest at noon.</span>
+    <span class="c">// Morning to evening and back, every forty seconds (three minutes on the original Xbox, whose light is found more</span>
+    <span class="c">// slowly): round from one side of the window to the other, highest at noon.</span>
     <span class="k">void</span> sunAt(<span class="k">float</span> time)
     {
-        <span class="k">float</span> day = <span class="n">0.5f</span> - <span class="n">0.5f</span> * cos(time * <span class="n">6.2831853f</span> / <span class="n">40</span>);
+        <span class="k">float</span> length = <span class="t">App</span>::platform == <span class="s">&quot;Original Xbox&quot;</span> ? <span class="n">180</span> : <span class="n">40</span>;
+        <span class="k">float</span> day = <span class="n">0.5f</span> - <span class="n">0.5f</span> * cos(time * <span class="n">6.2831853f</span> / length);
         <span class="k">float</span> round = (day - <span class="n">0.5f</span>) * <span class="n">2.4f</span>;
         <span class="k">float</span> high = <span class="n">0.18f</span> + <span class="n">0.62f</span> * sin(day * <span class="n">3.14159265f</span>);
         <span class="t">Vec3</span> way(cos(high) * cos(round), sin(high), cos(high) * sin(round));
@@ -16437,7 +16439,7 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     <span class="k">void</span> startRelight()
     {
         <span class="k">if</span> (<span class="t">App</span>::platform == <span class="s">&quot;Original Xbox&quot;</span>)
-            <span class="t">Space</span>::relight(<span class="n">30</span>, <span class="n">1</span>);
+            <span class="t">Space</span>::relight(<span class="n">120</span>, <span class="n">1</span>);
         <span class="k">else</span> <span class="k">if</span> (<span class="t">App</span>::platform == <span class="s">&quot;Xbox 360&quot;</span>)
             <span class="t">Space</span>::relight(<span class="n">8</span>, <span class="n">4</span>);
         <span class="k">else</span>
@@ -19440,9 +19442,9 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             <span class="c">// Beside it, or under it when it is on the line across, where others may be close.</span>
             <span class="t">Vec2</span> v = plane ? s.atPlane[k] : <span class="t">Vec2</span>(s.at[k], <span class="n">0</span>);
             <span class="k">bool</span> across = abs(v.y) &lt; <span class="n">0.01f</span> &amp;&amp; abs(v.x) &gt; <span class="n">0.01f</span>;
-            <span class="k">float</span> w = font.measure(s.blend[k]).x;
+            <span class="k">float</span> wide = font.measure(s.blend[k]).x;
             <span class="k">if</span> (across || !plane)
-                c.text(font, s.blend[k], p.x - w * <span class="n">0.5f</span>, p.y + (k % <span class="n">2</span> == <span class="n">0</span> ? <span class="n">8</span> : -<span class="n">26</span>));
+                c.text(font, s.blend[k], p.x - wide * <span class="n">0.5f</span>, p.y + (k % <span class="n">2</span> == <span class="n">0</span> ? <span class="n">8</span> : -<span class="n">26</span>));
             <span class="k">else</span>
                 c.text(font, s.blend[k], p.x + <span class="n">8</span>, p.y - <span class="n">10</span>);
         }
