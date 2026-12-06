@@ -742,6 +742,17 @@ town.farModel(<span class="t">Assets</span>::model(<span class="s">&quot;shared:
 <span class="t">Space</span>::cameraUp = (eye - <span class="t">Space</span>::planetPlace).normalized();   <span class="c">// the horizon level wherever the camera is</span></code></pre>
 <p><code>Space::planetAir(thickness, scatter, haze)</code> puts air round it, worked out along the way to each pixel. Light is</p>
 <p>scattered blue first, so the sky is blue and the sunset red, and the land is faded with distance. <code>scatter</code> is how much of each colour it scatters, and <code>haze</code> the dust that whitens it toward the sun. The air is as thick as Earth&#x27;s, however thick it is: make it about ten times as thick as the land is high. <code>Space::planetClouds(cover, height, speed)</code> is a layer of clouds in it, lit by the sun through the air, with their shadows on the land. Air and clouds need a GPU that sees depth.</p>
+<p><code>Space::planetSharpShore = true</code> works its sea out for each pixel, in the air&#x27;s pass: the land goes on down under the</p>
+<p>sea, and the water&#x27;s surface is in front of it wherever it is lower, so the shore is sharp however coarse the land is there, near or from orbit. Shallow water is clear over the sea&#x27;s floor, deeper water the sea&#x27;s colours, with the sun shining off it. <code>Space::planetLights(picture, brightness)</code> lights its night side, as its cities&#x27; lights: a picture of the whole planet, twice as wide as high, whose colours glow where the sun has set, through the air and under the clouds. A way <code>w</code> on the planet, in its own frame, is at <code>atan2(w.z, w.x) / 2π + 0.5</code> across it and <code>acos(w.y) / π</code> down; make it with <code>Pixels</code> and give it <code>.texture</code>. Both need the air.</p>
+<pre><code><span class="t">Pixels</span> lights(<span class="n">1024</span>, <span class="n">512</span>);
+lights.fill(<span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>));
+<span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; cities.length(); i++)
+{
+    <span class="t">Vec3</span> w = cities[i];
+    lights.<span class="k">set</span>(<span class="k">uint</span>((atan2(w.z, w.x) / <span class="n">6.2831853f</span> + <span class="n">0.5f</span>) * <span class="n">1024</span>), <span class="k">uint</span>(acos(w.y) / <span class="n">3.1415927f</span> * <span class="n">512</span>), <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.7f</span>, <span class="n">0.35f</span>));
+}
+<span class="t">Space</span>::planetLights(lights.texture, <span class="n">1.5f</span>);
+<span class="t">Space</span>::planetSharpShore = <span class="k">true</span>;</code></pre>
 <p><code>Space::planetPlace</code> and <code>Space::planetTurn</code> move and turn it. Turn it through its day; and far from the middle, keep</p>
 <p>the camera near 0, 0, 0 and move the planet instead, as <code>float</code>s are exact only so far. Near it, nothing nearer the camera than about a two-hundredth of its height is drawn, and it is seen to the horizon, so that depth is exact enough.</p>
 <p><code>Space::planetDetail</code> makes it finer or coarser near the camera (1 at first), and <code>Space::planetPieces</code> says how many</p>
