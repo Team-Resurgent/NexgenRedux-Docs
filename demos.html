@@ -19738,6 +19738,381 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
+<div data-find="borrowed moves one model&#x27;s animations on another of other bones retarget"><h3 id="demo-retarget">Borrowed moves</h3><p>One model&#x27;s animations on another of other bones</p>
+<details><summary><code>retarget/main.as</code> <span class="tag">132 lines</span></summary><pre><code><span class="c">// Retargeting: the wooden mannequin has no animations of its own, and bones named and turned another way than the</span>
+<span class="c">// robot&#x27;s (Mixamo&#x27;s names, each along its limb). It borrows every one of the robot&#x27;s, fitted to its own bones by what</span>
+<span class="c">// part of a body each is, and plays them beside it. A model dropped on the window borrows them too.</span>
+
+<span class="k">class</span> <span class="t">RetargetScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+    <span class="t">Model</span>@ wood = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/mannequin.glb&quot;</span>);
+    <span class="t">Model</span>@ theirs;
+    <span class="t">Entity</span>@ left;
+    <span class="t">Entity</span>@ right;
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; names;
+    <span class="k">int</span> showing = <span class="n">0</span>;
+    <span class="k">bool</span> borrowed = <span class="k">false</span>;
+    <span class="k">bool</span> together = <span class="k">true</span>;
+    <span class="k">string</span> said = <span class="s">&quot;&quot;</span>;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Mesh</span>@ floor = <span class="t">Mesh</span>();
+        <span class="k">for</span> (<span class="k">int</span> z = -<span class="n">6</span>; z &lt; <span class="n">6</span>; z++)
+            <span class="k">for</span> (<span class="k">int</span> x = -<span class="n">8</span>; x &lt; <span class="n">8</span>; x++)
+            {
+                <span class="k">float</span> a = <span class="k">float</span>(x) * <span class="n">2</span>, b = <span class="k">float</span>(z) * <span class="n">2</span>;
+                floor.quad(<span class="t">Vec3</span>(a, <span class="n">0</span>, b + <span class="n">2</span>), <span class="t">Vec3</span>(a + <span class="n">2</span>, <span class="n">0</span>, b + <span class="n">2</span>), <span class="t">Vec3</span>(a + <span class="n">2</span>, <span class="n">0</span>, b), <span class="t">Vec3</span>(a, <span class="n">0</span>, b), (x + z) % <span class="n">2</span> == <span class="n">0</span> ? <span class="t">Color</span>(<span class="n">0.42f</span>, <span class="n">0.4f</span>, <span class="n">0.37f</span>) : <span class="t">Color</span>(<span class="n">0.36f</span>, <span class="n">0.34f</span>, <span class="n">0.31f</span>));
+            }
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>)).mesh(floor);
+        <span class="t">Space</span>::ground(<span class="n">0</span>);
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.42f</span>, <span class="n">0.62f</span>), <span class="t">Color</span>(<span class="n">0.85f</span>, <span class="n">0.82f</span>, <span class="n">0.78f</span>));
+        <span class="t">Space</span>::fog(<span class="t">Color</span>(<span class="n">0.85f</span>, <span class="n">0.82f</span>, <span class="n">0.78f</span>), <span class="n">18</span>, <span class="n">45</span>);
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.9f</span>, <span class="n">0.6f</span>), <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.94f</span>, <span class="n">0.84f</span>));
+        <span class="t">Space</span>::shadows(<span class="n">0.65f</span>, <span class="n">10</span>);
+        @left = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">1.1f</span>, <span class="n">0</span>, <span class="n">0</span>));
+        left.model(robot);
+        @right = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">1.1f</span>, <span class="n">0</span>, <span class="n">0</span>));
+        right.model(wood);
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        <span class="c">// Once both have arrived, the mannequin takes the robot&#x27;s. Its elbows and knees are bones the robot doesn&#x27;t</span>
+        <span class="c">// have by those names (its &quot;hand&quot; bends at the elbow and its &quot;foot&quot; at the knee), so those few are said.</span>
+        <span class="k">if</span> (!borrowed &amp;&amp; robot.ready &amp;&amp; wood.ready)
+        {
+            borrowed = <span class="k">true</span>;
+            <span class="k">if</span> (wood.animations == <span class="n">0</span>)
+                wood.borrow(robot, <span class="s">&quot;&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="k">array</span>&lt;<span class="k">string</span>&gt; = { <span class="s">&quot;mixamorig:LeftForeArm=hand.l&quot;</span>, <span class="s">&quot;mixamorig:RightForeArm=hand.r&quot;</span>,
+                                                                 <span class="s">&quot;mixamorig:LeftLeg=foot.l&quot;</span>, <span class="s">&quot;mixamorig:RightLeg=foot.r&quot;</span> });
+            <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; robot.animations; i++)
+                <span class="k">if</span> (robot.animation(i) != <span class="s">&quot;stride&quot;</span>)
+                    names.insertLast(robot.animation(i));
+            said = wood.animations + <span class="s">&quot; animations borrowed&quot;</span>;
+            play();
+        }
+        <span class="k">array</span>&lt;<span class="k">string</span>&gt;@ files = <span class="t">Assets</span>::dropped();
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; files.length(); i++)
+        {
+            <span class="k">string</span> f = files[i];
+            <span class="k">string</span> end = f.length() &gt; <span class="n">4</span> ? f.substr(f.length() - <span class="n">4</span>) : <span class="s">&quot;&quot;</span>;
+            <span class="k">if</span> (end == <span class="s">&quot;.glb&quot;</span> || end == <span class="s">&quot;gltf&quot;</span> || end == <span class="s">&quot;.fbx&quot;</span>)
+            {
+                @theirs = <span class="t">Assets</span>::model(f);
+                said = <span class="s">&quot;Waiting for &quot;</span> + f;
+            }
+        }
+        <span class="k">if</span> (theirs !<span class="k">is</span> <span class="k">null</span> &amp;&amp; theirs.ready)
+        {
+            <span class="k">uint</span> got = theirs.borrow(robot);
+            said = got &gt; <span class="n">0</span> ? got + <span class="s">&quot; animations borrowed by your model&quot;</span> : <span class="s">&quot;Too few of your model&#x27;s bones are a body&#x27;s&quot;</span>;
+            <span class="k">if</span> (got &gt; <span class="n">0</span> || theirs.animations &gt; <span class="n">0</span>)
+            {
+                right.model(theirs);
+                <span class="c">// As high as the robot, whatever its units.</span>
+                <span class="k">float</span> tall = theirs.high.y - theirs.low.y;
+                right.size = <span class="t">Vec3</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>) * (tall &gt; <span class="n">0</span> ? <span class="n">1.8f</span> / tall : <span class="n">1</span>);
+            }
+            @theirs = <span class="k">null</span>;
+            play();
+        }
+        <span class="k">if</span> (names.length() == <span class="n">0</span>)
+            <span class="k">return</span>;
+        <span class="k">int</span> was = showing;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;right&quot;</span>))
+            showing = (showing + <span class="n">1</span>) % names.length();
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;left&quot;</span>))
+            showing = (showing + names.length() - <span class="n">1</span>) % names.length();
+        <span class="k">if</span> (showing != was)
+            play();
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
+        {
+            together = !together;
+            play();
+        }
+    }
+
+    <span class="k">void</span> play()
+    {
+        <span class="k">if</span> (names.length() == <span class="n">0</span>)
+            <span class="k">return</span>;
+        left.animate(names[showing]);
+        right.animate(names[showing]);
+        <span class="c">// Side by side in step, or the mannequin half a beat behind.</span>
+        <span class="k">if</span> (!together)
+            right.animationPhase = <span class="n">0.5f</span>;
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="k">float</span> narrower = max(<span class="n">0.0f</span>, <span class="n">16.0f</span> / <span class="n">9</span> - c.width / c.height);
+        <span class="t">Space</span>::camera(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.9f</span>, <span class="n">5.2f</span> + narrower * <span class="n">5</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.95f</span>, <span class="n">0</span>), <span class="n">45</span>);
+        <span class="t">Space</span>::draw(c);
+        <span class="t">Vec2</span> p;
+        <span class="k">if</span> (<span class="t">Space</span>::toScreen(left.worldPlace + <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">2.05f</span>, <span class="n">0</span>), p))
+            label(c, <span class="s">&quot;its own&quot;</span>, p);
+        <span class="k">if</span> (<span class="t">Space</span>::toScreen(right.worldPlace + <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">2.05f</span>, <span class="n">0</span>), p))
+            label(c, <span class="s">&quot;borrowed&quot;</span>, p);
+        c.roundRect(<span class="n">24</span>, <span class="n">22</span>, <span class="n">420</span>, <span class="n">70</span>, <span class="n">16</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.text(font, names.length() &gt; <span class="n">0</span> ? <span class="s">&quot;\&quot;&quot;</span> + names[showing] + <span class="s">&quot;\&quot;&quot;</span> : <span class="s">&quot;Loading&quot;</span>, <span class="n">44</span>, <span class="n">30</span>);
+        c.text(font, said, <span class="n">44</span>, <span class="n">58</span>);
+        c.roundRect(<span class="n">20</span>, <span class="n">660</span>, c.width - <span class="n">40</span>, <span class="n">42</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.text(font, <span class="s">&quot;Left, right: another animation   Accept: &quot;</span> + (together ? <span class="s">&quot;half a beat apart&quot;</span> : <span class="s">&quot;in step&quot;</span>) + <span class="s">&quot;   Drop a model to give it them too&quot;</span>, <span class="n">40</span>, <span class="n">668</span>);
+    }
+
+    <span class="k">void</span> label(<span class="t">Canvas</span>@ c, <span class="k">const</span> <span class="k">string</span> &amp;<span class="k">in</span> text, <span class="k">const</span> <span class="t">Vec2</span> &amp;<span class="k">in</span> at)
+    {
+        <span class="k">float</span> w = font.measure(text).x;
+        c.roundRect(at.x - w / <span class="n">2</span> - <span class="n">10</span>, at.y - <span class="n">30</span>, w + <span class="n">20</span>, <span class="n">32</span>, <span class="n">10</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.text(font, text, at.x - w / <span class="n">2</span>, at.y - <span class="n">27</span>);
+    }
+}
+</code></pre></details></div>
+<div data-find="cutscene a camera, actors, words and fades on a timeline cutscene"><h3 id="demo-cutscene">Cutscene</h3><p>A camera, actors, words and fades on a timeline</p>
+<details><summary><code>cutscene/main.as</code> <span class="tag">239 lines</span></summary><pre><code><span class="c">// A cutscene: keys on a timeline for the camera, two actors, words under the picture, sounds, fades, black bars and a</span>
+<span class="c">// mark the game hears. The robot walks up and waves; the mannequin, its moves borrowed from the robot, answers; they</span>
+<span class="c">// dance. The timeline can be shown, and the scene scrubbed through it, its actors&#x27; animations too.</span>
+
+#include <span class="s">&quot;engine:cutscene.as&quot;</span>
+
+<span class="k">class</span> <span class="t">CutsceneScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">24</span>);
+    <span class="t">Font</span>@ small = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">17</span>);
+    <span class="t">Model</span>@ robotModel = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+    <span class="t">Model</span>@ woodModel = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/mannequin.glb&quot;</span>);
+    <span class="t">Entity</span>@ robo;
+    <span class="t">Entity</span>@ woody;
+    <span class="t">Cutscene</span> scene;
+    <span class="k">bool</span> started = <span class="k">false</span>;
+    <span class="k">bool</span> showTimeline = <span class="k">false</span>;
+    <span class="k">float</span> waited = <span class="n">0</span>;
+    <span class="k">string</span> lastMark = <span class="s">&quot;&quot;</span>;
+    <span class="k">array</span>&lt;<span class="k">string</span>&gt; rows = { <span class="s">&quot;Camera&quot;</span>, <span class="s">&quot;Robo&quot;</span>, <span class="s">&quot;Woody&quot;</span>, <span class="s">&quot;Words&quot;</span>, <span class="s">&quot;Sounds, marks&quot;</span>, <span class="s">&quot;Fade, bars&quot;</span> };
+    <span class="k">float</span> left = <span class="n">150</span>, top = <span class="n">452</span>, rowHeight = <span class="n">30</span>;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Mesh</span>@ floor = <span class="t">Mesh</span>();
+        <span class="k">for</span> (<span class="k">int</span> z = -<span class="n">8</span>; z &lt; <span class="n">8</span>; z++)
+            <span class="k">for</span> (<span class="k">int</span> x = -<span class="n">10</span>; x &lt; <span class="n">10</span>; x++)
+            {
+                <span class="k">float</span> a = <span class="k">float</span>(x) * <span class="n">2</span>, b = <span class="k">float</span>(z) * <span class="n">2</span>;
+                floor.quad(<span class="t">Vec3</span>(a, <span class="n">0</span>, b + <span class="n">2</span>), <span class="t">Vec3</span>(a + <span class="n">2</span>, <span class="n">0</span>, b + <span class="n">2</span>), <span class="t">Vec3</span>(a + <span class="n">2</span>, <span class="n">0</span>, b), <span class="t">Vec3</span>(a, <span class="n">0</span>, b), (x + z) % <span class="n">2</span> == <span class="n">0</span> ? <span class="t">Color</span>(<span class="n">0.4f</span>, <span class="n">0.43f</span>, <span class="n">0.38f</span>) : <span class="t">Color</span>(<span class="n">0.34f</span>, <span class="n">0.37f</span>, <span class="n">0.33f</span>));
+            }
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>)).mesh(floor);
+        <span class="t">Space</span>::ground(<span class="n">0</span>);
+        sky(<span class="k">false</span>);
+        <span class="t">Space</span>::shadows(<span class="n">0.7f</span>, <span class="n">14</span>);
+        <span class="t">Entity</span>@ fire = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, -<span class="n">2.2f</span>));
+        fire.model(<span class="t">Assets</span>::model(<span class="s">&quot;shared:model/campfire.glb&quot;</span>));
+        fire.light(<span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.6f</span>, <span class="n">0.3f</span>), <span class="n">6</span>);
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">5</span>; i++)
+        {
+            <span class="t">Entity</span>@ tree = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">7</span> + <span class="k">float</span>(i) * <span class="n">3.4f</span>, <span class="n">0</span>, -<span class="n">6</span> - <span class="k">float</span>(i % <span class="n">2</span>) * <span class="n">1.5f</span>));
+            tree.model(<span class="t">Assets</span>::model(i % <span class="n">2</span> == <span class="n">0</span> ? <span class="s">&quot;shared:model/pine.glb&quot;</span> : <span class="s">&quot;shared:model/oak.glb&quot;</span>));
+        }
+        @robo = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(-<span class="n">5</span>, <span class="n">0</span>, <span class="n">1.5f</span>));
+        robo.model(robotModel);
+        @woody = <span class="t">Space</span>::spawn(<span class="t">Vec3</span>(<span class="n">1.2f</span>, <span class="n">0</span>, <span class="n">0</span>));
+        woody.model(woodModel);
+        build();
+    }
+
+    <span class="k">void</span> sky(<span class="k">bool</span> dancing)
+    {
+        <span class="k">if</span> (dancing)
+        {
+            <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.18f</span>, <span class="n">0.12f</span>, <span class="n">0.35f</span>), <span class="t">Color</span>(<span class="n">0.85f</span>, <span class="n">0.45f</span>, <span class="n">0.4f</span>));
+            <span class="t">Space</span>::sun(<span class="t">Vec3</span>(-<span class="n">0.6f</span>, <span class="n">0.5f</span>, <span class="n">0.4f</span>), <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.6f</span>, <span class="n">0.55f</span>));
+        }
+        <span class="k">else</span>
+        {
+            <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.28f</span>, <span class="n">0.42f</span>, <span class="n">0.66f</span>), <span class="t">Color</span>(<span class="n">0.86f</span>, <span class="n">0.84f</span>, <span class="n">0.8f</span>));
+            <span class="t">Space</span>::sun(<span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">0.9f</span>, <span class="n">0.6f</span>), <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.94f</span>, <span class="n">0.84f</span>));
+        }
+    }
+
+    <span class="k">void</span> build()
+    {
+        scene.actor(<span class="s">&quot;Robo&quot;</span>, robo);
+        scene.actor(<span class="s">&quot;Woody&quot;</span>, woody);
+        <span class="c">// In from black, and the bars come in; out again at the end.</span>
+        scene.fade(<span class="n">0</span>, <span class="n">0</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">1</span>));
+        scene.fade(<span class="n">0.2f</span>, <span class="n">1.2f</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>));
+        scene.bars(<span class="n">0</span>, <span class="n">1</span>, <span class="n">1</span>);
+        scene.bars(<span class="n">13.4f</span>, <span class="n">1</span>, <span class="n">0</span>);
+        scene.fade(<span class="n">13.8f</span>, <span class="n">1.2f</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">1</span>));
+        <span class="c">// The camera: a long shot following the walk, cuts between them as they talk, then round them as they dance.</span>
+        scene.camera(<span class="n">0</span>, <span class="t">Vec3</span>(-<span class="n">7</span>, <span class="n">2.4f</span>, <span class="n">7</span>), <span class="t">Vec3</span>(-<span class="n">3.5f</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="n">50</span>);
+        scene.camera(<span class="n">3</span>, <span class="t">Vec3</span>(-<span class="n">1.5f</span>, <span class="n">2</span>, <span class="n">6</span>), <span class="t">Vec3</span>(-<span class="n">0.6f</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="n">50</span>);
+        scene.camera(<span class="n">3.4f</span>, <span class="t">Vec3</span>(<span class="n">2.7f</span>, <span class="n">1.75f</span>, <span class="n">1.5f</span>), <span class="t">Vec3</span>(-<span class="n">1.2f</span>, <span class="n">1.25f</span>, <span class="n">0</span>), <span class="n">38</span>, <span class="s">&quot;cut&quot;</span>);
+        scene.camera(<span class="n">6.1f</span>, <span class="t">Vec3</span>(<span class="n">2.35f</span>, <span class="n">1.7f</span>, <span class="n">1.05f</span>), <span class="t">Vec3</span>(-<span class="n">1.2f</span>, <span class="n">1.25f</span>, <span class="n">0</span>), <span class="n">38</span>, <span class="s">&quot;line&quot;</span>);
+        scene.camera(<span class="n">6.2f</span>, <span class="t">Vec3</span>(-<span class="n">3.4f</span>, <span class="n">1.85f</span>, <span class="n">2.3f</span>), <span class="t">Vec3</span>(<span class="n">1.2f</span>, <span class="n">1.2f</span>, <span class="n">0</span>), <span class="n">34</span>, <span class="s">&quot;cut&quot;</span>);
+        scene.camera(<span class="n">8.9f</span>, <span class="t">Vec3</span>(-<span class="n">3.0f</span>, <span class="n">1.8f</span>, <span class="n">1.8f</span>), <span class="t">Vec3</span>(<span class="n">1.2f</span>, <span class="n">1.2f</span>, <span class="n">0</span>), <span class="n">34</span>, <span class="s">&quot;line&quot;</span>);
+        scene.camera(<span class="n">9</span>, <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">2.2f</span>, <span class="n">6.5f</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="n">50</span>, <span class="s">&quot;cut&quot;</span>);
+        scene.camera(<span class="n">11</span>, <span class="t">Vec3</span>(<span class="n">4.5f</span>, <span class="n">2.6f</span>, <span class="n">4.5f</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="n">50</span>);
+        scene.camera(<span class="n">13</span>, <span class="t">Vec3</span>(<span class="n">5.5f</span>, <span class="n">3</span>, -<span class="n">1</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>), <span class="n">50</span>);
+        scene.camera(<span class="n">15</span>, <span class="t">Vec3</span>(<span class="n">4</span>, <span class="n">3.6f</span>, -<span class="n">4.5f</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.2f</span>, <span class="n">0</span>), <span class="n">50</span>);
+        <span class="c">// Robo walks up, waves, and dances.</span>
+        scene.move(<span class="n">0</span>, <span class="s">&quot;Robo&quot;</span>, <span class="t">Vec3</span>(-<span class="n">5</span>, <span class="n">0</span>, <span class="n">1.6f</span>), <span class="n">70</span>);
+        scene.move(<span class="n">3</span>, <span class="s">&quot;Robo&quot;</span>, <span class="t">Vec3</span>(-<span class="n">1.2f</span>, <span class="n">0</span>, <span class="n">0</span>), <span class="n">90</span>, <span class="s">&quot;ease&quot;</span>);
+        scene.animate(<span class="n">0</span>, <span class="s">&quot;Robo&quot;</span>, <span class="s">&quot;walk&quot;</span>);
+        scene.animate(<span class="n">3</span>, <span class="s">&quot;Robo&quot;</span>, <span class="s">&quot;idle&quot;</span>, <span class="k">true</span>, <span class="n">0.3f</span>);
+        scene.animate(<span class="n">3.5f</span>, <span class="s">&quot;Robo&quot;</span>, <span class="s">&quot;wave&quot;</span>, <span class="k">false</span>);
+        scene.animate(<span class="n">5.2f</span>, <span class="s">&quot;Robo&quot;</span>, <span class="s">&quot;idle&quot;</span>, <span class="k">true</span>, <span class="n">0.4f</span>);
+        scene.animate(<span class="n">9</span>, <span class="s">&quot;Robo&quot;</span>, <span class="s">&quot;dance&quot;</span>);
+        <span class="c">// Woody waits, waves back, and dances too: all of it the robot&#x27;s, borrowed.</span>
+        scene.move(<span class="n">0</span>, <span class="s">&quot;Woody&quot;</span>, <span class="t">Vec3</span>(<span class="n">1.2f</span>, <span class="n">0</span>, <span class="n">0</span>), -<span class="n">90</span>);
+        scene.animate(<span class="n">0</span>, <span class="s">&quot;Woody&quot;</span>, <span class="s">&quot;idle&quot;</span>);
+        scene.animate(<span class="n">6.3f</span>, <span class="s">&quot;Woody&quot;</span>, <span class="s">&quot;wave&quot;</span>, <span class="k">false</span>);
+        scene.animate(<span class="n">8</span>, <span class="s">&quot;Woody&quot;</span>, <span class="s">&quot;idle&quot;</span>, <span class="k">true</span>, <span class="n">0.4f</span>);
+        scene.animate(<span class="n">9.1f</span>, <span class="s">&quot;Woody&quot;</span>, <span class="s">&quot;dance&quot;</span>);
+        scene.say(<span class="n">3.5f</span>, <span class="n">2.4f</span>, <span class="s">&quot;Robo&quot;</span>, <span class="s">&quot;Hello! Nice joints.&quot;</span>);
+        scene.say(<span class="n">6.3f</span>, <span class="n">2.4f</span>, <span class="s">&quot;Woody&quot;</span>, <span class="s">&quot;Thanks. I borrowed your moves.&quot;</span>);
+        scene.say(<span class="n">9.2f</span>, <span class="n">2.2f</span>, <span class="s">&quot;Robo&quot;</span>, <span class="s">&quot;Then let&#x27;s dance.&quot;</span>);
+        scene.sound(<span class="n">3.5f</span>, <span class="s">&quot;shared:sound/bell.wav&quot;</span>, <span class="n">0.5f</span>);
+        scene.sound(<span class="n">6.3f</span>, <span class="s">&quot;shared:sound/pop.wav&quot;</span>, <span class="n">0.7f</span>);
+        scene.sound(<span class="n">9</span>, <span class="s">&quot;shared:sound/win.wav&quot;</span>, <span class="n">0.6f</span>);
+        scene.mark(<span class="n">9</span>, <span class="s">&quot;dance&quot;</span>);
+        scene.mark(<span class="n">15</span>, <span class="s">&quot;end&quot;</span>);
+        @scene.heard = <span class="t">CutsceneHeard</span>(<span class="k">this</span>.onMark);
+    }
+
+    <span class="k">void</span> onMark(<span class="k">const</span> <span class="k">string</span> &amp;<span class="k">in</span> mark)
+    {
+        lastMark = mark;
+        sky(mark == <span class="s">&quot;dance&quot;</span>);
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        <span class="k">if</span> (!started)
+        {
+            <span class="k">if</span> (!robotModel.ready || !woodModel.ready)
+                <span class="k">return</span>;
+            <span class="k">if</span> (woodModel.animations == <span class="n">0</span>)
+                woodModel.borrow(robotModel, <span class="s">&quot;&quot;</span>, <span class="s">&quot;&quot;</span>, <span class="k">array</span>&lt;<span class="k">string</span>&gt; = { <span class="s">&quot;mixamorig:LeftForeArm=hand.l&quot;</span>, <span class="s">&quot;mixamorig:RightForeArm=hand.r&quot;</span>,
+                                                                     <span class="s">&quot;mixamorig:LeftLeg=foot.l&quot;</span>, <span class="s">&quot;mixamorig:RightLeg=foot.r&quot;</span> });
+            started = <span class="k">true</span>;
+            scene.play();
+        }
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;alternate&quot;</span>))
+            showTimeline = !showTimeline;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
+        {
+            <span class="k">if</span> (scene.playing)
+                scene.stop();
+            <span class="k">else</span>
+                scene.play(scene.ended ? <span class="n">0</span> : scene.time);
+        }
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;fire&quot;</span>))
+            scene.skip();
+        <span class="c">// Scrubbed with the stick while it waits, or by the mouse along the timeline.</span>
+        <span class="k">if</span> (!scene.playing &amp;&amp; abs(<span class="t">Input</span>::move.x) &gt; <span class="n">0.2f</span>)
+            seek(scene.time + <span class="t">Input</span>::move.x * <span class="n">3</span> * dt);
+        <span class="k">if</span> (showTimeline &amp;&amp; <span class="t">Input</span>::hasMouse &amp;&amp; <span class="t">Input</span>::mouseDown(<span class="n">0</span>))
+        {
+            <span class="t">Vec2</span> m = <span class="t">Input</span>::mouse;
+            <span class="k">if</span> (m.y &gt; top - <span class="n">24</span> &amp;&amp; m.y &lt; top + rowHeight * rows.length() &amp;&amp; m.x &gt; left - <span class="n">10</span>)
+            {
+                scene.stop();
+                seek((m.x - left) / pixelsPerSecond());
+            }
+        }
+        scene.update(dt);
+        <span class="c">// Over again a little after it ends, unless it is being looked at.</span>
+        <span class="k">if</span> (scene.ended &amp;&amp; !showTimeline)
+        {
+            waited += dt;
+            <span class="k">if</span> (waited &gt; <span class="n">1.5f</span>)
+            {
+                waited = <span class="n">0</span>;
+                sky(<span class="k">false</span>);
+                scene.play();
+            }
+        }
+    }
+
+    <span class="k">void</span> seek(<span class="k">float</span> t)
+    {
+        scene.seek(t);
+        sky(scene.time &gt;= <span class="n">9</span>);
+    }
+
+    <span class="k">float</span> screenWidth = <span class="n">1280</span>;
+    <span class="k">float</span> pixelsPerSecond() { <span class="k">return</span> (screenWidth - left - <span class="n">40</span>) / max(<span class="n">1.0f</span>, scene.length); }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        screenWidth = c.width;
+        <span class="k">if</span> (!started)
+        {
+            c.rect(<span class="n">0</span>, <span class="n">0</span>, c.width, c.height, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>));
+            <span class="k">return</span>;
+        }
+        <span class="t">Space</span>::draw(c);
+        scene.draw(c, font);
+        <span class="k">if</span> (showTimeline)
+            timeline(c);
+        c.text(small, (scene.playing ? <span class="s">&quot;Accept: pause&quot;</span> : <span class="s">&quot;Accept: play&quot;</span>) + <span class="s">&quot;   Alternate: &quot;</span> + (showTimeline ? <span class="s">&quot;hide&quot;</span> : <span class="s">&quot;show&quot;</span>) + <span class="s">&quot; the timeline   Fire: skip&quot;</span>
+            + (scene.playing ? <span class="s">&quot;&quot;</span> : <span class="s">&quot;   Left, right: scrub&quot;</span>), <span class="n">24</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.8f</span>));
+    }
+
+    <span class="k">void</span> timeline(<span class="t">Canvas</span>@ c)
+    {
+        <span class="k">float</span> w = c.width;
+        <span class="k">float</span> pps = pixelsPerSecond();
+        c.roundRect(<span class="n">16</span>, top - <span class="n">40</span>, w - <span class="n">32</span>, rowHeight * rows.length() + <span class="n">52</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0.05f</span>, <span class="n">0.06f</span>, <span class="n">0.09f</span>, <span class="n">0.86f</span>));
+        <span class="c">// Seconds along the top.</span>
+        <span class="k">for</span> (<span class="k">int</span> s = <span class="n">0</span>; s &lt;= <span class="k">int</span>(scene.length); s++)
+        {
+            <span class="k">float</span> x = left + <span class="k">float</span>(s) * pps;
+            c.line(x, top - <span class="n">8</span>, x, top + rowHeight * rows.length(), <span class="n">1</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.08f</span>));
+            c.text(small, <span class="s">&quot;&quot;</span> + s, x - <span class="n">4</span>, top - <span class="n">34</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.5f</span>));
+        }
+        <span class="k">for</span> (<span class="k">uint</span> r = <span class="n">0</span>; r &lt; rows.length(); r++)
+        {
+            <span class="k">float</span> y = top + <span class="k">float</span>(r) * rowHeight;
+            <span class="k">if</span> (r % <span class="n">2</span> == <span class="n">0</span>)
+                c.rect(<span class="n">24</span>, y, w - <span class="n">48</span>, rowHeight, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.04f</span>));
+            c.text(small, rows[r], <span class="n">32</span>, y + <span class="n">5</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.75f</span>));
+        }
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; scene.keys.length(); i++)
+        {
+            <span class="t">CutKey</span>@ k = scene.keys[i];
+            <span class="k">int</span> row = k.kind == <span class="s">&quot;camera&quot;</span> ? <span class="n">0</span> : k.actor == <span class="s">&quot;Robo&quot;</span> ? <span class="n">1</span> : k.actor == <span class="s">&quot;Woody&quot;</span> ? <span class="n">2</span> : k.kind == <span class="s">&quot;say&quot;</span> ? <span class="n">3</span> : k.kind == <span class="s">&quot;sound&quot;</span> || k.kind == <span class="s">&quot;mark&quot;</span> ? <span class="n">4</span> : <span class="n">5</span>;
+            <span class="k">float</span> x = left + k.at * pps, y = top + <span class="k">float</span>(row) * rowHeight + rowHeight / <span class="n">2</span>;
+            <span class="t">Color</span> tint = k.kind == <span class="s">&quot;camera&quot;</span> ? <span class="t">Color</span>(<span class="n">0.45f</span>, <span class="n">0.75f</span>, <span class="n">1</span>) : k.kind == <span class="s">&quot;move&quot;</span> ? <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.62f</span>, <span class="n">0.25f</span>) : k.kind == <span class="s">&quot;animate&quot;</span> ? <span class="t">Color</span>(<span class="n">0.55f</span>, <span class="n">0.9f</span>, <span class="n">0.5f</span>)
+                : k.kind == <span class="s">&quot;say&quot;</span> ? <span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.85f</span>, <span class="n">0.4f</span>) : k.kind == <span class="s">&quot;mark&quot;</span> ? <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.45f</span>, <span class="n">0.6f</span>) : k.kind == <span class="s">&quot;sound&quot;</span> ? <span class="t">Color</span>(<span class="n">0.7f</span>, <span class="n">0.6f</span>, <span class="n">1</span>) : <span class="t">Color</span>(<span class="n">0.75f</span>, <span class="n">0.75f</span>, <span class="n">0.8f</span>);
+            <span class="k">if</span> (k.seconds &gt; <span class="n">0</span> &amp;&amp; k.kind != <span class="s">&quot;animate&quot;</span>)
+            {
+                c.roundRect(x, y - <span class="n">8</span>, max(<span class="n">4.0f</span>, k.seconds * pps), <span class="n">16</span>, <span class="n">5</span>, <span class="t">Color</span>(tint.r, tint.g, tint.b, <span class="n">0.55f</span>));
+                <span class="k">if</span> (k.kind == <span class="s">&quot;say&quot;</span>)
+                    c.text(small, k.who, x + <span class="n">5</span>, y - <span class="n">9</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.85f</span>));
+            }
+            <span class="k">else</span> <span class="k">if</span> (k.kind == <span class="s">&quot;animate&quot;</span>)
+            {
+                c.roundRect(x - <span class="n">3</span>, y - <span class="n">2</span>, <span class="n">6</span>, <span class="n">12</span>, <span class="n">2</span>, tint);
+                c.text(small, k.name, x + <span class="n">5</span>, y - <span class="n">2</span>, <span class="t">Color</span>(tint.r, tint.g, tint.b, <span class="n">0.9f</span>));
+            }
+            <span class="k">else</span>
+            {
+                <span class="k">float</span> s = k.ease == <span class="s">&quot;cut&quot;</span> ? <span class="n">5</span> : <span class="n">6</span>;
+                c.roundRect(x - s, y - s - (k.kind == <span class="s">&quot;move&quot;</span> ? <span class="n">4</span> : <span class="n">0</span>), s * <span class="n">2</span>, s * <span class="n">2</span>, k.ease == <span class="s">&quot;cut&quot;</span> ? <span class="n">1</span> : s, tint);
+            }
+        }
+        <span class="k">float</span> at = left + scene.time * pps;
+        c.line(at, top - <span class="n">12</span>, at, top + rowHeight * rows.length() + <span class="n">4</span>, <span class="n">2</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.9f</span>));
+        c.text(small, formatFloat(scene.time, <span class="s">&quot;&quot;</span>, <span class="n">0</span>, <span class="n">1</span>) + <span class="s">&quot; s&quot;</span> + (lastMark.isEmpty() ? <span class="s">&quot;&quot;</span> : <span class="s">&quot;   heard \&quot;&quot;</span> + lastMark + <span class="s">&quot;\&quot;&quot;</span>), <span class="n">32</span>, top - <span class="n">34</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.8f</span>));
+    }
+}
+</code></pre></details></div>
 <div data-find="cameras orbit, follow, first person, flying and isometric, with lines drawn in space cameras"><h3 id="demo-cameras">Cameras</h3><p>Orbit, follow, first person, flying and isometric, with lines drawn in space</p>
 <details><summary><code>cameras/main.as</code> <span class="tag">102 lines</span></summary><pre><code><span class="c">// A CameraRig from engine:camera.as in each of its ways, an orthographic view, a camera that banks, and lines drawn in</span>
 <span class="c">// space to see what is going on. Accept changes the camera, alternate the lines.</span>
@@ -19839,6 +20214,149 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
         c.text(font, <span class="s">&quot;Right mouse or right stick looks; wheel zooms&quot;</span>, <span class="n">44</span>, <span class="n">90</span>);
         c.roundRect(<span class="n">20</span>, <span class="n">660</span>, c.width - <span class="n">40</span>, <span class="n">42</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
         c.text(font, <span class="s">&quot;Accept: the next camera     Alternate: lines     Move: fly, when flying&quot;</span>, <span class="n">40</span>, <span class="n">668</span>);
+    }
+}
+</code></pre></details></div>
+<div data-find="floors ways up ramps and stairs, over and under floors floors"><h3 id="demo-floors">Floors</h3><p>Ways up ramps and stairs, over and under floors</p>
+<details><summary><code>floors/main.as</code> <span class="tag">141 lines</span></summary><pre><code><span class="c">// Ways between floors: Space::navigate with three floors over each square finds the ground, the floor above it and</span>
+<span class="c">// the one above that, with room to stand under each, and ways between them up the ramp and the stairs. Each robot</span>
+<span class="c">// goes to somewhere on any floor in turn, along the way Space::path gives, drawn as it goes.</span>
+
+<span class="k">class</span> <span class="t">Walker</span>
+{
+    <span class="t">Entity</span>@ entity;
+    <span class="k">array</span>&lt;<span class="t">Vec3</span>&gt; way;
+    <span class="k">uint</span> next = <span class="n">1</span>;
+    <span class="k">float</span> waiting = <span class="n">0</span>;
+    <span class="t">Color</span> color;
+}
+
+<span class="k">class</span> <span class="t">FloorsScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
+    <span class="k">array</span>&lt;<span class="t">Walker</span>@&gt; walkers;
+    <span class="c">// Places to go to, on each floor: the ground, under the first floor, on it, and on the top one.</span>
+    <span class="k">array</span>&lt;<span class="t">Vec3</span>&gt; spots = { <span class="t">Vec3</span>(-<span class="n">7</span>, <span class="n">0</span>, <span class="n">5</span>), <span class="t">Vec3</span>(-<span class="n">6</span>, <span class="n">0</span>, -<span class="n">1</span>), <span class="t">Vec3</span>(<span class="n">5</span>, <span class="n">0</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">8</span>, <span class="n">0</span>, -<span class="n">3</span>), <span class="t">Vec3</span>(<span class="n">13</span>, <span class="n">0</span>, <span class="n">4</span>),
+                          <span class="t">Vec3</span>(<span class="n">2</span>, <span class="n">3</span>, -<span class="n">2</span>), <span class="t">Vec3</span>(<span class="n">8</span>, <span class="n">3</span>, -<span class="n">3.5f</span>), <span class="t">Vec3</span>(<span class="n">1.5f</span>, <span class="n">3</span>, <span class="n">0.5f</span>), <span class="t">Vec3</span>(<span class="n">6</span>, <span class="n">6</span>, <span class="n">3</span>), <span class="t">Vec3</span>(<span class="n">9</span>, <span class="n">6</span>, <span class="n">0</span>) };
+    <span class="k">bool</span> showWays = <span class="k">true</span>;
+    <span class="k">float</span> yaw = <span class="n">0.6f</span>;
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Space</span>::ground(<span class="n">0</span>);
+        <span class="t">Space</span>::sky(<span class="t">Color</span>(<span class="n">0.3f</span>, <span class="n">0.45f</span>, <span class="n">0.7f</span>), <span class="t">Color</span>(<span class="n">0.85f</span>, <span class="n">0.86f</span>, <span class="n">0.84f</span>));
+        <span class="t">Space</span>::sun(<span class="t">Vec3</span>(<span class="n">0.5f</span>, <span class="n">0.85f</span>, <span class="n">0.35f</span>), <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.95f</span>, <span class="n">0.86f</span>));
+        <span class="t">Space</span>::shadows(<span class="n">0.65f</span>, <span class="n">24</span>);
+        <span class="t">Mesh</span>@ floor = <span class="t">Mesh</span>();
+        <span class="k">for</span> (<span class="k">int</span> z = -<span class="n">10</span>; z &lt; <span class="n">10</span>; z++)
+            <span class="k">for</span> (<span class="k">int</span> x = -<span class="n">10</span>; x &lt; <span class="n">12</span>; x++)
+                floor.quad(<span class="t">Vec3</span>(x * <span class="n">2</span>, <span class="n">0</span>, z * <span class="n">2</span> + <span class="n">2</span>), <span class="t">Vec3</span>(x * <span class="n">2</span> + <span class="n">2</span>, <span class="n">0</span>, z * <span class="n">2</span> + <span class="n">2</span>), <span class="t">Vec3</span>(x * <span class="n">2</span> + <span class="n">2</span>, <span class="n">0</span>, z * <span class="n">2</span>), <span class="t">Vec3</span>(x * <span class="n">2</span>, <span class="n">0</span>, z * <span class="n">2</span>), (x + z) % <span class="n">2</span> == <span class="n">0</span> ? <span class="t">Color</span>(<span class="n">0.42f</span>, <span class="n">0.45f</span>, <span class="n">0.4f</span>) : <span class="t">Color</span>(<span class="n">0.36f</span>, <span class="n">0.39f</span>, <span class="n">0.35f</span>));
+        <span class="t">Space</span>::spawn(<span class="t">Vec3</span>()).mesh(floor);
+
+        <span class="t">Color</span> stone(<span class="n">0.78f</span>, <span class="n">0.74f</span>, <span class="n">0.68f</span>), wood(<span class="n">0.62f</span>, <span class="n">0.45f</span>, <span class="n">0.3f</span>), dark(<span class="n">0.45f</span>, <span class="n">0.43f</span>, <span class="n">0.42f</span>);
+        <span class="c">// The first floor, three metres up, on pillars, and the top one over part of it.</span>
+        block(<span class="t">Vec3</span>(<span class="n">5</span>, <span class="n">2.85f</span>, <span class="n">0</span>), <span class="t">Vec3</span>(<span class="n">10</span>, <span class="n">0.3f</span>, <span class="n">10</span>), stone);
+        block(<span class="t">Vec3</span>(<span class="n">7</span>, <span class="n">5.85f</span>, <span class="n">2</span>), <span class="t">Vec3</span>(<span class="n">6</span>, <span class="n">0.3f</span>, <span class="n">6</span>), stone);
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">4</span>; i++)
+        {
+            <span class="k">float</span> x = i % <span class="n">2</span> == <span class="n">0</span> ? <span class="n">0.3f</span> : <span class="n">9.7f</span>, z = i &lt; <span class="n">2</span> ? -<span class="n">4.7f</span> : <span class="n">4.7f</span>;
+            block(<span class="t">Vec3</span>(x, <span class="n">1.35f</span>, z), <span class="t">Vec3</span>(<span class="n">0.5f</span>, <span class="n">2.7f</span>, <span class="n">0.5f</span>), dark);
+            block(<span class="t">Vec3</span>(i % <span class="n">2</span> == <span class="n">0</span> ? <span class="n">4.3f</span> : <span class="n">9.7f</span>, <span class="n">4.35f</span>, i &lt; <span class="n">2</span> ? -<span class="n">0.7f</span> : <span class="n">4.7f</span>), <span class="t">Vec3</span>(<span class="n">0.4f</span>, <span class="n">2.7f</span>, <span class="n">0.4f</span>), dark);
+        }
+        <span class="c">// A ramp up to the first floor at its side, and stairs from it to the top.</span>
+        <span class="t">Entity</span>@ ramp = block(<span class="t">Vec3</span>(-<span class="n">3.97f</span>, <span class="n">1.41f</span>, -<span class="n">4</span>), <span class="t">Vec3</span>(<span class="n">8.8f</span>, <span class="n">0.2f</span>, <span class="n">2</span>), wood);
+        ramp.angles = <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">20.56f</span>);
+        <span class="k">for</span> (<span class="k">int</span> k = <span class="n">0</span>; k &lt; <span class="n">10</span>; k++)
+        {
+            <span class="k">float</span> top = <span class="n">3</span> + <span class="n">0.3f</span> * <span class="k">float</span>(k + <span class="n">1</span>);
+            block(<span class="t">Vec3</span>(<span class="n">0.2f</span> + <span class="n">0.4f</span> * <span class="k">float</span>(k), (<span class="n">3</span> + top) * <span class="n">0.5f</span>, <span class="n">3</span>), <span class="t">Vec3</span>(<span class="n">0.4f</span>, top - <span class="n">3</span>, <span class="n">2</span>), k % <span class="n">2</span> == <span class="n">0</span> ? wood : <span class="t">Color</span>(<span class="n">0.56f</span>, <span class="n">0.4f</span>, <span class="n">0.27f</span>));
+        }
+        <span class="t">Space</span>::navigate(<span class="t">Vec3</span>(<span class="n">2</span>, <span class="n">0</span>, <span class="n">0</span>), <span class="n">32</span>, <span class="n">0.5f</span>, <span class="n">0.6f</span>, 0xFFFD, <span class="n">3</span>);
+        <span class="t">Space</span>::showNavigation = <span class="k">true</span>;
+
+        <span class="k">array</span>&lt;<span class="t">Color</span>&gt; colors = { <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.6f</span>, <span class="n">0.25f</span>), <span class="t">Color</span>(<span class="n">0.4f</span>, <span class="n">0.8f</span>, <span class="n">1</span>), <span class="t">Color</span>(<span class="n">0.6f</span>, <span class="n">1</span>, <span class="n">0.5f</span>), <span class="t">Color</span>(<span class="n">1</span>, <span class="n">0.5f</span>, <span class="n">0.8f</span>) };
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; <span class="n">4</span>; i++)
+        {
+            <span class="t">Walker</span> w;
+            @w.entity = <span class="t">Space</span>::spawn(spots[i * <span class="n">2</span>]);
+            w.entity.model(robot);
+            w.entity.color = colors[i];
+            w.entity.size = <span class="t">Vec3</span>(<span class="n">0.85f</span>, <span class="n">0.85f</span>, <span class="n">0.85f</span>);
+            w.color = colors[i];
+            w.waiting = <span class="k">float</span>(i) * <span class="n">0.4f</span>;
+            walkers.insertLast(w);
+        }
+    }
+
+    <span class="t">Entity</span>@ block(<span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> at, <span class="k">const</span> <span class="t">Vec3</span> &amp;<span class="k">in</span> size, <span class="k">const</span> <span class="t">Color</span> &amp;<span class="k">in</span> color)
+    {
+        <span class="t">Entity</span>@ e = <span class="t">Space</span>::spawn(at);
+        e.shape(<span class="t">SolidBox</span>, color);
+        e.size = size;
+        e.cube(<span class="t">Vec3</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>), <span class="n">2</span>);
+        e.wall = <span class="k">true</span>;
+        <span class="k">return</span> e;
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>))
+            <span class="t">Space</span>::showNavigation = !<span class="t">Space</span>::showNavigation;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;alternate&quot;</span>))
+            showWays = !showWays;
+        yaw += (<span class="t">Input</span>::move.x * <span class="n">1.2f</span> + <span class="n">0.08f</span>) * dt;
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; walkers.length(); i++)
+        {
+            <span class="t">Walker</span>@ w = walkers[i];
+            <span class="k">if</span> (w.next &gt;= w.way.length())
+            {
+                w.entity.animate(<span class="s">&quot;idle&quot;</span>);
+                w.waiting -= dt;
+                <span class="k">if</span> (w.waiting &lt;= <span class="n">0</span>)
+                {
+                    <span class="c">// Somewhere else, on another floor most likely.</span>
+                    <span class="t">Vec3</span> to = spots[<span class="k">uint</span>(random(<span class="n">0</span>, <span class="k">float</span>(spots.length()) - <span class="n">0.01f</span>))];
+                    <span class="t">Space</span>::path(w.entity.place, to, w.way);
+                    w.next = <span class="n">1</span>;
+                    w.waiting = random(<span class="n">0.8f</span>, <span class="n">2</span>);
+                }
+                <span class="k">continue</span>;
+            }
+            w.entity.animate(<span class="s">&quot;walk&quot;</span>);
+            <span class="t">Vec3</span> at = w.entity.place, goal = w.way[w.next];
+            <span class="t">Vec3</span> d = goal - at;
+            <span class="k">float</span> flat = <span class="t">Vec3</span>(d.x, <span class="n">0</span>, d.z).length(), go = <span class="n">1.6f</span> * dt;
+            <span class="k">if</span> (flat &lt;= go || flat &lt; <span class="n">0.01f</span>)
+            {
+                w.entity.place = goal;
+                w.next++;
+            }
+            <span class="k">else</span>
+            {
+                <span class="c">// Along the ground of the way, its height following the leg.</span>
+                w.entity.place = at + d * (go / flat);
+                w.entity.face(<span class="t">Vec3</span>(d.x, <span class="n">0</span>, d.z), clamp(dt * <span class="n">10</span>, <span class="n">0</span>, <span class="n">1</span>));
+            }
+            <span class="k">if</span> (showWays)
+                <span class="k">for</span> (<span class="k">uint</span> k = w.next - <span class="n">1</span>; k + <span class="n">1</span> &lt; w.way.length(); k++)
+                    <span class="t">Space</span>::debugLine(w.way[k] + <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.08f</span>, <span class="n">0</span>), w.way[k + <span class="n">1</span>] + <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">0.08f</span>, <span class="n">0</span>), w.color);
+        }
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.designHeight(<span class="n">720</span>);
+        <span class="k">float</span> narrower = max(<span class="n">0.0f</span>, <span class="n">16.0f</span> / <span class="n">9</span> - c.width / c.height);
+        <span class="k">float</span> far = <span class="n">17</span> + narrower * <span class="n">12</span>;
+        <span class="t">Vec3</span> middle(<span class="n">3</span>, <span class="n">2</span>, <span class="n">0</span>);
+        <span class="t">Space</span>::camera(middle + <span class="t">Vec3</span>(sin(yaw) * far, <span class="n">8.5f</span>, cos(yaw) * far), middle, <span class="n">45</span>);
+        <span class="t">Space</span>::draw(c);
+        c.roundRect(<span class="n">24</span>, <span class="n">22</span>, <span class="n">520</span>, <span class="n">70</span>, <span class="n">16</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.text(font, <span class="s">&quot;Three floors over each square: ground, middle, top&quot;</span>, <span class="n">44</span>, <span class="n">30</span>);
+        c.text(font, <span class="s">&quot;Green: the top at each square   Blue: under another&quot;</span>, <span class="n">44</span>, <span class="n">58</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.75f</span>));
+        c.roundRect(<span class="n">20</span>, <span class="n">660</span>, c.width - <span class="n">40</span>, <span class="n">42</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.text(font, <span class="s">&quot;Left, right: turn   Accept: &quot;</span> + (<span class="t">Space</span>::showNavigation ? <span class="s">&quot;hide&quot;</span> : <span class="s">&quot;show&quot;</span>) + <span class="s">&quot; the floors   Alternate: &quot;</span> + (showWays ? <span class="s">&quot;hide&quot;</span> : <span class="s">&quot;show&quot;</span>) + <span class="s">&quot; the ways&quot;</span>, <span class="n">40</span>, <span class="n">668</span>);
     }
 }
 </code></pre></details></div>
