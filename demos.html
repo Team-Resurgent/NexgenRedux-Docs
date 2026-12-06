@@ -16269,10 +16269,11 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
-<div data-find="bright light light brighter than white, and gpu particles bright"><h3 id="demo-bright">Bright Light</h3><p>Light brighter than white, and GPU particles</p>
-<details><summary><code>bright/main.as</code> <span class="tag">69 lines</span></summary><pre><code><span class="c">// Light brighter than white. Glowing balls many times brighter than their colours spill light and roll off softly</span>
+<div data-find="bright light light brighter than white, hdr10 and gpu particles bright"><h3 id="demo-bright">Bright Light</h3><p>Light brighter than white, HDR10 and GPU particles</p>
+<details><summary><code>bright/main.as</code> <span class="tag">80 lines</span></summary><pre><code><span class="c">// Light brighter than white. Glowing balls many times brighter than their colours spill light and roll off softly</span>
 <span class="c">// toward white instead of being cut off flat; with Alternate, the same drawn the old way to compare. And particles</span>
 <span class="c">// kept and moved on the GPU: fireflies swirling round, mist low down, and with Accept, a hundred thousand sparks.</span>
+<span class="c">// With Fire, on a display in HDR, the screen is sent as HDR10: the balls shine brighter than white itself.</span>
 
 <span class="k">class</span> <span class="t">BrightScreen</span> : <span class="t">Screen</span>
 {
@@ -16324,19 +16325,29 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
             <span class="t">Space</span>::burst(<span class="s">&quot;sparks&quot;</span>, <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">3</span>, <span class="n">0</span>), <span class="n">100000</span>);
         <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;alternate&quot;</span>))
             <span class="t">Space</span>::hdr = !<span class="t">Space</span>::hdr;
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;fire&quot;</span>))
+            <span class="t">Window</span>::hdr10 = !<span class="t">Window</span>::hdr10;
         <span class="k">float</span> c = t * <span class="n">0.08f</span>;
         <span class="t">Space</span>::camera(<span class="t">Vec3</span>(sin(c) * <span class="n">14</span>, <span class="n">5</span>, cos(c) * <span class="n">14</span>), <span class="t">Vec3</span>(<span class="n">0</span>, <span class="n">1.8f</span>, <span class="n">0</span>));
+    }
+
+    <span class="k">void</span> onLeave()
+    {
+        <span class="t">Window</span>::hdr10 = <span class="k">false</span>;
     }
 
     <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
     {
         c.designHeight(<span class="n">720</span>);
         <span class="t">Space</span>::draw(c);
-        c.roundRect(<span class="n">20</span>, <span class="n">20</span>, <span class="n">900</span>, <span class="n">96</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
+        c.roundRect(<span class="n">20</span>, <span class="n">20</span>, <span class="n">900</span>, <span class="n">136</span>, <span class="n">12</span>, <span class="t">Color</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">0.45f</span>));
         <span class="k">string</span> how = !<span class="t">Space</span>::floatPictures ? <span class="s">&quot;This GPU has no float pictures: drawn as before, particles on the CPU&quot;</span> :
                      <span class="t">Space</span>::hdr ? <span class="s">&quot;Light brighter than white, brought back softly; particles on the GPU&quot;</span> : <span class="s">&quot;The old way: cut off at white&quot;</span>;
         c.text(font, how, <span class="n">40</span>, <span class="n">32</span>);
         c.text(font, <span class="s">&quot;Accept: a hundred thousand sparks&quot;</span> + (!<span class="t">Space</span>::floatPictures ? <span class="s">&quot;&quot;</span> : <span class="s">&quot;    Alternate: &quot;</span> + (<span class="t">Space</span>::hdr ? <span class="s">&quot;the old way&quot;</span> : <span class="s">&quot;brighter than white&quot;</span>)), <span class="n">40</span>, <span class="n">72</span>);
+        <span class="k">string</span> hdr10 = <span class="t">Window</span>::hdr10 ? <span class="s">&quot;HDR10: white &quot;</span> + <span class="k">int</span>(<span class="t">Window</span>::paperWhite) + <span class="s">&quot; nits, the brightest &quot;</span> + <span class="k">int</span>(<span class="t">Window</span>::peakBrightness) + <span class="s">&quot;    Fire: off&quot;</span>
+                     : <span class="t">Window</span>::canHdr10 ? <span class="s">&quot;Fire: HDR10, up to &quot;</span> + <span class="k">int</span>(<span class="t">Window</span>::peakBrightness) + <span class="s">&quot; nits&quot;</span> : <span class="s">&quot;This display isn&#x27;t in HDR&quot;</span>;
+        c.text(font, hdr10, <span class="n">40</span>, <span class="n">112</span>);
     }
 }
 </code></pre></details></div>
