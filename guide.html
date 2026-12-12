@@ -134,6 +134,8 @@ c.applyTransform(ship);
 c.image(shipImage, <span class="n">0</span>, <span class="n">0</span>);
 c.pop();
 <span class="t">Vec2</span> inside = ship.inverseTransformPoint(<span class="t">Input</span>::mouse);  <span class="c">// the mouse, in the ship&#x27;s own pixels</span></code></pre>
+<p><code>gradient</code> fades a rectangle from top to bottom and <code>gradientAcross</code> from left to right; `radial(x, y, rx, ry, inner,</p>
+<p>outer)` fades an ellipse from its middle to its edge, for a glow, a spotlight or, with a clear middle and a dark edge bigger than the screen, a vignette.</p>
 <p>Blends are <code>BlendAlpha</code> (the usual), <code>BlendNone</code>, <code>BlendAdd</code> (light), <code>BlendMultiply</code> (shade), <code>BlendScreen</code> (lighten),</p>
 <p><code>BlendSubtract</code> (darkness), <code>BlendLighten</code> and <code>BlendDarken</code> (the lighter or darker of each colour) and <code>BlendPremultiplied</code>, for</p>
 <p>pictures whose colours are already multiplied by their alpha. For Screen and Lighten a picture&#x27;s clear parts are to be black.</p>
@@ -385,6 +387,11 @@ blob.disc(<span class="n">1</span>, <span class="t">Color</span>(<span class="n"
 blob.softBall(<span class="n">40</span>, <span class="n">1</span>, <span class="n">0.3f</span>);
 blob.velocity = <span class="t">Vec2</span>(<span class="n">600</span>, -<span class="n">200</span>);                           <span class="c">// thrown</span></code></pre>
 <p>Every soft body together is worked out on the CPU in 8 small steps a frame (4 on the original Xbox), up to 4096 points in a scene. The <b>Squish</b> demo has blobs from wobbly to firm, a soft box, a pudding with a face laid over it, and a tower of crates for one to be thrown at.</p>
+<h3 id="slow-motion-and-hit-stop">Slow motion and hit-stop</h3>
+<p><code>Scene::timeScale</code> is how fast the scene runs: 1 as it starts, 0.25 slow motion, 0 stopped. Bodies, soft bodies,</p>
+<p>particles, animation and entities&#x27; own <code>update()</code> all take the scaled time, while the screen&#x27;s <code>update()</code> still has real time, for its own timers and menus. <code>Scene::slow(seconds, scale)</code> runs it at a scale for a while, counted in real seconds, then goes back: a few hundredths of a second stopped as a big hit lands make it land hard, and a second of slow motion as the last enemy falls makes a moment of it. <code>Scene::slowing</code> is how long is left.</p>
+<pre><code><span class="k">if</span> (hit &gt; <span class="n">1500</span>) <span class="t">Scene</span>::slow(<span class="n">0.06f</span>);                        <span class="c">// stops for a moment</span>
+<span class="k">if</span> (enemiesLeft == <span class="n">0</span>) <span class="t">Scene</span>::slow(<span class="n">1.2f</span>, <span class="n">0.25f</span>);            <span class="c">// the last one, in slow motion</span></code></pre>
 <h2 id="three-dimensions">Three dimensions</h2>
 <p>The same entities can be in space: x right, y up, z towards you, in metres. <code>Space::spawn</code> puts one there, and behaviours, parents, groups, <code>onHit</code> and <code>lifetime</code> work as they do on the plane.</p>
 <pre><code><span class="t">Model</span>@ robot = <span class="t">Assets</span>::model(<span class="s">&quot;shared:model/robot.glb&quot;</span>);
