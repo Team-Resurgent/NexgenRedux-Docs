@@ -10662,6 +10662,116 @@ summary { cursor: pointer; padding: 10px 16px; } details pre { border-width: 1px
     }
 }
 </code></pre></details></div>
+<div data-find="squish soft bodies on the plane: blobs, jellies, a thrown one squish"><h3 id="demo-squish">Squish</h3><p>Soft bodies on the plane: blobs, jellies, a thrown one</p>
+<details><summary><code>squish/main.as</code> <span class="tag">108 lines</span></summary><pre><code><span class="c">// Soft bodies on the plane: softBall, softBox and softOutline make a skin of points held by springs and kept full, that</span>
+<span class="c">// falls, squashes, wobbles and settles, pushes rigid bodies and rests on other soft ones. A tray of blobs from wobbly to</span>
+<span class="c">// firm, a jelly with a face laid over it, a tower of crates for one to be thrown at, and the pointer to poke them.</span>
+
+<span class="k">class</span> <span class="t">SquishScreen</span> : <span class="t">Screen</span>
+{
+    <span class="t">Font</span>@ font = <span class="t">Assets</span>::font(<span class="s">&quot;engine:freesans.sfn&quot;</span>, <span class="n">22</span>);
+    <span class="t">Texture</span>@ face = <span class="t">Assets</span>::texture(<span class="s">&quot;shared:picture/avatar.png&quot;</span>);
+    <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; blobs;
+    <span class="k">array</span>&lt;<span class="t">Entity</span>@&gt; crates;
+    <span class="k">array</span>&lt;<span class="t">Vec2</span>&gt; tray;
+    <span class="k">float</span> since = <span class="n">0</span>;
+    <span class="t">Vec2</span> lastMouse;
+    <span class="t">Vec2</span> cursor(<span class="n">640</span>, <span class="n">300</span>);
+
+    <span class="k">void</span> onEnter()
+    {
+        <span class="t">Scene</span>::gravity = <span class="t">Vec2</span>(<span class="n">0</span>, <span class="n">1000</span>);
+        <span class="c">// A tray: a floor that curves up at its ends, as a chain.</span>
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt;= <span class="n">40</span>; i++)
+        {
+            <span class="k">float</span> x = <span class="n">40</span> + <span class="k">float</span>(i) * <span class="n">30</span>;
+            <span class="k">float</span> t = (x - <span class="n">640</span>) / <span class="n">600</span>;
+            tray.insertLast(<span class="t">Vec2</span>(x, <span class="n">660</span> - <span class="n">160</span> * t * t * t * t));
+        }
+        <span class="t">Entity</span>@ ground = <span class="t">Scene</span>::spawn(<span class="t">Vec2</span>(<span class="n">0</span>, <span class="n">0</span>));
+        ground.chain(tray);
+
+        <span class="c">// Blobs from wobbly to firm, each its own colour.</span>
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">4</span>; i++)
+        {
+            <span class="k">float</span> stiffness = <span class="n">0.1f</span> + <span class="k">float</span>(i) * <span class="n">0.27f</span>;
+            <span class="t">Entity</span>@ b = <span class="t">Scene</span>::spawn(<span class="t">Vec2</span>(<span class="n">180</span> + <span class="k">float</span>(i) * <span class="n">120</span>, <span class="n">200</span> - <span class="k">float</span>(i) * <span class="n">40</span>));
+            b.disc(<span class="n">1</span>, hsv(<span class="n">0.55f</span> + <span class="k">float</span>(i) * <span class="n">0.1f</span>, <span class="n">0.6f</span>, <span class="n">0.95f</span>));
+            b.softBall(<span class="n">40</span>, <span class="n">1</span>, stiffness, <span class="n">1</span>, <span class="n">28</span>);
+            blobs.insertLast(b);
+        }
+        <span class="c">// A soft box, and a jelly in the shape of a pudding with a face laid over it.</span>
+        <span class="t">Entity</span>@ box = <span class="t">Scene</span>::spawn(<span class="t">Vec2</span>(<span class="n">700</span>, <span class="n">160</span>));
+        box.rect(<span class="n">90</span>, <span class="n">60</span>, <span class="t">Color</span>(<span class="n">0.95f</span>, <span class="n">0.45f</span>, <span class="n">0.4f</span>));
+        box.softBox(<span class="n">90</span>, <span class="n">60</span>, <span class="n">1.5f</span>, <span class="n">0.45f</span>, <span class="n">1</span>, <span class="n">30</span>);
+        blobs.insertLast(box);
+        <span class="t">Entity</span>@ pudding = <span class="t">Scene</span>::spawn(<span class="t">Vec2</span>(<span class="n">860</span>, <span class="n">120</span>));
+        pudding.image(face, <span class="n">110</span>, <span class="n">110</span>);
+        <span class="k">array</span>&lt;<span class="t">Vec2</span>&gt; outline = { <span class="t">Vec2</span>(-<span class="n">55</span>, <span class="n">50</span>), <span class="t">Vec2</span>(-<span class="n">45</span>, -<span class="n">30</span>), <span class="t">Vec2</span>(-<span class="n">25</span>, -<span class="n">55</span>), <span class="t">Vec2</span>(<span class="n">25</span>, -<span class="n">55</span>), <span class="t">Vec2</span>(<span class="n">45</span>, -<span class="n">30</span>), <span class="t">Vec2</span>(<span class="n">55</span>, <span class="n">50</span>) };
+        pudding.softOutline(outline, <span class="n">1.5f</span>, <span class="n">0.35f</span>, <span class="n">1</span>, <span class="n">9</span>);
+        blobs.insertLast(pudding);
+
+        <span class="c">// Crates to knock over.</span>
+        <span class="k">for</span> (<span class="k">int</span> y = <span class="n">0</span>; y &lt; <span class="n">4</span>; y++)
+            <span class="k">for</span> (<span class="k">int</span> x = <span class="n">0</span>; x &lt; <span class="n">2</span>; x++)
+            {
+                <span class="t">Entity</span>@ c = <span class="t">Scene</span>::spawn(<span class="t">Vec2</span>(<span class="n">1060</span> + <span class="k">float</span>(x) * <span class="n">42</span>, <span class="n">600</span> - <span class="k">float</span>(y) * <span class="n">42</span>));
+                c.rect(<span class="n">40</span>, <span class="n">40</span>, <span class="t">Color</span>(<span class="n">0.7f</span>, <span class="n">0.5f</span>, <span class="n">0.3f</span>));
+                c.box(<span class="n">40</span>, <span class="n">40</span>);
+                c.gravity = <span class="n">1</span>;
+                c.mass = <span class="n">0.6f</span>;
+                crates.insertLast(c);
+            }
+    }
+
+    <span class="k">void</span> update(<span class="k">float</span> dt)
+    {
+        since += dt;
+        cursor += <span class="t">Input</span>::move * <span class="n">600</span> * dt;
+        <span class="k">if</span> (<span class="t">Input</span>::hasMouse &amp;&amp; <span class="t">Input</span>::mouse != lastMouse) cursor = <span class="t">Input</span>::mouse;
+        lastMouse = <span class="t">Input</span>::mouse;
+
+        <span class="c">// Accept drops another blob; Fire throws one at the crates; the pointer pokes what it is in.</span>
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;accept&quot;</span>) &amp;&amp; blobs.length() &lt; <span class="n">14</span>)
+        {
+            <span class="t">Entity</span>@ b = <span class="t">Scene</span>::spawn(<span class="t">Vec2</span>(random(<span class="n">200</span>, <span class="n">900</span>), <span class="n">60</span>));
+            b.disc(<span class="n">1</span>, hsv(random(), <span class="n">0.55f</span>, <span class="n">0.95f</span>));
+            b.softBall(random(<span class="n">22</span>, <span class="n">38</span>), <span class="n">1</span>, random(<span class="n">0.15f</span>, <span class="n">0.8f</span>), <span class="n">1</span>, <span class="n">24</span>);
+            blobs.insertLast(b);
+        }
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;fire&quot;</span>))
+        {
+            <span class="t">Entity</span>@ b = <span class="t">Scene</span>::spawn(<span class="t">Vec2</span>(<span class="n">120</span>, <span class="n">420</span>));
+            b.disc(<span class="n">1</span>, <span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.85f</span>, <span class="n">0.4f</span>));
+            b.softBall(<span class="n">28</span>, <span class="n">2</span>, <span class="n">0.5f</span>, <span class="n">1</span>, <span class="n">24</span>);
+            b.velocity = <span class="t">Vec2</span>(<span class="n">1300</span>, -<span class="n">260</span>);
+            blobs.insertLast(b);
+        }
+        <span class="k">if</span> (<span class="t">Input</span>::hasMouse &amp;&amp; <span class="t">Input</span>::mouseDown(<span class="n">0</span>) || <span class="t">Input</span>::held(<span class="s">&quot;alternate&quot;</span>))
+            <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; blobs.length(); i++)
+                blobs[i].softPoke(cursor, (cursor - blobs[i].position).normalized() * -<span class="n">300</span>, <span class="n">50</span>);
+        <span class="k">if</span> (<span class="t">Input</span>::pressed(<span class="s">&quot;cancel&quot;</span>)) <span class="t">Screens</span>::replace(<span class="s">&quot;squish&quot;</span>);
+    }
+
+    <span class="k">void</span> draw(<span class="t">Canvas</span>@ c)
+    {
+        c.design(<span class="n">1280</span>, <span class="n">720</span>);
+        c.gradient(<span class="n">0</span>, <span class="n">0</span>, <span class="n">1280</span>, <span class="n">720</span>, <span class="t">Color</span>(<span class="n">0.2f</span>, <span class="n">0.22f</span>, <span class="n">0.3f</span>), <span class="t">Color</span>(<span class="n">0.08f</span>, <span class="n">0.09f</span>, <span class="n">0.12f</span>));
+        <span class="k">array</span>&lt;<span class="t">Vec2</span>&gt; land = tray;
+        land.insertLast(<span class="t">Vec2</span>(<span class="n">1240</span>, <span class="n">720</span>));
+        land.insertLast(<span class="t">Vec2</span>(<span class="n">40</span>, <span class="n">720</span>));
+        c.polygon(land, <span class="t">Color</span>(<span class="n">0.25f</span>, <span class="n">0.27f</span>, <span class="n">0.33f</span>));
+        c.polyline(tray, <span class="n">4</span>, <span class="t">Color</span>(<span class="n">0.5f</span>, <span class="n">0.55f</span>, <span class="n">0.65f</span>));
+        <span class="t">Scene</span>::draw(c);
+        <span class="c">// Their skins, outlined.</span>
+        <span class="k">for</span> (<span class="k">uint</span> i = <span class="n">0</span>; i &lt; blobs.length(); i++)
+            <span class="k">if</span> (blobs[i].alive)
+                c.polygonLine(blobs[i].softPoints(), <span class="n">2</span>, <span class="t">Color</span>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">0.35f</span>));
+        c.circle(cursor.x, cursor.y, <span class="n">6</span>, fade(<span class="t">White</span>, <span class="n">0.6f</span>));
+        c.text(font, <span class="s">&quot;Accept: drop a blob    Fire: throw one    Hold the mouse: poke&quot;</span>, <span class="n">640</span>, <span class="n">20</span>, fade(<span class="t">White</span>, <span class="n">0.7f</span>), <span class="t">AlignCenter</span>);
+    }
+}
+</code></pre></details></div>
 </section>
 <section id="3d" data-title="3d"><h2>3D</h2>
 <div data-find="island a world to walk about in, from day to night explore"><h3 id="demo-explore">Island</h3><p>A world to walk about in, from day to night</p>
