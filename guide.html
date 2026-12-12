@@ -387,6 +387,11 @@ blob.disc(<span class="n">1</span>, <span class="t">Color</span>(<span class="n"
 blob.softBall(<span class="n">40</span>, <span class="n">1</span>, <span class="n">0.3f</span>);
 blob.velocity = <span class="t">Vec2</span>(<span class="n">600</span>, -<span class="n">200</span>);                           <span class="c">// thrown</span></code></pre>
 <p>Every soft body together is worked out on the CPU in 8 small steps a frame (4 on the original Xbox), up to 4096 points in a scene. The <b>Squish</b> demo has blobs from wobbly to firm, a soft box, a pudding with a face laid over it, and a tower of crates for one to be thrown at.</p>
+<h3 id="what-goes-through-what">What goes through what</h3>
+<p>A body&#x27;s <code>passes</code> says which groups&#x27; colliders it goes through, a bit for each group, and they go through it: a grate in group 1 stops the big turds and lets those with <code>passes = 2</code> fall through it, and droplets in group 2 with <code>passes = 4</code> don&#x27;t pile on each other. It works for rigid and soft bodies; a soft body is in its collider&#x27;s group if it has one, and in 0 if not. 0, as everything starts, goes through nothing.</p>
+<pre><code>grate.box(<span class="n">300</span>, <span class="n">12</span>, <span class="n">1</span>);                                     <span class="c">// in group 1</span>
+grate.wall = <span class="k">true</span>;
+nugget.passes = <span class="n">1</span> &lt;&lt; <span class="n">1</span>;                                    <span class="c">// falls through group 1</span></code></pre>
 <h3 id="slow-motion-and-hit-stop">Slow motion and hit-stop</h3>
 <p><code>Scene::timeScale</code> is how fast the scene runs: 1 as it starts, 0.25 slow motion, 0 stopped. Bodies, soft bodies,</p>
 <p>particles, animation and entities&#x27; own <code>update()</code> all take the scaled time, while the screen&#x27;s <code>update()</code> still has real time, for its own timers and menus. <code>Scene::slow(seconds, scale)</code> runs it at a scale for a while, counted in real seconds, then goes back: a few hundredths of a second stopped as a big hit lands make it land hard, and a second of slow motion as the last enemy falls makes a moment of it. <code>Scene::slowing</code> is how long is left.</p>
